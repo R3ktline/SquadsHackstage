@@ -34,12 +34,15 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
     const members = w.crewMembers(crew.id).filter(uid => uid !== me.id);
     const justFound = Date.now() - Date.parse(mine.joined_at) < 90_000;
     // Who you go with first, the chat right under them, then the meeting in order.
-    const next = [
+    const next = after ? [
+      ["pin", `V-ați văzut la ${fmtTime(crew.meet_time)}`, mp?.label ?? ""],
+      ["music", `${artist} a cântat la ${fmtTime(set.start_time)}`, set.stage],
+    ] as const : [
       ["pin", `Vă vedeți la ${fmtTime(crew.meet_time)}`, mp?.label ?? ""],
       ["music", `${artist} începe la ${fmtTime(set.start_time)}`, set.stage],
     ] as const;
     return (
-      <Screen title={justFound ? "Ai un squad!" : "Squad-ul tău"} back="/crews">
+      <Screen title={after ? `Squad-ul de la ${artist}` : justFound ? "Ai un squad!" : "Squad-ul tău"} back="/crews">
         <div className="flex items-center">
           <span className="relative flex">
           {[...members, me.id].map((uid, i) => (
@@ -54,7 +57,7 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
           <span className="ml-4 text-sm text-muted">{members.length + 1} din {crew.size_limit} locuri</span>
         </div>
 
-        <h2 className="section-title">Cu cine mergi</h2>
+        <h2 className="section-title">{after ? "Cu cine ai fost" : "Cu cine mergi"}</h2>
         <ul className="stagger divide-y divide-line">
           {members.map(uid => {
             const u = w.userById.get(uid)!, f = w.fan(uid, id);
@@ -72,7 +75,7 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
         </ul>
         <Link href={`/crews/chat/${crew.id}`} className="btn mt-4"><Icon name="chat" className="size-4" />Scrie-le în chat</Link>
 
-        <h2 className="section-title">Cum vă întâlniți</h2>
+        <h2 className="section-title">{after ? "Cum v-ați întâlnit" : "Cum vă întâlniți"}</h2>
         <ol className="space-y-0">
           {next.map(([icon, title, text], i) => (
             <li key={title} className="relative flex items-center gap-3.5 pb-5 last:pb-0">
