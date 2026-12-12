@@ -96,6 +96,16 @@ export function assign(waiting: Fan[], crews: Crew[], limit = 5): { joins: Map<s
   return { joins, created, stillWaiting: rest.filter(f => !placed.has(f.id)) };
 }
 
+// Everyone asking for a crew at a set is going to that same concert: the set's artist counts as shared taste.
+export const atEvent = (fan: Fan, artistId: string): Fan => ({ ...fan, artists: new Set([...fan.artists, artistId]) });
+
+// Demo only: which fans "arrive" next while someone waits. The most compatible first; a woman waiting
+// gets women first, since a mixed crew needs at least two.
+export function pickArrivals(me: Fan, pool: Fan[], n = 2): Fan[] {
+  const rank = (f: Fan) => score(me, f) + (me.gender === "f" && f.gender === "f" ? 1 : 0);
+  return pool.filter(f => f.id !== me.id && compatible(f, [me]) && compatible(me, [f])).sort((a, b) => rank(b) - rank(a)).slice(0, n);
+}
+
 export function closestMatches(fan: Fan, others: Fan[], n = 3) {
   return others
     .filter(o => o.id !== fan.id && compatible(fan, [o]) && compatible(o, [fan]))

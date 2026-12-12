@@ -4,7 +4,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin, supabaseServer } from "@/lib/supabase/server";
-import { getAuthUserId, getMe, isMember, loadWorld, requireStep, runAssignment } from "@/lib/crews";
+import { assignmentRound, getAuthUserId, getMe, isMember, loadWorld, requireStep, runAssignment } from "@/lib/crews";
 import { validCrew } from "@/lib/matching";
 
 export type FormState = { error?: string } | undefined;
@@ -70,15 +70,20 @@ export async function saveArtists(_: FormState, form: FormData): Promise<FormSta
   redirect("/crews/lineup");
 }
 
-// "Vreau crew" for a set: the fan joins the waiting list and assignment runs right away.
+// "Vreau crew" for a set: the fan joins the waiting list; the waiting screen then runs assignment rounds.
 export async function requestCrew(setId: string) {
   const me = await requireStep("crew");
   if (!me.adult) return;
   const db = supabaseAdmin();
   await db.from("set_attendance").upsert({ user_id: me.id, set_id: setId }, { onConflict: "user_id,set_id", ignoreDuplicates: true });
-  await runAssignment(setId);
   revalidatePath("/crews", "layout");
   redirect(`/crews/set/${setId}`);
+}
+
+// Called every few seconds by the waiting screen.
+export async function checkCrew(setId: string) {
+  const me = await requireStep("crew");
+  if (me.adult) await assignmentRound(setId, me.id);
 }
 
 // Stop waiting for a crew at this set.

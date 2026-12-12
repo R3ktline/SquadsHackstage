@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { supabaseAdmin, supabaseServer } from "./supabase/server";
-import { ageOn, assign, meetTime, type Fan, type Gender } from "./matching";
+import { ageOn, assign, atEvent, meetTime, pickArrivals, type Fan, type Gender } from "./matching";
 
 const must = <R extends { data: unknown; error: unknown }>(r: R): NonNullable<R["data"]> => {
   if (r.error) throw r.error;
@@ -56,14 +56,16 @@ export async function requireStep(step: "conduct" | "profile" | "artists" | "lin
 // shortcut: loads every fan of the festival per call; fine for a demo with a few hundred fans, query per set beyond that.
 export async function loadWorld() {
   const db = supabaseAdmin();
-  const [festival, users, picks, attendance, crews, members] = await Promise.all([
+  const [festival, users, picks, attendance, crews, members, sets] = await Promise.all([
     getFestival(),
-    db.from("users").select("id, first_name, birth_date, gender, women_only, party_style, fan_level, verified, agreed_conduct").then(must),
+    db.from("users").select("id, first_name, birth_date, gender, women_only, party_style, fan_level, verified, agreed_conduct, is_seed").then(must),
     db.from("user_artists").select("user_id, artist_id").then(must),
-    db.from("set_attendance").select("user_id, set_id, created_at").then(must),
+    db.from("set_attendance").select("user_id, set_id, created_at, simulated").then(must),
     db.from("crews").select("id, set_id, size_limit, meet_time, meet_point_id").then(must),
-    db.from("crew_members").select("crew_id, user_id, set_id").then(must),
+    db.from("crew_members").select("crew_id, user_id, set_id, joined_at").then(must),
+    db.from("sets").select("id, artist_id").then(must),
   ]);
+  const artistOfSet = new Map(sets.map(s => [s.id, s.artist_id]));
   const artistsOf = new Map<string, Set<string>>();
   for (const p of picks) {
     if (!artistsOf.has(p.user_id)) artistsOf.set(p.user_id, new Set());
@@ -73,12 +75,14 @@ export async function loadWorld() {
   const goingAt = new Map(attendance.map(a => [`${a.user_id}:${a.set_id}`, Date.parse(a.created_at)]));
   const age = (id: string) => ageOn(userById.get(id)!.birth_date, festival.start_date);
 
+  // With a setId the fan is seen "at that concert": the set's artist counts as shared taste.
   const fan = (id: string, setId = ""): Fan => {
     const u = userById.get(id)!;
-    return {
+    const f: Fan = {
       id, artists: artistsOf.get(id) ?? new Set(), goingAt: goingAt.get(`${id}:${setId}`) ?? 0, age: age(id),
       gender: (u.gender ?? "x") as Gender, womenOnly: u.women_only, party: (u.party_style ?? "chill") as Fan["party"], fanLevel: u.fan_level ?? 3,
     };
+    return artistOfSet.has(setId) ? atEvent(f, artistOfSet.get(setId)!) : f;
   };
   // Who may be matched: verified ticket, 18+, agreed to the code of conduct, profile and 3+ artists.
   const eligible = (id: string) => {
@@ -115,6 +119,30 @@ export async function runAssignment(setId: string) {
   // shortcut: row by row so a parallel assignment (already placed, crew just filled) skips one fan instead of failing all;
   // move into one Postgres function with a lock if crews get busy.
   for (const row of rows) await db.from("crew_members").insert(row);
+}
+
+// Assignment runs in rounds: each waiting fan's page asks for a round every few seconds (see WaitForCrew).
+// shortcut: rounds are triggered by waiting fans' open pages; in production run runAssignment from a cron as well.
+export const ROUND_MS = 4000;
+const MAX_ARRIVALS_PER_SET = 12;
+
+export async function assignmentRound(setId: string, userId: string) {
+  const db = supabaseAdmin();
+  const { data: mine } = await db.from("set_attendance").select("created_at").eq("user_id", userId).eq("set_id", setId).maybeSingle();
+  if (!mine || Date.now() - Date.parse(mine.created_at) < ROUND_MS) return;
+  await runAssignment(setId);
+  if (process.env.DEMO_ARRIVALS !== "1") return;
+
+  // Demo only: a festival has thousands of fans, the seed has 80. While someone still waits, the two most
+  // compatible seed fans "arrive" and ask for a crew at this set; the next round can then place them together.
+  const w = await loadWorld();
+  if (w.members.some(m => m.set_id === setId && m.user_id === userId)) return;
+  const here = w.attendance.filter(a => a.set_id === setId);
+  if (here.filter(a => a.simulated).length >= MAX_ARRIVALS_PER_SET) return;
+  const asking = new Set(here.map(a => a.user_id));
+  const pool = w.users.filter(u => u.is_seed && !asking.has(u.id) && w.eligible(u.id)).map(u => w.fan(u.id, setId));
+  const next = pickArrivals(w.fan(userId, setId), pool);
+  if (next.length) await db.from("set_attendance").insert(next.map(f => ({ user_id: f.id, set_id: setId, simulated: true })));
 }
 
 export const isMember = async (crewId: string, userId: string) =>

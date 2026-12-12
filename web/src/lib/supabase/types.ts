@@ -39,14 +39,14 @@ export type Database = {
                   ]
                 },"crew_members": {
                   Row: {
-                    "crew_id": string,"joined_at": string,"set_id": string,"user_id": string
+                    "crew_id": string,"is_seed": boolean,"joined_at": string,"set_id": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "crew_id": string,"joined_at"?: string,"set_id": string,"user_id": string
+                    "crew_id": string,"is_seed"?: boolean,"joined_at"?: string,"set_id": string,"user_id": string
                   }
                   Update: {
-                    "crew_id"?: string,"joined_at"?: string,"set_id"?: string,"user_id"?: string
+                    "crew_id"?: string,"is_seed"?: boolean,"joined_at"?: string,"set_id"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -189,14 +189,14 @@ isOneToOne: false
                   ]
                 },"set_attendance": {
                   Row: {
-                    "created_at": string,"set_id": string,"user_id": string
+                    "created_at": string,"set_id": string,"simulated": boolean,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"set_id": string,"user_id": string
+                    "created_at"?: string,"set_id": string,"simulated"?: boolean,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"set_id"?: string,"user_id"?: string
+                    "created_at"?: string,"set_id"?: string,"simulated"?: boolean,"user_id"?: string
                   }
                   Relationships: [
                     {

@@ -42,6 +42,8 @@ artists **RO Rap A, B, C and F**, then **Vreau crew** on **RO Rap F**. Gender is
 for RO Rap F already have 2+ women and two free seats. (If you regenerate the seed, check this again.)
 
 1. Phone A: `NIB-RAP` → crew with meet point.
+Each phone shows "Te căutăm un crew…" for a few seconds, then "Ți-am găsit crew-ul!".
+
 2. Phone B: `NIB-1001` → same crew. Send a message; it shows on phone A (~0.2–0.5 s in tests).
 3. Phone A: flag the message → "Trimis echipei de securitate". Open `/admin/security`: it's there.
 4. `/admin/stats`: anonymous counts and charts.
@@ -50,14 +52,19 @@ for RO Rap F already have 2+ women and two free seats. (If you regenerate the se
 
 ## Matching (`src/lib/matching.ts`, tested in `tests/`)
 
-- Crews are per set. Fans choose which artists they want a crew for, then wait to be assigned;
-  every new request re-runs assignment for that set (`runAssignment` in `src/lib/crews.ts`).
+- Crews are per set. Fans choose which artists they want a crew for, then wait to be assigned.
+  Assignment runs in rounds every 4 s while someone waits (`assignmentRound` in `src/lib/crews.ts`).
+- The set itself counts as shared taste: everyone asking is going to the same concert.
 - Score = shared artists (Jaccard) × vibe, where vibe (0.5–1) is how close age, party style
   (chill/activ) and self-rated fan level (1–5) are. No shared artist, no match.
 - Hard rules: verified ticket, 18+, code of conduct, profile done. Women-only fans are only placed with women.
   A mixed crew never has exactly one woman. **Location is never used, not even a home city.**
 - New requests fill the best crew with room first (nobody is reshuffled), then form new crews.
   Fans with no fit keep waiting and see their closest matches.
+- **Demo arrivals** (`DEMO_ARRIVALS=1`): a festival has thousands of fans, the seed has 80. While someone waits,
+  each round the two most compatible seed fans also ask for a crew at that set (women first for a woman), so a
+  crew forms within seconds even for unusual tastes (99% of random tastes within 4 rounds in a simulation).
+  "Resetează demo" removes them again. Leave it empty in production.
 
 `npm test` runs the matching tests.
 

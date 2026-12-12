@@ -3,7 +3,7 @@
 // capped at 3 so every seed crew has two free seats: both demo phones can join the same crew.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { buildCrews, ageOn, meetTime, type Fan, type Gender } from '../src/lib/matching.ts';
+import { buildCrews, atEvent, ageOn, meetTime, type Fan, type Gender } from '../src/lib/matching.ts';
 
 const FESTIVAL = { key: 'festival', name: 'NIBIRU 2027 (demo)', start: '2027-08-27', end: '2027-08-29' };
 
@@ -36,7 +36,7 @@ const adult = (key: string) => fans.get(key)!.age >= 18;
 
 const crews: { key: string; artist: string; members: string[] }[] = [];
 for (const s of sets) {
-  const going = attendance.filter(a => a.artist === s.artist_key && adult(a.user)).map(a => fans.get(a.user)!);
+  const going = attendance.filter(a => a.artist === s.artist_key && adult(a.user)).map(a => atEvent(fans.get(a.user)!, s.artist_key));
   buildCrews(going, 3).forEach((c, i) => crews.push({ key: `crew-${s.artist_key}-${i}`, artist: s.artist_key, members: c.map(f => f.id) }));
 }
 
@@ -55,7 +55,7 @@ ${insert('tickets', ['code', 'holder_name', 'birth_date', 'festival_id', 'used_b
 ${insert('user_artists', ['user_id', 'artist_id'], users.flatMap(u => u.artists.split(';').map(a => [q(id(u.key)), q(id(a))])))}
 ${insert('set_attendance', ['user_id', 'set_id', 'created_at'], attendance.map(a => [q(id(a.user)), q(id(`set-${a.artist}`)), `now() - interval '${1000 - a.order} minutes'`]))}
 ${insert('crews', ['id', 'set_id', 'meet_point_id', 'meet_time', 'is_seed'], crews.map(c => { const s = setOf.get(c.artist)!; return [q(id(c.key)), q(id(`set-${c.artist}`)), q(id(`mp-${s.stage}`)), q(meetTime(s.start_time)), 'true']; }))}
-${insert('crew_members', ['crew_id', 'user_id', 'set_id'], crews.flatMap(c => c.members.map(m => [q(id(c.key)), q(id(m)), q(id(`set-${c.artist}`))])))}
+${insert('crew_members', ['crew_id', 'user_id', 'set_id', 'is_seed'], crews.flatMap(c => c.members.map(m => [q(id(c.key)), q(id(m)), q(id(`set-${c.artist}`)), 'true'])))}
 ${insert('messages', ['id', 'crew_id', 'user_id', 'body', 'created_at'], msgRows)}`;
 
 writeFileSync(new URL('../supabase/seed.sql', import.meta.url), sql);

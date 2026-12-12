@@ -5,7 +5,7 @@ import { ageRange, closestMatches, jaccard } from "@/lib/matching";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { cancelRequest, leaveCrew, requestCrew } from "../../actions";
 import { Avatar, Header, Icon, fmtDay, fmtTime, step } from "../../ui";
-import AutoRefresh from "../../AutoRefresh";
+import WaitForCrew from "./WaitForCrew";
 
 export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) {
   const { id } = await params;
@@ -25,8 +25,14 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
     const crew = w.crews.find(c => c.id === mine.crew_id)!;
     const { data: mp } = await db.from("meet_points").select("label").eq("id", crew.meet_point_id).single();
     const members = w.crewMembers(crew.id).filter(uid => uid !== me.id);
+    const justFound = Date.now() - Date.parse(mine.joined_at) < 90_000;
     body = (
       <>
+        {justFound && (
+          <p className="mb-3 flex items-center gap-2 rounded-xl bg-ok-bg p-3.5 text-[13px] font-bold text-ok">
+            <Icon name="check" className="size-5" /> Ți-am găsit crew-ul! Vă vedeți la punctul de întâlnire.
+          </p>
+        )}
         <div className="flex gap-3 rounded-2xl border-[1.5px] border-sky p-4 text-[13px] leading-snug text-[#ccc]">
           <Icon name="pin" className="size-6 text-sky" />
           <div>
@@ -64,9 +70,13 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
     const closest = closestMatches(meFan, others).filter(c => c.score > 0);
     body = (
       <>
-        <AutoRefresh seconds={8} />
-        <div className="msg-info flex items-start gap-3"><Icon name="clock" className="mt-0.5 size-5 text-pink" />
-          <span>Te căutăm un crew. Te alocăm automat când apar fani potriviți pentru acest set; pagina se actualizează singură.</span>
+        <WaitForCrew setId={id} seconds={4} />
+        <div className="msg-info flex items-start gap-3"><Icon name="clock" className="mt-0.5 size-5 animate-pulse text-pink" />
+          <span>
+            <b className="block text-white">Te căutăm un crew…</b>
+            Formăm crew-urile în runde, la câteva secunde. Rămâi pe pagină: se actualizează singură.
+            <span className="mt-1.5 block text-xs text-muted">{others.length + 1} fani au cerut crew la acest set</span>
+          </span>
         </div>
         {!closest.length && <p className="mt-4 text-[13px] text-muted">Încă nu a cerut nimeni cu gusturi apropiate un crew la acest set.</p>}
         {closest.length > 0 && (

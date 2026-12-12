@@ -71,6 +71,7 @@ create table set_attendance (
   user_id uuid not null references users on delete cascade,
   set_id uuid not null references sets on delete cascade,
   created_at timestamptz not null default now(),
+  simulated boolean not null default false, -- demo: a seed fan who "arrived" while a live fan waited
   primary key (user_id, set_id)
 );
 
@@ -91,6 +92,7 @@ create table crew_members (
   user_id uuid not null references users on delete cascade,
   set_id uuid not null references sets on delete cascade,
   joined_at timestamptz not null default now(),
+  is_seed boolean not null default false,
   primary key (crew_id, user_id),
   unique (user_id, set_id)
 );
@@ -169,9 +171,12 @@ create policy "post in own crew" on messages for insert
 
 alter publication supabase_realtime add table messages;
 
--- Admin "reset demo": removes everyone who signed up live and frees their tickets, keeps seed data.
+-- Admin "reset demo": removes everyone who signed up live, every crew placement and demo arrival made since the
+-- seed, frees their tickets, keeps seed data.
 create function reset_demo() returns void language sql security definer set search_path = public as $$
   delete from reports where true; -- PostgREST rejects a DELETE without WHERE
+  delete from crew_members where not is_seed;
+  delete from set_attendance where simulated;
   delete from crews where not is_seed;
   delete from users where not is_seed; -- cascades to their picks, attendance, memberships and messages; frees tickets
 $$;

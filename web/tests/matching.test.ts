@@ -1,7 +1,7 @@
 // Acceptance tests for the matching rules (spec + team suggestions). Run: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCrews, assign, closestMatches, jaccard, score, ageOn, ageRange, meetTime, setMatch, validCrew, type Fan } from '../src/lib/matching.ts';
+import { buildCrews, assign, atEvent, pickArrivals, closestMatches, jaccard, score, ageOn, ageRange, meetTime, setMatch, validCrew, type Fan } from '../src/lib/matching.ts';
 
 let t = 0;
 const fan = (id: string, artists: string[], o: Partial<Fan> = {}): Fan =>
@@ -84,4 +84,18 @@ test('age, age range, meet time and lineup match', () => {
   assert.equal(meetTime('00:15'), '23:45');
   const s = seedFans();
   assert.ok(setMatch(s[0], 'ro1', s.slice(0, 3)) > setMatch(s[0], 'us1', s.slice(3)));
+});
+
+test('the set itself counts as shared taste', () => {
+  const a = fan('a', ['x1', 'x2', 'x3']), b = fan('b', ['y1', 'y2', 'y3']);
+  assert.equal(score(a, b), 0);
+  assert.ok(score(atEvent(a, 'set'), atEvent(b, 'set')) > 0);
+});
+
+test('demo arrivals respect the gender rules', () => {
+  const pool = [fan('m1', roRap), fan('m2', roRap), fan('w1', roRap.slice(0, 2), { gender: 'f' }), fan('w2', ['ro1'], { gender: 'f' })];
+  assert.deepEqual(pickArrivals(fan('her', roRap, { gender: 'f' }), pool).map(f => f.id), ['w1', 'w2'], 'women first for a woman');
+  assert.deepEqual(pickArrivals(fan('wo', roRap, { gender: 'f', womenOnly: true }), pool, 4).map(f => f.id).sort(), ['w1', 'w2']);
+  assert.deepEqual(pickArrivals(fan('him', roRap), pool).map(f => f.id), ['m1', 'm2']);
+  assert.ok(!pickArrivals(fan('m3', roRap), [fan('wo2', roRap, { gender: 'f', womenOnly: true })]).length, 'never a man with a women-only fan');
 });
