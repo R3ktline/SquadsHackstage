@@ -7,6 +7,7 @@ import { cancelRequest, leaveCrew, requestCrew } from "../../actions";
 import { Avatar, FAN_LEVELS, Icon, Screen, fans, fmtDay, fmtTime } from "../../ui";
 import SubmitButton from "../../SubmitButton";
 import WaitForCrew from "./WaitForCrew";
+import MatchRadar, { Burst } from "./MatchRadar";
 import WomenOnlyToggle from "./WomenOnlyToggle";
 
 export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) {
@@ -37,6 +38,7 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
     return (
       <Screen step={6} title={justFound ? "Ai un crew!" : "Crew-ul tău"} back="/crews" subtitle={<>{artist}, {when}</>}>
         <div className="flex items-center">
+          <span className="relative flex">
           {[...members, me.id].map((uid, i) => (
             <span key={uid} className={`-ml-3 first:ml-0 ${justFound ? "animate-rise" : ""}`} style={{ animationDelay: `${i * 120}ms` }}>
               {uid === me.id
@@ -44,6 +46,8 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
                 : <Avatar name={w.userById.get(uid)!.first_name} size="size-14" className="ring-4 ring-black" />}
             </span>
           ))}
+          {justFound && <Burst />}
+          </span>
           <span className="ml-4 text-sm text-muted">{members.length + 1} din {crew.size_limit} locuri</span>
         </div>
 
@@ -90,24 +94,12 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
   if (waiting) {
     const others = w.attendance.filter(a => a.set_id === id && a.user_id !== me.id && w.eligible(a.user_id)).map(a => w.fan(a.user_id, id));
     const closest = closestMatches(meFan, others).filter(c => c.score > 0);
-    const orbit = others.slice(0, 7);
     return (
       <Screen step={6} title="Îți căutăm crew-ul" back="/crews" subtitle={<>{artist}, {when}</>}
         action={<form action={cancelRequest.bind(null, id)}><SubmitButton pendingLabel="Anulăm…" className="btn-outline">Nu mai vreau crew la acest set</SubmitButton></form>}>
-        <div className="relative mx-auto my-4 grid size-64 place-items-center" aria-hidden>
-          <span className="absolute inset-6 rounded-full border border-dashed border-lilac/40" />
-          <span className="absolute inset-0 animate-orbit">
-            {orbit.map((f, i) => {
-              const deg = (360 / orbit.length) * i;
-              return (
-                <span key={f.id} className="absolute top-1/2 left-1/2 -mt-5 -ml-5" style={{ transform: `rotate(${deg}deg) translate(104px) rotate(${-deg}deg)` }}>
-                  <span className="block animate-orbit-rev"><Avatar name={w.userById.get(f.id)!.first_name} size="size-10" className="opacity-80" /></span>
-                </span>
-              );
-            })}
-          </span>
-          <span className="grid size-24 animate-glow place-items-center rounded-full bg-pink text-lg font-bold text-black">Tu</span>
-        </div>
+        <MatchRadar
+          near={closest.slice(0, 3).map(c => ({ id: c.fan.id, name: w.userById.get(c.fan.id)!.first_name, pct: Math.round(100 * jaccard(meFan.artists, c.fan.artists)) }))}
+          far={others.filter(o => !closest.slice(0, 3).some(c => c.fan.id === o.id)).slice(0, 8).map(f => ({ id: f.id, name: w.userById.get(f.id)!.first_name }))} />
         <p className="text-center text-[15px] font-bold">{fans(others.length + 1, "fan a cerut", "fani au cerut")} crew la acest set</p>
         <p className="mx-auto mt-1 max-w-sm text-center text-[13px] text-muted">Te punem cu cei care ascultă ce asculți tu. Rămâi pe pagină: când crew-ul e gata, apare aici.</p>
         <WaitForCrew setIds={[id]} bar />

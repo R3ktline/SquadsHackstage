@@ -23,12 +23,18 @@
   --animate-orbit-rev: orbit 18s linear infinite reverse;
   --animate-glow: glow 2.4s ease-in-out infinite;
   --animate-msg: msg 240ms ease-out;
+  --animate-ripple: ripple 2.7s cubic-bezier(.2, .6, .3, 1) infinite;
+  --animate-burst: burst 1100ms cubic-bezier(.15, .7, .3, 1) both;
+  --animate-flash: flash 700ms ease-out both;
 }
 
 @keyframes pop { 0% { transform: scale(.86); } 100% { transform: scale(1); } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes orbit { to { transform: rotate(360deg); } }
 @keyframes glow { 0%, 100% { box-shadow: 0 0 40px 6px #f2a7d855; } 50% { box-shadow: 0 0 70px 16px #f2a7d888; } }
+@keyframes ripple { from { transform: scale(1); opacity: .8; } to { transform: scale(3.1); opacity: 0; } }
+@keyframes burst { 0% { transform: translate(0, 0) rotate(0) scale(1.2); opacity: 1; } 75% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.4); opacity: 0; } }
+@keyframes flash { from { transform: scale(.3); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
 @keyframes msg { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 body { background: #000; color: #fff; -webkit-font-smoothing: antialiased; }
