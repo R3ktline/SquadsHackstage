@@ -21,6 +21,11 @@ export const fromAccount = (email: string | null) => Object.values(ACCOUNTS).som
 export const ticketedEvents = (email: string | null) =>
   new Set(Object.values(ACCOUNTS).find(a => a.email === email)?.tickets.map(t => t.event) ?? []);
 
+// Whether the fan may ask for a squad at a set of this event. A NIBIRU account fan needs that event's ticket; a fan who
+// typed a festival code (no account) holds the demo festival ticket, which covers every set.
+export const hasTicketFor = (email: string | null, event: string | null) =>
+  !fromAccount(email) || (event !== null && ticketedEvents(email).has(event));
+
 // The headliners of those events: starred and pre-selected on the artists screen. Only fans who came in through a NIBIRU account.
 export const ticketedArtists = (email: string | null) =>
   new Map(Object.values(ACCOUNTS).find(a => a.email === email)?.tickets.flatMap(t => t.artists.map(a => [a, t.event] as const)) ?? []);

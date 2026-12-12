@@ -1,5 +1,5 @@
 import { isPast, loadWorld, requireStep } from "@/lib/crews";
-import { ticketedArtists, ticketedEvents } from "@/lib/nibiru";
+import { hasTicketFor, ticketedArtists, ticketedEvents } from "@/lib/nibiru";
 import { MIN_SCORE, score, setMatch } from "@/lib/matching";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { Screen } from "../ui";
@@ -20,10 +20,11 @@ export default async function LineupPage() {
     const others = w.attendance.filter(a => a.set_id === s.id && a.user_id !== me.id && w.eligible(a.user_id)).map(a => w.fan(a.user_id, s.id));
     const status = w.members.some(m => m.set_id === s.id && m.user_id === me.id) ? "crew"
       : w.attendance.some(a => a.set_id === s.id && a.user_id === me.id) ? "waiting" : "none";
-    return { ...s, artist: s.artists as unknown as { name: string; image_url: string | null; event: string | null }, status,
+    const artist = s.artists as unknown as { name: string; image_url: string | null; event: string | null };
+    return { ...s, artist, status, ticket: hasTicketFor(me.email, artist.event),
       match: setMatch(meFan, s.artist_id, others), similar: others.filter(o => score(meFan, o) >= MIN_SCORE).length };
   }).sort((a, b) => b.match - a.match || a.day.localeCompare(b.day));
-  const top = rows.filter(r => r.match > 0 && r.status === "none").slice(0, 3);
+  const top = rows.filter(r => r.match > 0 && r.status === "none" && r.ticket).slice(0, 3);
   const rest = rows.filter(r => !top.includes(r));
 
   const row = (s: (typeof rows)[number], featured = false) =>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isPast, loadWorld, requireStep } from "@/lib/crews";
 import { ageRange, closestMatches, jaccard } from "@/lib/matching";
+import { hasTicketFor } from "@/lib/nibiru";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { cancelRequest, leaveCrew, requestCrew, voteAgain } from "../../actions";
 import { Avatar, FAN_LEVELS, userAvatar, Icon, Screen, fmtTime } from "../../ui";
@@ -14,11 +15,11 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
   const { id } = await params;
   const me = await requireStep("crew");
   const db = supabaseAdmin();
-  const { data: set } = await db.from("sets").select("id, stage, day, start_time, end_time, artist_id, artists(name)").eq("id", id).maybeSingle();
+  const { data: set } = await db.from("sets").select("id, stage, day, start_time, end_time, artist_id, artists(name, event)").eq("id", id).maybeSingle();
   if (!set) notFound();
   const w = await loadWorld();
   const artistName = new Map(((await db.from("artists").select("id, name")).data ?? []).map(a => [a.id, a.name]));
-  const artist = (set.artists as unknown as { name: string }).name;
+  const { name: artist, event } = set.artists as unknown as { name: string; event: string | null };
   const mine = w.members.find(m => m.set_id === id && m.user_id === me.id);
   const waiting = !mine && w.attendance.some(a => a.set_id === id && a.user_id === me.id);
   const meFan = w.fan(me.id, id);
@@ -157,6 +158,12 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
       </Screen>
     );
   }
+
+  if (!hasTicketFor(me.email, event)) return (
+    <Screen title={artist} back="/crews/lineup">
+      <p className="msg-bad">Ai nevoie de bilet la {event ?? "acest eveniment"} ca să ceri squad la acest set.</p>
+    </Screen>
+  );
 
   return (
     <Screen step={me.onboarded ? undefined : 6} title={artist} back="/crews/lineup"

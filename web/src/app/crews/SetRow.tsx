@@ -4,7 +4,7 @@ import { Avatar, Icon, StatusPill, fans, fmtDay, fmtTime, plain } from "./ui";
 import SubmitButton from "./SubmitButton";
 
 export type SetRowData = {
-  id: string; day: string; start_time: string; stage: string; status: string; match: number; similar: number;
+  id: string; day: string; start_time: string; stage: string; status: string; match: number; similar: number; ticket: boolean;
   artist: { name: string; image_url: string | null; event: string | null };
 };
 
@@ -23,7 +23,7 @@ export default function SetRow({ s, featured = false, adult, tickets, headliners
         </b>
         <small className="meta block">{fmtDay(s.day)}, {fmtTime(s.start_time)}</small>
         <small className="meta block">{s.stage}</small>
-        {adult && s.status === "none" && (
+        {adult && s.status === "none" && s.ticket && (
           <small className="mt-0.5 block text-xs text-muted"><b className="text-pink">{s.match}% potrivire</b>{s.similar > 0 && `, ${fans(s.similar, "fan similar așteaptă", "fani similari așteaptă")}`}</small>
         )}
       </div>
@@ -31,6 +31,8 @@ export default function SetRow({ s, featured = false, adult, tickets, headliners
         <span className="rounded-full bg-line px-4 py-3 text-xs font-bold text-muted">18+</span>
       ) : s.status !== "none" ? (
         <Link href={`/crews/set/${s.id}`} className="flex min-h-11 items-center"><StatusPill status={s.status as "crew" | "waiting"} /></Link>
+      ) : !s.ticket ? (
+        <span title={s.artist.event ? `Ai nevoie de bilet la ${s.artist.event}` : undefined} className="rounded-full bg-line px-4 py-3 text-xs font-bold text-muted">Fără bilet</span>
       ) : (
         <form action={requestCrew.bind(null, s.id)}>
           <SubmitButton pendingLabel="" className="flex min-h-11 items-center gap-2 rounded-full bg-pink px-4 text-xs font-bold text-black transition hover:scale-105 hover:shadow-[0_6px_18px_-6px_#ff93d9aa] active:scale-95 disabled:opacity-60">Vreau squad</SubmitButton>
