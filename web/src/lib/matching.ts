@@ -141,3 +141,6 @@ export function meetTime(start: string): string {
   const m = (Number(start.slice(0, 2)) * 60 + Number(start.slice(3, 5)) - 30 + 1440) % 1440;
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 }
+
+// "Aș mai merge cu ei": a crew stays together when at least 2 members, and more than half of them, said yes.
+export const stays = (members: number, yes: number) => yes >= 2 && yes * 2 > members;

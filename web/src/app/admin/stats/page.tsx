@@ -8,11 +8,12 @@ export const dynamic = "force-dynamic";
 // Anonymous counts only: no names, emails or birth dates leave this function.
 export default async function Stats() {
   const db = supabaseAdmin();
-  const [w, { data: artists }, { data: sets }, { count: reports }] = await Promise.all([
+  const [w, { data: artists }, { data: sets }, { count: reports }, { data: picks }] = await Promise.all([
     loadWorld(),
-    db.from("artists").select("id, name"),
+    db.from("artists").select("id, name, event"),
     db.from("sets").select("id, day, stage"),
     db.from("reports").select("id", { count: "exact", head: true }),
+    db.from("user_artists").select("user_id, artist_id"),
   ]);
   const fans = w.users.filter(u => u.verified).map(u => u.id as string);
   const name = new Map((artists ?? []).map(a => [a.id, a.name]));
@@ -32,16 +33,32 @@ export default async function Stats() {
   for (const c of w.crews) { const stage = setById.get(c.set_id)?.stage ?? "?"; stageCounts.set(stage, (stageCounts.get(stage) ?? 0) + 1); }
   const crewsByStage = [...stageCounts].map(([stage, crews]) => ({ stage, crews }));
 
-  const kpis = [["Fani solo verificați", fans.length], ["Squad-uri formate", w.crews.length], ["În squad-uri", new Set(w.members.map(m => m.user_id)).size], ["Rapoarte", reports ?? 0]];
+  // Targeted announcements: per upcoming event, how many solo fans listen to one of its artists (picked or Spotify).
+  // The organizer would send the announcement only to them; here it is a count.
+  const eventOf = new Map((artists ?? []).map(a => [a.id, a.event]));
+  const verified = new Set(fans);
+  const audience = new Map<string, Set<string>>();
+  for (const p of picks ?? []) {
+    const e = eventOf.get(p.artist_id);
+    if (e?.endsWith(" 2027") && verified.has(p.user_id)) (audience.get(e) ?? audience.set(e, new Set()).get(e)!).add(p.user_id);
+  }
+  const byEvent = [...audience].map(([event, f]) => [event, f.size] as const).sort((a, b) => b[1] - a[1]);
+
+  const kpis = [["Fani solo verificați", fans.length], ["Squad-uri formate", w.crews.length], ["În squad-uri", new Set(w.members.map(m => m.user_id)).size], ["Squad-uri care rămân", w.crews.filter(c => c.permanent).length], ["Rapoarte", reports ?? 0]];
   return (
     <>
       <h2 className="mb-3 text-lg font-bold">Audiența solo</h2>
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
         {kpis.map(([label, value]) => (
           <div key={label} className="card"><div className="text-2xl font-bold">{value}</div><div className="text-xs text-muted">{label}</div></div>
         ))}
       </div>
       <Charts topArtists={topArtists} byDay={byDay} crewsByStage={crewsByStage} />
+      <h2 className="mt-8 mb-3 text-lg font-bold">Publicul anunțurilor după gust</h2>
+      <p className="mb-3 text-sm text-muted">Fani solo care ascultă artiști de la evenimentele 2027. Un anunț de artist ajunge doar la ei.</p>
+      <ul className="divide-y divide-line">
+        {byEvent.map(([event, n]) => <li key={event} className="flex justify-between py-2.5"><span>{event}</span><b>{n} fani</b></li>)}
+      </ul>
     </>
   );
 }
