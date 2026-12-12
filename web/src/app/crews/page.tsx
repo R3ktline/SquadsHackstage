@@ -34,7 +34,6 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
       return (
         <Screen step={2} title="Conectează-te cu biletul" back="/crews?pas=reguli">
           <TicketForm />
-          <div className="mt-6"><BuyTicket /></div>
         </Screen>
       );
     }
@@ -49,9 +48,6 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
     return (
       <Screen step={1} title="Găsește-ți squad-ul" back="/app/index.html#home"
         action={<Link href="/crews?pas=reguli" className="btn">Continuă<Icon name="arrow" className="size-4" /></Link>}>
-        {cont === "fara-bilet" && (
-          <div className="mb-5"><BuyTicket text="Contul tău NIBIRU nu are bilet la festival. Cumpără unul din aplicație sau intră cu codul de pe bilet." /></div>
-        )}
         <h2 className="section-title mt-0">Cum funcționează</h2>
         <ol className="space-y-3">
           {HOW.map(([icon, title, text], i) => (
@@ -64,6 +60,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
             </li>
           ))}
         </ol>
+        <div className="mt-6"><BuyTicket {...(cont === "fara-bilet" && { text: "Contul tău NIBIRU nu are bilet la festival. Cumpără unul din aplicație sau intră cu codul de pe bilet." })} /></div>
       </Screen>
     );
   }
