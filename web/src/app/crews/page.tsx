@@ -15,6 +15,9 @@ const HOW = [
   ["users", "Primești squad-ul în câteva secunde", "3–5 fani cu gusturi apropiate, un loc de întâlnire public și un chat de grup."],
 ] as const;
 
+// The event's page in the NIBIRU app opens at its tickets (#event/<slug>); same slug rule as public/app/index.html.
+const eventSlug = (name: string) => name.toLowerCase().replace(/ 20\d\d$/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
 // Buying happens in the NIBIRU app: Crews only sends the fan to its festivals screen.
 function BuyTicket({ text = "Squad-urile sunt pentru fanii cu bilet. Îl cumperi direct din aplicația NIBIRU." }: { text?: string }) {
   return (
@@ -210,7 +213,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
                 </span>
                 {g.have
                   ? <span className="text-[13px] text-ok">Ai și tu bilet. Ne vedem acolo!</span>
-                  : <a href="/app/index.html#events" className="btn"><Icon name="ticket" className="size-4" />Ia bilet și vino cu ei</a>}
+                  : <a href={`/app/index.html#event/${eventSlug(g.event)}`} className="btn"><Icon name="ticket" className="size-4" />Ia bilet și vino cu ei</a>}
               </li>
             ))}
             {/* Between festivals: NIBIRU's own small shows keep crews together. */}
