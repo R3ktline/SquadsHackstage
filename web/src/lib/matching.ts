@@ -144,3 +144,8 @@ export function meetTime(start: string): string {
 
 // "Aș mai merge cu ei": a crew stays together when at least 2 members, and more than half of them, said yes.
 export const stays = (members: number, yes: number) => yes >= 2 && yes * 2 > members;
+
+// Festival passport. "Beach, Please! 2025" -> "Beach, Please!"; an edition before this festival's year is one you've been to.
+const yearOf = (event: string) => Number(event.match(/\b20\d\d\b/)?.[0] ?? 0);
+export const festivalName = (event: string) => event.replace(/\s*\b20\d\d\b/, "");
+export const beenTo = (event: string, year: number) => yearOf(event) > 0 && yearOf(event) < year;

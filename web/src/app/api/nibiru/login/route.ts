@@ -20,5 +20,8 @@ export async function GET(request: NextRequest) {
   }
   if (!code) redirect("/crews");
   const error = await claimTicketFor(code, account.first_name, account.email, { gender: account.gender });
+  // The fan is whoever now holds the ticket (getAuthUserId is cached from before the sign-in above).
+  const userId = !error && account.been?.length && (await supabaseAdmin().from("tickets").select("used_by").eq("code", code).single()).data?.used_by;
+  if (userId) await supabaseAdmin().from("event_tickets").upsert(account.been!.map(event => ({ user_id: userId, event })), { ignoreDuplicates: true });
   redirect(error ? "/crews" : "/crews/profile");
 }

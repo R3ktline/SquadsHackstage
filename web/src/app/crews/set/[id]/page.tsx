@@ -67,7 +67,11 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
                 <Avatar name={u.first_name} image={userAvatar(uid)} size="size-11" className="ring-2 ring-white" />
                 <div className="min-w-0">
                   <b className="block text-[15px]">{u.first_name}</b><small className="meta block">{ageRange(f.age)} ani · {f.party} · {FAN_LEVELS[f.fanLevel - 1]?.[1]}</small>
-                  <div className="mt-1 flex flex-wrap gap-1">{shared.map(a => <span key={a} className="chip">{a}</span>)}</div>
+                  <div className="mt-1 flex flex-wrap gap-1">
+                    {shared.map(a => <span key={a} className="chip">{a}</span>)}
+                    {/* Festival passport: festivals they've been to with a verified ticket. */}
+                    {[...w.beenOf.get(uid) ?? []].map(e => <span key={e} className="chip inline-flex items-center gap-1 border-sky/60 text-sky"><Icon name="ticket" className="size-3" />{e}</span>)}
+                  </div>
                 </div>
               </li>
             );

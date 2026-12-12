@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { eventsOf, isPast, getMe, loadWorld, type Me } from "@/lib/crews";
+import { beenTo } from "@/lib/matching";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { Avatar, Icon, RuleList, Screen, StatusPill, fmtDay, fmtTime } from "./ui";
 import TicketForm from "./TicketForm";
@@ -102,7 +103,10 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
   const mine = tickets.get(me.id) ?? new Set<string>();
   // One row per event: how many of your crew-mates hold a ticket, and from which crews (by artist).
   const byEvent = new Map<string, { fans: Set<string>; from: Set<string> }>();
+  const year = Number(w.festival.start_date.slice(0, 4));
   for (const { set, crew } of kept) for (const uid of w.crewMembers(crew.id)) if (uid !== me.id) for (const e of tickets.get(uid) ?? []) {
+    if (beenTo(e, year)) continue; // past editions are the passport, not a reunion
+
     const g = byEvent.get(e) ?? byEvent.set(e, { fans: new Set(), from: new Set() }).get(e)!;
     g.fans.add(uid); g.from.add(set.artist.name);
   }

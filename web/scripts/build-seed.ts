@@ -47,6 +47,11 @@ for (const s of sets) {
 const eventOf = new Map(artists.map(a => [a.key, a.event]));
 const eventTickets = users.flatMap(u =>
   [...new Set(u.artists.split(';').map(a => eventOf.get(a)).filter(e => e?.endsWith(' 2027')))].map(e => [q(id(u.key)), q(e)]));
+// Festival passport: most seed fans have been to a past NIBIRU edition (names as artists.event writes them),
+// Beach, Please! 2025 the most, so fans who never met still share "Beach, Please!".
+const PAST = ['Beach, Please! 2025', 'Beach, Please! 2024', 'STARDUST 2026', 'RETROGRADE 2026', 'GALAXIA 2026', 'K-Pop Days 2026'];
+const pastTickets = users.flatMap((u, i) => [...new Set([i % 2 === 0 && PAST[i % PAST.length], i % 3 === 0 && PAST[0]].filter(Boolean) as string[])]
+  .map(e => [q(id(u.key)), q(e)]));
 
 const msgRows = messages.flatMap((m, i) => {
   const crew = crews.find(c => c.artist === m.artist_key);
@@ -64,7 +69,7 @@ ${insert('user_artists', ['user_id', 'artist_id'], users.flatMap(u => u.artists.
 ${insert('set_attendance', ['user_id', 'set_id', 'created_at'], attendance.map(a => [q(id(a.user)), q(id(`set-${a.artist}`)), `now() - interval '${1000 - a.order} minutes'`]))}
 ${insert('crews', ['id', 'set_id', 'meet_point_id', 'meet_time', 'is_seed'], crews.map(c => { const s = setOf.get(c.artist)!; return [q(id(c.key)), q(id(`set-${c.artist}`)), q(id(`mp-${s.stage}`)), q(meetTime(s.start_time)), 'true']; }))}
 ${insert('crew_members', ['crew_id', 'user_id', 'set_id', 'is_seed'], crews.flatMap(c => c.members.map(m => [q(id(c.key)), q(id(m)), q(id(`set-${c.artist}`)), 'true'])))}
-${insert('event_tickets', ['user_id', 'event'], eventTickets)}
+${insert('event_tickets', ['user_id', 'event'], [...eventTickets, ...pastTickets])}
 ${insert('messages', ['id', 'crew_id', 'user_id', 'body', 'created_at'], msgRows)}`;
 
 writeFileSync(new URL('../supabase/seed.sql', import.meta.url), sql);

@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { supabaseAdmin, supabaseServer } from "./supabase/server";
-import { ageOn, assign, atEvent, meetTime, pickArrivals, type Fan, type Gender } from "./matching";
+import { ageOn, assign, atEvent, beenTo, festivalName, meetTime, pickArrivals, type Fan, type Gender } from "./matching";
 import { ticketedEvents } from "./nibiru";
 
 const must = <R extends { data: unknown; error: unknown }>(r: R): NonNullable<R["data"]> => {
@@ -89,7 +89,7 @@ export async function claimTicketFor(code: string, firstName: string, email: str
 // shortcut: loads every fan of the festival per call; fine for a demo with a few hundred fans, query per set beyond that.
 export async function loadWorld() {
   const db = supabaseAdmin();
-  const [festival, users, picks, attendance, crews, members, sets, catalog, spotify] = await Promise.all([
+  const [festival, users, picks, attendance, crews, members, sets, catalog, spotify, eventTickets] = await Promise.all([
     getFestival(),
     db.from("users").select("id, first_name, birth_date, gender, women_only, party_style, fan_level, verified, agreed_conduct, is_seed").then(must),
     db.from("user_artists").select("user_id, artist_id").then(must),
@@ -99,6 +99,7 @@ export async function loadWorld() {
     db.from("sets").select("id, artist_id").then(must),
     db.from("artists").select("id, genre").then(must),
     db.from("user_spotify_artists").select("user_id, spotify_id").then(must),
+    db.from("event_tickets").select("user_id, event").then(must),
   ]);
   const artistOfSet = new Map(sets.map(s => [s.id, s.artist_id]));
   // artistsOf: lineup picks (full weight). tasteOf: past artists, their genres and Spotify artists outside the catalog
@@ -113,6 +114,13 @@ export async function loadWorld() {
     add(tasteOf, p.user_id, `g:${genreOf.get(p.artist_id)}`);
   }
   for (const s of spotify) add(tasteOf, s.user_id, `sp:${s.spotify_id}`);
+  // Festival passport: festivals you've been to (any past edition) count as wider taste, and show as tags in the crew.
+  const beenOf = new Map<string, Set<string>>();
+  const year = Number(festival.start_date.slice(0, 4));
+  for (const t of eventTickets) if (beenTo(t.event, year)) {
+    add(beenOf, t.user_id, festivalName(t.event));
+    add(tasteOf, t.user_id, `ev:${festivalName(t.event)}`);
+  }
   const userById = new Map(users.map(u => [u.id as string, u]));
   const goingAt = new Map(attendance.map(a => [`${a.user_id}:${a.set_id}`, Date.parse(a.created_at)]));
   const womenOnlyAt = new Map(attendance.map(a => [`${a.user_id}:${a.set_id}`, a.women_only]));
@@ -133,7 +141,7 @@ export async function loadWorld() {
     return Boolean(u?.verified && u.agreed_conduct && profileDone(u) && age(id) >= 18 && (artistsOf.get(id)?.size ?? 0) >= 3);
   };
   const crewMembers = (crewId: string) => members.filter(m => m.crew_id === crewId).map(m => m.user_id as string);
-  return { festival, users, userById, attendance, crews, members, artistsOf, fan, eligible, crewMembers, age };
+  return { festival, users, userById, attendance, crews, members, artistsOf, beenOf, fan, eligible, crewMembers, age };
 }
 
 // Places everyone waiting for a crew at this set: into crews with room first, then into new crews.

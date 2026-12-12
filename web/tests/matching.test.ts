@@ -1,7 +1,7 @@
 // Acceptance tests for the matching rules (spec + team suggestions). Run: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCrews, assign, atEvent, pickArrivals, closestMatches, jaccard, score, MIN_SCORE, ageOn, ageRange, meetTime, setMatch, validCrew, stays, type Fan } from '../src/lib/matching.ts';
+import { buildCrews, assign, atEvent, pickArrivals, closestMatches, jaccard, score, MIN_SCORE, ageOn, ageRange, meetTime, setMatch, validCrew, stays, beenTo, festivalName, type Fan } from '../src/lib/matching.ts';
 
 let t = 0;
 const fan = (id: string, artists: string[], o: Partial<Fan> = {}): Fan =>
@@ -123,4 +123,16 @@ test('a crew stays together only with 2+ yes votes and a majority', () => {
   assert.equal(stays(4, 2), false, 'half is not a majority');
   assert.equal(stays(2, 1), false, 'one yes is not a crew');
   assert.equal(stays(5, 3), true);
+});
+
+test('festival passport: past editions count as shared taste, this year does not', () => {
+  assert.equal(festivalName('Beach, Please! 2025'), 'Beach, Please!');
+  assert.equal(festivalName('NIBIRU 2026 · Center Stage'), 'NIBIRU · Center Stage');
+  assert.equal(beenTo('Beach, Please! 2025', 2027), true);
+  assert.equal(beenTo('Beach, Please! 2027', 2027), false);
+  assert.equal(beenTo('NEBULA X', 2027), false, 'no year, no passport');
+  const a = fan('a', ['ro1', 'ro2', 'ro3'], { taste: new Set(['ev:Beach, Please!']) });
+  const b = fan('b', ['ro1', 'ro4', 'ro5'], { taste: new Set(['ev:Beach, Please!']) });
+  const c = fan('c', ['ro1', 'ro4', 'ro5']);
+  assert.ok(score(a, b) > score(a, c), 'both been to Beach, Please! ranks closer');
 });
