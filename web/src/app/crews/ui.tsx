@@ -212,6 +212,8 @@ export const fmtDay = (day: string) => {
   const d = new Date(`${day}T12:00:00`).toLocaleDateString("ro-RO", { weekday: "long", day: "numeric", month: "long" });
   return d[0].toUpperCase() + d.slice(1);
 };
+// Search text: lowercase, no diacritics, so "sambata" finds "Sâmbătă".
+export const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 // "1 fan", "11 fani"
 export const fans = (n: number, one = "fan", many = "fani") => `${n} ${n === 1 ? one : many}`;
 export const fmtTime = (t: string) => t.slice(0, 5);

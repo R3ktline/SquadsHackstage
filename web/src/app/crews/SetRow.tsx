@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requestCrew } from "./actions";
-import { Avatar, Icon, StatusPill, fans, fmtDay, fmtTime } from "./ui";
+import { Avatar, Icon, StatusPill, fans, fmtDay, fmtTime, plain } from "./ui";
 import SubmitButton from "./SubmitButton";
 
 export type SetRowData = {
@@ -13,7 +13,7 @@ export default function SetRow({ s, featured = false, adult, tickets, headliners
   s: SetRowData; featured?: boolean; adult: boolean; tickets: Set<string>; headliners: Map<string, string>;
 }) {
   return (
-    <li data-search={`${s.artist.name} ${s.stage}`.toLowerCase()} className={`lift flex items-center gap-3 rounded-2xl p-3 ${featured ? "border-[1.5px] border-pink/50 bg-[#1d1219]" : "bg-card"}`}>
+    <li data-search={plain(`${s.artist.name} ${s.stage} ${fmtDay(s.day)}`)} className={`lift flex items-center gap-3 rounded-2xl p-3 ${featured ? "border-[1.5px] border-pink/50 bg-[#1d1219]" : "bg-card"}`}>
       <Avatar name={s.artist.name} image={s.artist.image_url} size={featured ? "size-14" : "size-12"} />
       <div className="min-w-0 flex-1">
         <b className="flex items-center gap-1.5 text-[14px]">
