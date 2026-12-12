@@ -40,7 +40,7 @@
 | B: scrie „Salut! Ne vedem la info point 👋” | „Între timp, alt membru scrie în chat…” |
 | A: mesajul apare instant | „…și apare live la mine.” |
 | A: apasă raportare pe un mesaj → „Trimis echipei de securitate” | „Dacă cineva se poartă urât, un singur tap…” |
-| tab `/admin/security` | „…și ajunge direct la securitatea festivalului.” |
+| tab `/admin/security` → deschide „Istoric chat” | „…și ajunge direct la securitatea festivalului, cu tot contextul conversației.” |
 
 ### 4. Ce câștigă organizatorii — 2:00–2:35
 

@@ -6,15 +6,16 @@ export const dynamic = "force-dynamic";
 
 type Row = {
   id: string; reason: string; created_at: string; status: string;
-  messages: { body: string } | null;
-  crews: { id: string; sets: { stage: string; day: string; start_time: string; artists: { name: string } } };
+  messages: { id: string; body: string } | null;
+  crews: { id: string; messages: { id: string; body: string; created_at: string; users: { first_name: string } | null }[]; sets: { stage: string; day: string; start_time: string; artists: { name: string } } };
 };
 
 export default async function SecurityInbox() {
   const { data } = await supabaseAdmin()
     .from("reports")
-    .select("id, reason, created_at, status, messages(body), crews(id, sets(stage, day, start_time, artists(name)))")
-    .order("created_at", { ascending: false });
+    .select("id, reason, created_at, status, messages(id, body), crews(id, messages(id, body, created_at, users(first_name)), sets(stage, day, start_time, artists(name)))")
+    .order("created_at", { ascending: false })
+    .order("created_at", { referencedTable: "crews.messages" });
   const reports = (data ?? []) as unknown as Row[];
   return (
     <>
@@ -32,6 +33,17 @@ export default async function SecurityInbox() {
               Squad {r.crews.id.slice(0, 8)} · {r.crews.sets.artists.name} · {r.crews.sets.stage} · {r.crews.sets.day} {r.crews.sets.start_time.slice(0, 5)}
             </p>
             <p className="mt-2 rounded-xl bg-black p-3 text-sm">{r.messages ? `„${r.messages.body}”` : "Raport pentru întregul squad (fără mesaj anume)"}</p>
+            <details className="mt-2 text-sm">
+              <summary className="cursor-pointer text-muted">Istoric chat ({r.crews.messages.length} mesaje)</summary>
+              <ul className="mt-2 space-y-1">
+                {r.crews.messages.map(m => (
+                  <li key={m.id} className={m.id === r.messages?.id ? "rounded-lg bg-bad/20 px-2 py-1" : "px-2 py-1"}>
+                    <span className="text-xs text-muted">{new Date(m.created_at).toLocaleTimeString("ro-RO", { timeStyle: "short" })}</span>{" "}
+                    <b>{m.users?.first_name ?? "?"}:</b> {m.body}
+                  </li>
+                ))}
+              </ul>
+            </details>
           </li>
         ))}
       </ul>
