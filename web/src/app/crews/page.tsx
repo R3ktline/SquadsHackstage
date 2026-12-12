@@ -28,20 +28,28 @@ function BuyTicket({ text = "Squad-urile sunt pentru fanii cu bilet. Îl cumperi
 export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
   const me = await getMe();
   if (!me?.verified) {
-    // Rules and how it works come first; accepting them opens the login with the ticket.
-    if ((await searchParams).pas === "bilet") {
+    // How it works, then the rules (both step 1); accepting the rules opens the login with the ticket.
+    const { pas, cont } = await searchParams;
+    if (pas === "bilet") {
       return (
-        <Screen step={2} title="Conectează-te cu biletul" back="/crews"
->
+        <Screen step={2} title="Conectează-te cu biletul" back="/crews?pas=reguli">
           <TicketForm />
           <div className="mt-6"><BuyTicket /></div>
         </Screen>
       );
     }
+    if (pas === "reguli") {
+      return (
+        <Screen step={1} title="Regulile squad-urilor" back="/crews"
+          action={<Link href="/crews?pas=bilet" className="btn"><Icon name="check" className="size-4" />Accept regulile, continuă</Link>}>
+          <RuleList />
+        </Screen>
+      );
+    }
     return (
       <Screen step={1} title="Găsește-ți squad-ul" back="/app/index.html#home"
-        action={<Link href="/crews?pas=bilet" className="btn"><Icon name="check" className="size-4" />Accept regulile, continuă</Link>}>
-        {(await searchParams).cont === "fara-bilet" && (
+        action={<Link href="/crews?pas=reguli" className="btn">Continuă<Icon name="arrow" className="size-4" /></Link>}>
+        {cont === "fara-bilet" && (
           <div className="mb-5"><BuyTicket text="Contul tău NIBIRU nu are bilet la festival. Cumpără unul din aplicație sau intră cu codul de pe bilet." /></div>
         )}
         <h2 className="section-title mt-0">Cum funcționează</h2>
@@ -56,8 +64,6 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
             </li>
           ))}
         </ol>
-        <h2 className="section-title">Regulile squad-urilor</h2>
-        <RuleList />
       </Screen>
     );
   }
