@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/* NIBIRU app tokens, taken from the app screenshots */
+@theme {
+  --color-pink: #f2a7d8;
+  --color-pink-deep: #e07cc0;
+  --color-sky: #bfe0fa;
+  --color-lilac: #9b85e6;
+  --color-card: #141414;
+  --color-line: #2a2a2a;
+  --color-muted: #9a9a9a;
+  --color-ok: #8bc34a;
+  --color-ok-bg: #1d2a17;
+  --color-bad: #f3a0a0;
+  --color-bad-bg: #2a1717;
+  --font-sans: var(--font-roboto), system-ui, sans-serif;
+}
+
+body { background: #000; color: #fff; -webkit-font-smoothing: antialiased; }
+
+@layer components {
+  .btn { @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-pink px-5 text-sm font-bold text-black disabled:opacity-40; }
+  .btn-outline { @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-[#555] px-5 text-sm font-bold text-white; }
+  .field { @apply mt-1.5 block h-12 w-full rounded-xl border-[1.5px] border-[#333] bg-card px-4 text-sm font-medium text-white outline-none focus:border-pink; }
+  .card { @apply rounded-2xl bg-card p-4; }
+  .msg-bad { @apply rounded-xl bg-bad-bg p-3.5 text-[13px] leading-snug text-bad; }
+  .msg-info { @apply rounded-xl border-l-2 border-pink bg-card p-3.5 text-[13px] leading-snug text-[#ccc]; }
+  .chip { @apply rounded-full border border-[#555] px-2 py-0.5 text-[11px] text-[#ddd]; }
+}
