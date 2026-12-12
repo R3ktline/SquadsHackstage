@@ -1,39 +1,48 @@
 # NIBIRU Crews
 
-Fans who would otherwise go to a festival alone get matched into small, safe crews (3–5 people) for a set,
-with a public meet point and a group chat.
+Fanii care altfel ar merge singuri la festival sunt potriviți în squad-uri mici și sigure (3–5 oameni) pentru un set,
+cu un punct de întâlnire public și un chat de grup.
 
-The app lives in [`web/`](web/). Full details (matching rules, data, demo script, cloud deploy): [`web/README.md`](web/README.md).
+**Live: [crews-nine.vercel.app](https://crews-nine.vercel.app)**, rulează pe Vercel, cu Supabase în cloud. Nu trebuie instalat nimic.
 
-## Run it
+| | | | |
+|:-:|:-:|:-:|:-:|
+| <img src="web/docs/screenshots/1-aplicatia-nibiru.png" width="200" alt="Aplicația NIBIRU cu cardul Găsește-ți squad-ul"> | <img src="web/docs/screenshots/2-reguli.png" width="200" alt="Regulile squad-ului"> | <img src="web/docs/screenshots/3-artisti.png" width="200" alt="Alegerea artiștilor"> | <img src="web/docs/screenshots/4-lineup.png" width="200" alt="Lineup cu seturi recomandate"> |
+| Intrarea din aplicația NIBIRU | Regulile, înainte de squad | Ce asculți? | Seturi recomandate |
+| <img src="web/docs/screenshots/5-cautare-squad.png" width="200" alt="Căutarea unui squad"> | <img src="web/docs/screenshots/6-squad.png" width="200" alt="Squad-ul găsit, cu punctul de întâlnire"> | <img src="web/docs/screenshots/7-chat.png" width="200" alt="Chat-ul squad-ului cu întrebarea de început"> | <img src="web/docs/screenshots/8-organizatori.png" width="200" alt="Statistici pentru organizatori"> |
+| Îți căutăm squad-ul | Squad + punct de întâlnire | Chat de grup | Ecranul organizatorilor |
 
-You need **Node 22.18+** and **Docker** (running).
+Aplicația e în [`web/`](web/). Detalii (regulile de potrivire, date, deploy în cloud), în engleză: [`web/README.md`](web/README.md).
+
+## Rulare locală
+
+Ai nevoie de **Node 22.18+** și **Docker** (pornit).
 
 ```bash
 cd web
-npm run setup   # installs packages, starts a local Supabase (database + demo data), creates .env.local
+npm run setup   # instalează pachetele, pornește Supabase local (bază de date + date demo), creează .env.local
 npm run dev
 ```
 
-Open **http://127.0.0.1:3000** (use `127.0.0.1`, not `localhost`).
-The first `npm run setup` downloads the Supabase Docker images, which takes a few minutes. Nothing needs filling in.
+Deschide **http://127.0.0.1:3000** (folosește `127.0.0.1`, nu `localhost`).
+Primul `npm run setup` descarcă imaginile Docker pentru Supabase și durează câteva minute. Nu trebuie completat nimic.
 
-## Try it
+## Ce poți încerca
 
-- `/`: the NIBIRU app mock. Tap **"Vii singur? Găsește-ți crew-ul"** to open Crews as a signed-in fan.
-  Under **Profil > Demo prezentare** you can switch between demo situations (account with ticket, no account, 17-year-old…).
-- `/crews`: the fan journey without an account. Ticket codes: `NIB-RAP`, `NIB-TRAP`, `NIB-1001`…`NIB-1010`, `NIB-17` (under 18).
-- `/admin`: organizer screens (security inbox, audience stats). Any user name, password **`demo`**.
-  **Resetează demo** there removes everyone who signed up live.
+- `/`: macheta aplicației NIBIRU. Apasă **„Găsește-ți squad-ul”** ca să intri în Squad ca fan logat.
+  Din **Profil > Demo prezentare** poți schimba situația (cont cu bilet, fără cont, 17 ani…).
+- `/crews`: parcursul fără cont. Coduri de bilet: `NIB-RAP`, `NIB-TRAP`, `NIB-1001`…`NIB-1010`, `NIB-17` (sub 18 ani).
+- `/admin`: ecranele organizatorilor (rapoarte de securitate, statistici). Orice nume de utilizator, parola **`demo`** local.
+  **Resetează demo** șterge pe toți cei înscriși live.
 
-To see two fans match and chat, use one normal and one private browser window (or two browsers):
-same answers on both (party style **Activ**, fan level **4**, artists **RO Rap A, B, C, F**), then **Vreau crew** on **RO Rap F**.
+Ca să vezi doi fani potriviți în același squad, deschide o fereastră normală și una privată (sau două browsere),
+dă aceleași răspunsuri în ambele și apasă **Vreau squad** la același set.
 
-## Not available locally
+## Ce nu merge local
 
-- **Spotify import**: hidden without Spotify app keys.
-- **Offline mode**: only in a production build (`npm run build && npm start`).
+- **Importul din Spotify**: ascuns fără cheile aplicației Spotify.
+- **Modul offline**: doar într-un build de producție (`npm run build && npm start`).
 
-## Stop
+## Oprire
 
-`npx supabase stop` (in `web/`) stops the local database containers.
+`npx supabase stop` (în `web/`) oprește containerele bazei de date locale.
