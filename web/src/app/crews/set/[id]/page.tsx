@@ -43,7 +43,7 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
       ["music", `${artist} începe la ${fmtTime(set.start_time)}`, set.stage],
     ] as const;
     return (
-      <Screen title={after ? `Squad-ul de la ${artist}` : justFound ? "Ai un squad!" : "Squad-ul tău"} back="/crews">
+      <Screen title={after ? `Squad-ul de la ${artist}` : justFound ? "Ai un squad!" : "Squad-ul tău"} back="/crews" backFixed>
         <div className="flex items-center">
           <span className="relative flex">
           {[...members, me.id].map((uid, i) => (
