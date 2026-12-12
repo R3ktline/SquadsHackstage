@@ -409,7 +409,10 @@ const showEvent = key => {
     <section class="tickets" id="bilete"><h2 class="h2">Bilete</h2>
       <div class="tk"><b>Abonament${e.nights ? ` ${e.nights} nopți` : ''}</b>
         <small>${e.from ? `de la ${e.from} RON${e.rate ? ` · în rate de la ${e.rate} RON/lună` : ''}` : 'Prețurile apar în curând.'}</small>
-        <button class="btn" style="width:100%">Cumpără bilet ${ic('arrow')}</button></div>
+        <button class="btn" style="width:100%">Cumpără bilet ${ic('arrow')}</button>
+        <!-- Demo: after buying, links the ticket to NIBIRU Squad so the fan can ask for squads at this event (src/app/api/nibiru/activate) -->
+        <form method="post" action="/api/nibiru/activate"><input type="hidden" name="event" value="${e.n}">
+          <button class="btn o" style="width:100%;margin-top:8px">Activează bilet ${ic('ticket')}</button></form></div>
     </section>`;
   return true;
 };

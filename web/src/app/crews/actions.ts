@@ -4,7 +4,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { assignmentRound, isPast, claimTicketFor, getLineupIds, getMe, isMember, loadWorld, requireStep, runAssignment } from "@/lib/crews";
+import { assignmentRound, eventsOf, isPast, claimTicketFor, getLineupIds, getMe, isMember, loadWorld, requireStep, runAssignment } from "@/lib/crews";
 import { stays, validCrew } from "@/lib/matching";
 import { hasTicketFor } from "@/lib/nibiru";
 
@@ -59,8 +59,8 @@ export async function requestCrew(setId: string) {
   const me = await requireStep("crew");
   if (!me.adult) return;
   const db = supabaseAdmin();
-  const { data: set } = await db.from("sets").select("artists(event)").eq("id", setId).maybeSingle();
-  if (!set || !hasTicketFor(me.email, (set.artists as unknown as { event: string | null }).event)) redirect("/crews/lineup");
+  const [{ data: set }, events] = await Promise.all([db.from("sets").select("artists(event)").eq("id", setId).maybeSingle(), eventsOf([me.id])]);
+  if (!set || !hasTicketFor(me.email, (set.artists as unknown as { event: string | null }).event, events.get(me.id)!)) redirect("/crews/lineup");
   await db.from("set_attendance").upsert({ user_id: me.id, set_id: setId }, { onConflict: "user_id,set_id", ignoreDuplicates: true });
   revalidatePath("/crews", "layout");
   redirect(`/crews/set/${setId}`);

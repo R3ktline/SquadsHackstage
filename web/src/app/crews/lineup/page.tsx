@@ -1,5 +1,5 @@
-import { isPast, loadWorld, requireStep } from "@/lib/crews";
-import { hasTicketFor, ticketedArtists, ticketedEvents } from "@/lib/nibiru";
+import { eventsOf, isPast, loadWorld, requireStep } from "@/lib/crews";
+import { hasTicketFor, ticketedArtists } from "@/lib/nibiru";
 import { MIN_SCORE, score, setMatch } from "@/lib/matching";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { Screen } from "../ui";
@@ -9,26 +9,27 @@ import SetSearch from "./SetSearch";
 
 export default async function LineupPage() {
   const me = await requireStep("lineup");
-  const [w, { data: sets }] = await Promise.all([
+  const [w, { data: sets }, events] = await Promise.all([
     loadWorld(),
     supabaseAdmin().from("sets").select("id, stage, day, start_time, end_time, artist_id, artists(name, image_url, event)"),
+    eventsOf([me.id]).then(m => m.get(me.id)!),
   ]);
   const meFan = w.fan(me.id);
-  const tickets = ticketedEvents(me.email), headliners = ticketedArtists(me.email);
+  const headliners = ticketedArtists(me.email);
   // Sets that already ended are gone from the lineup: their squads live under Trecute on the hub.
   const rows = (sets ?? []).filter(s => !isPast(s)).map(s => {
     const others = w.attendance.filter(a => a.set_id === s.id && a.user_id !== me.id && w.eligible(a.user_id)).map(a => w.fan(a.user_id, s.id));
     const status = w.members.some(m => m.set_id === s.id && m.user_id === me.id) ? "crew"
       : w.attendance.some(a => a.set_id === s.id && a.user_id === me.id) ? "waiting" : "none";
     const artist = s.artists as unknown as { name: string; image_url: string | null; event: string | null };
-    return { ...s, artist, status, ticket: hasTicketFor(me.email, artist.event),
+    return { ...s, artist, status, ticket: hasTicketFor(me.email, artist.event, events),
       match: setMatch(meFan, s.artist_id, others), similar: others.filter(o => score(meFan, o) >= MIN_SCORE).length };
   }).sort((a, b) => b.match - a.match || a.day.localeCompare(b.day));
   const top = rows.filter(r => r.match > 0 && r.status === "none" && r.ticket).slice(0, 3);
   const rest = rows.filter(r => !top.includes(r));
 
   const row = (s: (typeof rows)[number], featured = false) =>
-    <SetRow key={s.id} s={s} featured={featured} adult={me.adult} tickets={tickets} headliners={headliners} />;
+    <SetRow key={s.id} s={s} featured={featured} adult={me.adult} tickets={events} headliners={headliners} />;
 
   return (
     <Screen step={me.adult && !me.onboarded ? 5 : undefined} title="Alege seturile" back="/crews">

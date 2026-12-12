@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { isPast, loadWorld, requireStep } from "@/lib/crews";
+import { eventsOf, isPast, loadWorld, requireStep } from "@/lib/crews";
 import { ageRange, closestMatches, jaccard } from "@/lib/matching";
 import { hasTicketFor } from "@/lib/nibiru";
 import { supabaseAdmin } from "@/lib/supabase/server";
@@ -159,7 +159,7 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
     );
   }
 
-  if (!hasTicketFor(me.email, event)) return (
+  if (!hasTicketFor(me.email, event, (await eventsOf([me.id])).get(me.id)!)) return (
     <Screen title={artist} back="/crews/lineup"
       action={event && <a href={ticketUrl(event)} className="btn"><Icon name="ticket" className="size-4" />Ia bilet la {event}</a>}>
       <p className="text-[15px] text-[#fff2fb]/80">Ai nevoie de bilet la {event ?? "acest eveniment"} ca să ceri squad la acest set.</p>
