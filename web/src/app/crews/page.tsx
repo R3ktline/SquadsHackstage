@@ -93,7 +93,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
       <ul className="space-y-3">
         {crews.map(({ set, crew }) => (
           <li key={crew.id}>
-            <Link href={`/crews/set/${set.id}`} className="block rounded-2xl border-[1.5px] border-ok/40 bg-card p-4 transition hover:border-ok active:scale-[.99]">
+            <Link href={`/crews/set/${set.id}`} className="block rounded-2xl bg-card p-4 transition hover:bg-raised active:scale-[.99]">
               <div className="flex items-center gap-3">
                 <Avatar name={set.artist.name} image={set.artist.image_url} size="size-11" />
                 <div className="min-w-0 flex-1"><b className="block truncate">{set.artist.name}</b><span className="text-xs text-muted">{fmtDay(set.day)}, {fmtTime(set.start_time)}</span></div>
