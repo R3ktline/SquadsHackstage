@@ -367,7 +367,7 @@ const PRESETS = [
   {k: 'maria', label: 'Cont NIBIRU, cu bilet (femeie)', name: 'Maria Ionescu', email: 'maria.ionescu@example.com', tickets: ['RETROGRADE 2027', 'STARDUST 2027'], crews: '/api/nibiru/login?cont=maria'},
   {k: 'ioana', label: 'Cont NIBIRU, cu bilet, sub 18 ani', name: 'Ioana Dumitru', email: 'ioana.dumitru@example.com', tickets: ['RETROGRADE 2027'], crews: '/api/nibiru/login?cont=ioana'},
   {k: 'fara-bilet', label: 'Cont NIBIRU, fără bilet', name: 'Andrei Popescu', email: 'andrei.popescu@example.com', tickets: [], crews: '/crews?cont=fara-bilet'},
-  {k: 'cod', label: 'Fără cont, cu cod de bilet', tickets: [], crews: '/crews'},
+  {k: 'cod', label: 'Fără cont, cu cod de bilet', tickets: [], crews: '/crews?cont=cod'},
   {k: 'nimic', label: 'Fără cont, fără bilet', tickets: [], crews: '/crews'},
 ];
 function showPreset() {
