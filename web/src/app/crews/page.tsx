@@ -15,6 +15,16 @@ const HOW = [
   ["users", "Primești squad-ul în câteva secunde", "3–5 fani cu gusturi apropiate, un loc de întâlnire public și un chat de grup."],
 ] as const;
 
+// Buying happens in the NIBIRU app: Crews only sends the fan to its festivals screen.
+function BuyTicket({ text = "Squad-urile sunt pentru fanii cu bilet. Îl cumperi direct din aplicația NIBIRU." }: { text?: string }) {
+  return (
+    <div className="card flex flex-col gap-3">
+      <span className="flex gap-3"><Icon name="ticket" className="size-5 shrink-0 text-pink" /><span><b className="block text-[15px]">N-ai bilet?</b><span className="text-[13px] text-muted">{text}</span></span></span>
+      <a href="/app/index.html#events" className="btn-outline">Cumpără bilet</a>
+    </div>
+  );
+}
+
 export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
   const me = await getMe();
   if (!me?.verified) {
@@ -24,7 +34,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
         <Screen step={2} title="Conectează-te cu biletul" back="/crews"
 >
           <TicketForm />
-          <a href="/app/index.html#events" className="btn-quiet mt-1 px-0">N-ai bilet? Cumpără unul din aplicație</a>
+          <div className="mt-6"><BuyTicket /></div>
         </Screen>
       );
     }
@@ -32,7 +42,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
       <Screen step={1} title="Găsește-ți squad-ul" back="/app/index.html#home"
         action={<Link href="/crews?pas=bilet" className="btn"><Icon name="check" className="size-4" />Accept regulile, continuă</Link>}>
         {(await searchParams).cont === "fara-bilet" && (
-          <p className="msg-info mb-5">Contul tău NIBIRU nu are bilet la festival. Intră cu codul de pe bilet sau cumpără unul.</p>
+          <div className="mb-5"><BuyTicket text="Contul tău NIBIRU nu are bilet la festival. Cumpără unul din aplicație sau intră cu codul de pe bilet." /></div>
         )}
         <h2 className="section-title mt-0">Cum funcționează</h2>
         <ol className="space-y-3">
