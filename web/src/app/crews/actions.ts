@@ -4,7 +4,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { assignmentRound, eventsOf, isPast, claimTicketFor, getLineupIds, getMe, isMember, joinSeedSquads, loadWorld, requireStep, runAssignment } from "@/lib/crews";
+import { assignmentRound, eventsOf, isPast, claimTicketFor, getLineupIds, getMe, isMember, loadWorld, requireStep, runAssignment } from "@/lib/crews";
 import { stays, validCrew } from "@/lib/matching";
 import { hasTicketFor } from "@/lib/nibiru";
 
@@ -23,8 +23,6 @@ export async function claimTicket(_: FormState, form: FormData): Promise<FormSta
   if (!/^[A-Z0-9-]{3,20}$/.test(code)) return fail("Nu am găsit acest bilet. Verifică codul și încearcă din nou.");
   const error = await claimTicketFor(code, firstName, email, { agreed_conduct: true });
   if (error) return fail(error);
-  // Demo preset "Fără cont, cu cod de bilet" (Alex, see /crews?cont=cod): starts with a past squad, like Andrei.
-  if (email === "alex@example.com") await joinSeedSquads(code, ["Black Coffee"]);
   redirect("/crews/profile");
 }
 
