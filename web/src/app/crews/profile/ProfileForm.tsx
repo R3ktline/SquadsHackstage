@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { saveProfile } from "../actions";
 import { ActionBar, FAN_LEVELS, FormError, Icon, RuleList, type IconName } from "../ui";
 import SubmitButton from "../SubmitButton";
@@ -40,6 +40,14 @@ export default function ProfileForm({ initial, needsRules, genderFromAccount }: 
   const [i, setI] = useState(0);
   const step = steps[Math.min(i, steps.length - 1)];
   const last = i >= steps.length - 1;
+  // The screen's own back button goes to the previous question first, and leaves the screen only from the first one.
+  useEffect(() => {
+    if (i === 0) return;
+    const back = document.querySelector<HTMLAnchorElement>('header a[aria-label="Înapoi"]');
+    const prev = (e: MouseEvent) => { e.preventDefault(); setI(i - 1); };
+    back?.addEventListener("click", prev);
+    return () => back?.removeEventListener("click", prev);
+  }, [i]);
   const answered = { rules: true, gender: !!gender, women: true, party: !!party, fan: !!fan }[step];
 
   return (
@@ -49,11 +57,6 @@ export default function ProfileForm({ initial, needsRules, genderFromAccount }: 
       {womenOnly && gender === "f" && <input type="hidden" name="women_only" value="on" />}
       <input type="hidden" name="party_style" value={party ?? ""} />
       <input type="hidden" name="fan_level" value={fan ?? ""} />
-
-      <div className="mb-4 flex items-center gap-2" aria-label={`Întrebarea ${i + 1} din ${steps.length}`}>
-        {i > 0 && <button type="button" onClick={() => setI(i - 1)} aria-label="Întrebarea anterioară" className="grid size-8 place-items-center rounded-full text-muted"><Icon name="back" className="size-4" /></button>}
-        <div className="flex flex-1 gap-1">{steps.map((s, n) => <span key={s} className={`h-2 flex-1 rounded-full transition-colors duration-500 ${n <= i ? "bg-pink" : "bg-line"}`} />)}</div>
-      </div>
 
       <div key={step} className="animate-rise" role={step === "rules" ? undefined : "radiogroup"}>
         {step === "rules" && (
