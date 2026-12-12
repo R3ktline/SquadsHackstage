@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getMe, loadWorld, type Me } from "@/lib/crews";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { Avatar, Icon, RuleList, Screen, StatusPill, STEPS, fans, fmtDay, fmtTime } from "./ui";
+import { Avatar, Icon, RuleList, Screen, StatusPill, fmtDay, fmtTime } from "./ui";
 import TicketForm from "./TicketForm";
 import WaitForCrew from "./set/[id]/WaitForCrew";
 
-const nextStep = (me: Me) => (!me.agreed_conduct || !me.gender ? 3 : me.picks.length < 3 ? 4 : 5);
+const nextStep = (me: Me) => (!me.agreed_conduct || !me.gender ? 3 : me.lineupPicks < 3 ? 4 : 5);
 const STEP_URL = ["", "/crews", "/crews?pas=bilet", "/crews/profile", "/crews/artists", "/crews/lineup"];
 
 const HOW = [
@@ -63,18 +64,8 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
   }
 
   const step = nextStep(me);
-  if (step < 5) {
-    return (
-      <Screen step={2} title={`Salut, ${me.first_name}!`} back="/app/index.html#home"
-        action={<Link href={STEP_URL[step]} className="btn">Continuă: {STEPS[step - 1].name}</Link>}
-        actionHint={STEPS[step - 1].what}>
-        <p className="inline-flex animate-pop items-center gap-2 rounded-full bg-ok-bg px-4 py-2 text-sm font-bold text-ok">
-          <Icon name="check" className="size-4" /> Bilet verificat, 18+
-        </p>
-        <p className="mt-4 text-sm text-muted">Mai ai {fans(5 - step, "pas", "pași")} până la lineup.</p>
-      </Screen>
-    );
-  }
+  // Not set up yet: straight back to the step where they left off (the Crew tab and the app card both land here).
+  if (step < 5) redirect(STEP_URL[step]);
 
   // Set up: the hub with every crew and request.
   const [w, { data: sets }, { data: mps }] = await Promise.all([

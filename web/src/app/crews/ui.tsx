@@ -188,15 +188,16 @@ export function StatusPill({ status }: { status: "crew" | "waiting" }) {
   );
 }
 
-// The NIBIRU app's bottom bar on phones and tablets: Crews lives under Acasă; other tabs go back to the app.
+// The NIBIRU app's bottom bar on phones and tablets, with the Crew tab active; the other tabs go back to the app.
 export function BottomNav() {
   const tabs = [["ticket", "#events", "Evenimente"], ["pin", "#map", "Hartă"], ["cal", "#calendar", "Program"], ["user", "#profile", "Profil"]] as const;
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-[#222] bg-black pb-[env(safe-area-inset-bottom)] lg:hidden">
       <div className="mx-auto flex h-16 max-w-[600px] items-center justify-around px-2">
-        <a href="/app/index.html#home" className="flex h-10 items-center gap-3 rounded-full bg-pink px-5 text-black">
-          <Icon name="home" /> <span className="text-xs font-bold">ACASĂ</span>
-        </a>
+        <a href="/app/index.html#home" className="grid size-11 place-items-center" aria-label="Acasă"><Icon name="home" /></a>
+        <Link href="/crews" className="flex h-10 items-center gap-2.5 rounded-full bg-pink px-5 text-black" aria-current="page">
+          <Icon name="users" /> <span className="text-xs font-bold">CREW</span>
+        </Link>
         {tabs.map(([icon, hash, label]) => (
           <a key={hash} href={`/app/index.html${hash}`} className="grid size-11 place-items-center" aria-label={label}>
             <Icon name={icon} />

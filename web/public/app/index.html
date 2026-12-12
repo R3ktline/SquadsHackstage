@@ -300,6 +300,8 @@ nav::after{content:"";position:absolute;bottom:5px;left:50%;translate:-50%;width
 
   <nav>
     <a href="#home"><svg class="i"><use href="#home"/></svg><span>Acasă</span></a>
+    <!-- Crews: picks up where you left off (onboarding step or your crews); the href follows the demo preset. -->
+    <a id="crewTab" href="/api/nibiru/login" aria-label="Crew"><svg class="i"><use href="#users"/></svg><span>Crew</span></a>
     <a href="#events"><svg class="i"><use href="#ticket"/></svg><span>Evenimente</span></a>
     <a href="#map"><svg class="i"><use href="#pin"/></svg><span>Hartă</span></a>
     <a href="#calendar"><svg class="i"><use href="#cal"/></svg><span>Program</span></a>
@@ -360,7 +362,7 @@ function showPreset() {
   $('tickets').innerHTML = p.tickets.length
     ? `<b>Ai ${p.tickets.length} ${p.tickets.length === 1 ? 'bilet activ' : 'bilete active'}</b><p>${p.tickets.join(', ')}.</p><a href="#events">Explorează evenimente →</a>`
     : `<b>Nu ai niciun bilet activ</b><p>Explorează evenimentele NIBIRU și cumpără primul tău bilet.</p><a href="#events">Explorează evenimente →</a>`;
-  $('crewLink').href = p.crews;
+  $('crewLink').href = $('crewTab').href = p.crews;
   $('demo').innerHTML = `<div class="glabel">Demo prezentare: alege situația</div><div class="grp">` + PRESETS.map(x =>
     `<button class="mrow" data-preset="${x.k}">${ic(x.name ? 'user' : 'lock')}${x.label}${x === p ? '<span class="on">✓</span>' : ''}</button>`).join('') + '</div>';
 }
