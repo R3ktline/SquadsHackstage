@@ -28,7 +28,7 @@ export default async function ArtistsPage({ searchParams }: PageProps<"/crews/ar
   const preselect = !me.picks.length && Object.keys(tickets).length > 0;
   const note = typeof spotify === "string" ? SPOTIFY_NOTES[spotify] ?? `Am bifat ${spotify} artiști din Spotify.` : null;
   return (
-    <Screen step={me.onboarded ? undefined : 4} title="Ce asculți?" back="/crews/profile" subtitle="Alege minim 3 artiști din lineup-ul de anul acesta.">
+    <Screen step={me.onboarded ? undefined : 4} title="Ce asculți?" back="/crews/profile">
       {/* After an import: one line with the result and a small re-import link, instead of the big button. */}
       {note ? (
         <p className="msg-info mb-3 flex items-center justify-between gap-3 animate-rise">

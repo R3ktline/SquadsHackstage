@@ -4,7 +4,7 @@ import { loadWorld, requireStep } from "@/lib/crews";
 import { ageRange, closestMatches, jaccard } from "@/lib/matching";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { cancelRequest, leaveCrew, requestCrew } from "../../actions";
-import { Avatar, FAN_LEVELS, userAvatar, Icon, Screen, fmtDay, fmtTime } from "../../ui";
+import { Avatar, FAN_LEVELS, userAvatar, Icon, Screen, fmtTime } from "../../ui";
 import SubmitButton from "../../SubmitButton";
 import WaitForCrew from "./WaitForCrew";
 import MatchRadar, { Burst } from "./MatchRadar";
@@ -23,8 +23,6 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
   const waiting = !mine && w.attendance.some(a => a.set_id === id && a.user_id === me.id);
   const meFan = w.fan(me.id, id);
 
-  const when = <span>{fmtDay(set.day)}, {fmtTime(set.start_time)}, {set.stage}</span>;
-
   if (mine) {
     const crew = w.crews.find(c => c.id === mine.crew_id)!;
     const { data: mp } = await db.from("meet_points").select("label").eq("id", crew.meet_point_id).single();
@@ -36,7 +34,7 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
       ["music", `${artist} începe la ${fmtTime(set.start_time)}`, set.stage],
     ] as const;
     return (
-      <Screen title={justFound ? "Ai un squad!" : "Squad-ul tău"} back="/crews" subtitle={<>{artist}, {when}</>}>
+      <Screen title={justFound ? "Ai un squad!" : "Squad-ul tău"} back="/crews">
         <div className="flex items-center">
           <span className="relative flex">
           {[...members, me.id].map((uid, i) => (
@@ -95,7 +93,7 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
     const others = w.attendance.filter(a => a.set_id === id && a.user_id !== me.id && w.eligible(a.user_id)).map(a => w.fan(a.user_id, id));
     const closest = closestMatches(meFan, others).filter(c => c.score > 0);
     return (
-      <Screen step={me.onboarded ? undefined : 6} title="Îți căutăm squad-ul" back="/crews" subtitle={<>{artist}, {when}</>}
+      <Screen step={me.onboarded ? undefined : 6} title="Îți căutăm squad-ul" back="/crews"
         action={<form action={cancelRequest.bind(null, id)}><SubmitButton pendingLabel="Anulăm…" className="btn-outline border-bad/60 text-bad hover:border-bad">Nu mai vreau squad</SubmitButton></form>}>
         <MatchRadar
           near={closest.slice(0, 3).map(c => ({ id: c.fan.id, name: w.userById.get(c.fan.id)!.first_name, pct: Math.round(100 * jaccard(meFan.artists, c.fan.artists)) }))}
@@ -128,7 +126,7 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
   }
 
   return (
-    <Screen step={me.onboarded ? undefined : 6} title={artist} back="/crews/lineup" subtitle={when}
+    <Screen step={me.onboarded ? undefined : 6} title={artist} back="/crews/lineup"
       action={<form action={requestCrew.bind(null, id)}><SubmitButton pendingLabel="Trimitem cererea…">Vreau squad la acest set</SubmitButton></form>}
       actionHint="Te alocăm într-un grup de 3–5 fani cu gusturi apropiate, de obicei în câteva secunde.">
       <p className="text-[15px] text-[#ccc]">Încă nu ai cerut squad la acest concert.</p>

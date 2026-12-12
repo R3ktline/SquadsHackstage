@@ -128,8 +128,8 @@ function Rail({ step, aside }: { step?: number; aside?: React.ReactNode }) {
 }
 
 // One screen: progress, title, content and one primary action fixed at the bottom.
-export function Screen({ step, title, subtitle, back, action, actionHint, aside, headerExtra, children }: {
-  step?: number; title: string; subtitle?: React.ReactNode; back: string;
+export function Screen({ step, title, back, action, actionHint, aside, headerExtra, children }: {
+  step?: number; title: string; back: string;
   action?: React.ReactNode; actionHint?: React.ReactNode; aside?: React.ReactNode; headerExtra?: React.ReactNode; children: React.ReactNode;
 }) {
   return (
@@ -145,7 +145,6 @@ export function Screen({ step, title, subtitle, back, action, actionHint, aside,
             <h1 className="min-w-0 flex-1 text-[22px] leading-tight font-bold lg:text-[28px]">{title}</h1>
             {headerExtra}
           </div>
-          {subtitle && <div className="mt-2 text-[13px] leading-snug text-muted">{subtitle}</div>}
         </header>
         {/* A child marked data-fill (the chat) stretches to the bottom, so its input sits right above the bottom bar. */}
         <main className="flex-1 has-[>[data-fill]]:flex has-[>[data-fill]]:flex-col">{children}</main>
