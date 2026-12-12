@@ -28,7 +28,7 @@ export default async function SecurityInbox() {
               <b className="text-bad">{r.reason}</b>
               <time className="text-xs text-muted">{new Date(r.created_at).toLocaleString("ro-RO", { dateStyle: "short", timeStyle: "medium" })}</time>
             </div>
-            <p className="mt-1 text-sm text-[#ccc]">
+            <p className="mt-1 text-sm text-[#fff2fb]/80">
               Squad {r.crews.id.slice(0, 8)} · {r.crews.sets.artists.name} · {r.crews.sets.stage} · {r.crews.sets.day} {r.crews.sets.start_time.slice(0, 5)}
             </p>
             <p className="mt-2 rounded-xl bg-black p-3 text-sm">{r.messages ? `„${r.messages.body}”` : "Raport pentru întregul squad (fără mesaj anume)"}</p>

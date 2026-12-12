@@ -24,13 +24,13 @@ export default function ReportButton({ crewId, messageId, label, big }: { crewId
           <div className="text-center">
             <Icon name="check" className="mx-auto mb-1 size-11 text-ok" />
             <h2 className="text-lg font-bold">Trimis echipei de securitate</h2>
-            <p className="mt-1.5 mb-3 text-[13px] text-[#aaa]">Mulțumim. Echipa de securitate a festivalului va verifica raportul.</p>
+            <p className="mt-1.5 mb-3 text-[13px] text-muted">Mulțumim. Echipa de securitate a festivalului va verifica raportul.</p>
             <button className="btn" onClick={() => dialog.current?.close()}>Închide</button>
           </div>
         ) : (
           <form action={submit}>
             <h2 className="text-lg font-bold">{label}</h2>
-            <p className="mt-1.5 mb-2 text-[13px] text-[#aaa]">Raportul ajunge direct la echipa de securitate a festivalului. Membrii squad-ului nu văd cine a raportat.</p>
+            <p className="mt-1.5 mb-2 text-[13px] text-muted">Raportul ajunge direct la echipa de securitate a festivalului. Membrii squad-ului nu văd cine a raportat.</p>
             {REASONS.map((r, i) => (
               <label key={r} className="flex min-h-12 cursor-pointer items-center gap-3 border-b border-line text-[13px]">
                 <input type="radio" name="reason" value={r} defaultChecked={i === 0} className="size-5 accent-pink" />{r}
