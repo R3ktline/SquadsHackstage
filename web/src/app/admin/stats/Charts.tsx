@@ -1,7 +1,7 @@
 "use client";
 import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-const PINK = "#f2a7d8", AXIS = { fill: "#bbb", fontSize: 12 }, GRID = "#2a2a2a";
+const PINK = "#ff93d9", AXIS = { fill: "#bbb", fontSize: 12 }, GRID = "#2a2a2a";
 const tooltip = { contentStyle: { background: "#141414", border: "1px solid #333", borderRadius: 12 }, cursor: { fill: "#ffffff10" } };
 
 function Panel({ title, note, children }: { title: string; note: string; children: React.ReactNode }) {

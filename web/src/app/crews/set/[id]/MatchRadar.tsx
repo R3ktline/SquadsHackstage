@@ -17,7 +17,7 @@ function Ring({ dots, radius, seconds, reverse, near }: { dots: Dot[]; radius: n
               <span className="block animate-orbit" style={keep}>
                 <span className="relative block animate-pop" style={{ animationDelay: `${i * 140}ms` }}>
                   <Avatar name={d.name} image={userAvatar(d.id)} size={near ? "size-12" : "size-9"}
-                    className={near ? "shadow-[0_0_24px_4px_#f2a7d866] ring-2 ring-white" : "opacity-60 grayscale-[40%] ring-2 ring-white"} />
+                    className={near ? "shadow-[0_0_24px_4px_#ff93d966] ring-2 ring-white" : "opacity-60 grayscale-[40%] ring-2 ring-white"} />
                   {d.pct !== undefined && (
                     <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-black px-1.5 text-[11px] font-bold text-pink ring-1 ring-pink/60">{d.pct}%</span>
                   )}
@@ -36,7 +36,7 @@ export default function MatchRadar({ near, far }: { near: Dot[]; far: Dot[] }) {
     <div className="relative mx-auto my-6 grid size-72 place-items-center" aria-hidden>
       <span className="absolute inset-0 rounded-full border border-lilac/20" />
       <span className="absolute inset-[64px] rounded-full border border-dashed border-pink/30" />
-      <span className="absolute inset-0 animate-orbit rounded-full [background:conic-gradient(from_0deg,transparent_0deg,transparent_290deg,#9b85e655_345deg,#f2a7d8aa_360deg)] [mask:radial-gradient(circle,#000_0,#000_70%,transparent_71%)]"
+      <span className="absolute inset-0 animate-orbit rounded-full [background:conic-gradient(from_0deg,transparent_0deg,transparent_290deg,#9b85e655_345deg,#ff93d9aa_360deg)] [mask:radial-gradient(circle,#000_0,#000_70%,transparent_71%)]"
         style={{ animationDuration: "3.2s" }} />
       {[0, 1, 2].map(i => <span key={i} className="absolute size-24 animate-ripple rounded-full border-2 border-pink/70" style={{ animationDelay: `${i * 0.9}s` }} />)}
       {/* keyed on who's in it: a newcomer's counter-spin must restart together with its ring, or the faces tilt */}
@@ -48,7 +48,7 @@ export default function MatchRadar({ near, far }: { near: Dot[]; far: Dot[] }) {
 }
 
 // Found a crew: a one-off burst of confetti from behind the crew's avatars.
-const COLORS = ["#f2a7d8", "#9b85e6", "#bfe0fa", "#8bc34a", "#e07cc0"];
+const COLORS = ["#ff93d9", "#9b85e6", "#bfe0fa", "#8bc34a", "#e07cc0"];
 export function Burst() {
   return (
     <span className="pointer-events-none absolute top-1/2 left-1/2 z-10" aria-hidden>

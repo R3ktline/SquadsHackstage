@@ -95,7 +95,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
             <Link href={`/crews/set/${set.id}`} className="block rounded-2xl bg-card p-4 transition active:scale-[.99]">
               <div className="flex items-center gap-3">
                 <Avatar name={set.artist.name} image={set.artist.image_url} size="size-11" />
-                <div className="min-w-0 flex-1"><b className="block truncate">{set.artist.name}</b><span className="text-xs text-muted">{fmtDay(set.day)}, {fmtTime(set.start_time)}</span></div>
+                <div className="min-w-0 flex-1"><b className="block truncate">{set.artist.name}</b><span className="meta">{fmtDay(set.day)} · {fmtTime(set.start_time)}</span></div>
               </div>
               {(() => {
                 const [place, ...near] = (label.get(crew.meet_point_id) ?? "").split(", ");
@@ -126,7 +126,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
           <li key={set.id}>
             <Link href={`/crews/set/${set.id}`} className="flex items-center gap-3 rounded-2xl border-[1.5px] border-lilac/40 bg-card p-4 transition hover:border-lilac active:scale-[.99]">
               <Avatar name={set.artist.name} image={set.artist.image_url} size="size-11" />
-              <div className="min-w-0 flex-1"><b className="block truncate">{set.artist.name}</b><span className="text-xs text-muted">{fmtDay(set.day)}, {fmtTime(set.start_time)}</span></div>
+              <div className="min-w-0 flex-1"><b className="block truncate">{set.artist.name}</b><span className="meta">{fmtDay(set.day)} · {fmtTime(set.start_time)}</span></div>
               <StatusPill status="waiting" />
             </Link>
           </li>

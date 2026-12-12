@@ -35,8 +35,8 @@ export default async function LineupPage() {
           <span className="truncate">{s.artist.name}</span>
           {tickets.has(s.artist.name) && <span title={`Ai bilet la ${tickets.get(s.artist.name)}`} className="text-sky"><Icon name="ticket" className="size-3.5" /><span className="sr-only">Ai bilet la {tickets.get(s.artist.name)}</span></span>}
         </b>
-        <small className="block text-xs text-muted">{fmtDay(s.day)}, {fmtTime(s.start_time)}</small>
-        <small className="block text-xs text-muted">{s.stage}</small>
+        <small className="meta block">{fmtDay(s.day)}, {fmtTime(s.start_time)}</small>
+        <small className="meta block">{s.stage}</small>
         {me.adult && s.status === "none" && (
           <small className="mt-0.5 block text-xs text-muted"><b className="text-pink">{s.match}% potrivire</b>{s.similar > 0 && `, ${fans(s.similar, "fan similar așteaptă", "fani similari așteaptă")}`}</small>
         )}

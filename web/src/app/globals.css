@@ -3,7 +3,7 @@
 /* NIBIRU app tokens, taken from the app screenshots. In Crews each accent means a state:
    pink = something you can do, lilac = searching, sky = the meet point, ok = you're in a crew. */
 @theme {
-  --color-pink: #f2a7d8;
+  --color-pink: #ff93d9;
   --color-pink-deep: #e07cc0;
   --color-sky: #bfe0fa;
   --color-lilac: #9b85e6;
@@ -31,7 +31,7 @@
 @keyframes pop { 0% { transform: scale(.86); } 100% { transform: scale(1); } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes orbit { to { transform: rotate(360deg); } }
-@keyframes glow { 0%, 100% { box-shadow: 0 0 40px 6px #f2a7d855; } 50% { box-shadow: 0 0 70px 16px #f2a7d888; } }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 40px 6px #ff93d955; } 50% { box-shadow: 0 0 70px 16px #ff93d988; } }
 @keyframes ripple { from { transform: scale(1); opacity: .8; } to { transform: scale(3.1); opacity: 0; } }
 @keyframes burst { 0% { transform: translate(0, 0) rotate(0) scale(1.2); opacity: 1; } 75% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.4); opacity: 0; } }
 @keyframes flash { from { transform: scale(.3); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
@@ -54,6 +54,8 @@ body { background: #000; color: #fff; -webkit-font-smoothing: antialiased; }
   .msg-bad { @apply rounded-xl bg-bad-bg p-3.5 text-[13px] leading-snug text-bad; }
   .msg-info { @apply rounded-xl border-l-2 border-pink bg-card p-3.5 text-[13px] leading-snug text-[#fff2fb]/80; }
   .chip { @apply rounded-full border border-[#555] px-2 py-0.5 text-[11px] text-[#fff2fb]/85; }
+  /* nibiru.net-style uppercase label for metadata (age, vibe, day, stage) */
+  .meta { @apply text-[11px] font-medium uppercase tracking-[.08em] text-muted; }
   .section-title { @apply mt-7 mb-3 text-[15px] font-bold; }
 }
 

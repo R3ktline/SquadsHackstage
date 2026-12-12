@@ -58,7 +58,7 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
               <li key={uid} className="flex items-center gap-3 py-3">
                 <Avatar name={u.first_name} image={userAvatar(uid)} size="size-11" className="ring-2 ring-white" />
                 <div className="min-w-0">
-                  <b className="text-[15px]">{u.first_name}</b> <small className="ml-1 text-xs text-muted">{ageRange(f.age)} ani, {f.party}, {FAN_LEVELS[f.fanLevel - 1]?.[1]}</small>
+                  <b className="block text-[15px]">{u.first_name}</b><small className="meta block">{ageRange(f.age)} ani · {f.party} · {FAN_LEVELS[f.fanLevel - 1]?.[1]}</small>
                   <div className="mt-1 flex flex-wrap gap-1">{shared.map(a => <span key={a} className="chip">{a}</span>)}</div>
                 </div>
               </li>
