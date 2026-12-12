@@ -30,8 +30,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
     }
     return (
       <Screen step={1} title="Găsește-ți squad-ul" back="/app/index.html#home"
-        action={<Link href="/crews?pas=bilet" className="btn"><Icon name="check" className="size-4" />Accept regulile, continuă</Link>}
-        actionHint="Urmează: te conectezi cu biletul.">
+        action={<Link href="/crews?pas=bilet" className="btn"><Icon name="check" className="size-4" />Accept regulile, continuă</Link>}>
         {(await searchParams).cont === "fara-bilet" && (
           <p className="msg-info mb-5">Contul tău NIBIRU nu are bilet la festival. Intră cu codul de pe bilet sau cumpără unul.</p>
         )}
