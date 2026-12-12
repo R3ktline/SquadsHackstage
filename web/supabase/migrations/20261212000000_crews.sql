@@ -171,7 +171,7 @@ alter publication supabase_realtime add table messages;
 
 -- Admin "reset demo": removes everyone who signed up live and frees their tickets, keeps seed data.
 create function reset_demo() returns void language sql security definer set search_path = public as $$
-  delete from reports;
+  delete from reports where true; -- PostgREST rejects a DELETE without WHERE
   delete from crews where not is_seed;
   delete from users where not is_seed; -- cascades to their picks, attendance, memberships and messages; frees tickets
 $$;

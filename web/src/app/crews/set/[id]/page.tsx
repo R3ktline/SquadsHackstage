@@ -68,6 +68,7 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
         <div className="msg-info flex items-start gap-3"><Icon name="clock" className="mt-0.5 size-5 text-pink" />
           <span>Te căutăm un crew. Te alocăm automat când apar fani potriviți pentru acest set; pagina se actualizează singură.</span>
         </div>
+        {!closest.length && <p className="mt-4 text-[13px] text-muted">Încă nu a cerut nimeni cu gusturi apropiate un crew la acest set.</p>}
         {closest.length > 0 && (
           <>
             <h2 className="mt-6 mb-1 text-sm font-medium text-[#aaa]">Cele mai apropiate potriviri</h2>

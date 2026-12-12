@@ -1,15 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
+import { isAdmin } from "@/lib/admin-auth";
 
 export async function proxy(request: NextRequest) {
-  // Organizer screens: HTTP basic auth with ADMIN_PASSWORD (any user name).
-  // shortcut: one shared password, swap for real organizer accounts after the hackathon.
+  // Organizer screens (the reset action checks the password again, since actions can be called from any path).
   if (request.nextUrl.pathname.startsWith("/admin")) {
-    const expected = process.env.ADMIN_PASSWORD;
-    const encoded = request.headers.get("authorization")?.match(/^Basic (.+)$/)?.[1];
-    const given = encoded ? atob(encoded).split(":").slice(1).join(":") : "";
-    if (expected && given === expected) return NextResponse.next();
+    if (isAdmin(request.headers.get("authorization"))) return NextResponse.next();
     return new NextResponse("Autentificare necesară", { status: 401, headers: { "WWW-Authenticate": 'Basic realm="NIBIRU organizatori"' } });
   }
 

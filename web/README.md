@@ -8,7 +8,7 @@ Realtime chat), Recharts for the organizer stats, optional Spotify import.
 
 ## Run it locally
 
-Needs Node 22+ and Docker running.
+Needs Node 22.18+ (or 23.6+; tests and the seed builder run `.ts` files directly) and Docker running.
 
 ```bash
 npm install
@@ -26,16 +26,23 @@ belongs to the host name you open.
 | `/crews` | Fan journey: ticket → code of conduct → about you → artists → lineup → crew → chat |
 | `/admin/security`, `/admin/stats` | Organizer screens, HTTP basic auth with `ADMIN_PASSWORD` (any user name) |
 
-Two phones on the same Wi‑Fi: run `npm run dev -- -H 0.0.0.0`, set `NEXT_PUBLIC_SUPABASE_URL` to
-`http://<your LAN IP>:54321`, restart, open `http://<your LAN IP>:3000` on both. Or use a cloud project.
+**Two phones on the same Wi‑Fi** (tested): set `NEXT_PUBLIC_SUPABASE_URL=http://<your LAN IP>:54321` in `.env.local`,
+then `npm run build && npm start -- -H 0.0.0.0` and open `http://<your LAN IP>:3000` on both phones.
+The URL is baked in at build time, so rebuild after changing it. Over plain `http` on a LAN IP the browser
+disables service workers, so the airplane-mode feature and Spotify (https/loopback only) need HTTPS:
+use the cloud setup below for the real phone demo.
 
 ## Demo script
 
 Ticket codes (in `seed/tickets.csv`): `NIB-RAP` and `NIB-TRAP` (adults), `NIB-1001`…`NIB-1010` (free adult codes),
 `NIB-17` (17-year-old).
 
-1. Phone A: `NIB-RAP`, agree, about you, pick 4 "RO Rap" artists, tap **Vreau crew** on RO Rap A → crew + meet point.
-2. Phone B: `NIB-1001`, same taste, same set → same crew. Send a message; it shows on phone A.
+Both phones give the same answers so they land in the same crew: party style **Activ**, fan level **4**,
+artists **RO Rap A, B, C and F**, then **Vreau crew** on **RO Rap F**. Gender is free on both phones: the seed crews
+for RO Rap F already have 2+ women and two free seats. (If you regenerate the seed, check this again.)
+
+1. Phone A: `NIB-RAP` → crew with meet point.
+2. Phone B: `NIB-1001` → same crew. Send a message; it shows on phone A (~0.2–0.5 s in tests).
 3. Phone A: flag the message → "Trimis echipei de securitate". Open `/admin/security`: it's there.
 4. `/admin/stats`: anonymous counts and charts.
 5. `NIB-17`: sees the lineup, every crew button says 18+.
@@ -68,6 +75,13 @@ Ticket codes (in `seed/tickets.csv`): `NIB-RAP` and `NIB-TRAP` (adults), `NIB-10
 2. `npx supabase link --project-ref <ref>` then `npx supabase db push --include-seed`.
 3. On Vercel, set the variables from `.env.example`. For Spotify, add the deployed
    `https://<domain>/api/spotify/callback` as redirect URI in the Spotify app and in `SPOTIFY_REDIRECT_URI`.
+
+## Known limits
+
+- Two fans asking for the same set at the same instant can, rarely, leave a crew below 3 or with one woman;
+  the fix is moving `runAssignment` into one locked Postgres function.
+- The admin screens use one shared password.
+- Spotify import is built but untested without app keys.
 
 ## What is faked (say it in the pitch)
 

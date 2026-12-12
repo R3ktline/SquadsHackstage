@@ -1,6 +1,6 @@
 // Turns seed/*.csv into supabase/seed.sql. Run: npm run seed:build, then npm run db:reset.
 // Seed fans go to the sets of their first 3 artists; seed crews are built with the real matching code,
-// capped at 4 so every seed crew has a free seat for a live demo user.
+// capped at 3 so every seed crew has two free seats: both demo phones can join the same crew.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { buildCrews, ageOn, meetTime, type Fan, type Gender } from '../src/lib/matching.ts';
@@ -37,7 +37,7 @@ const adult = (key: string) => fans.get(key)!.age >= 18;
 const crews: { key: string; artist: string; members: string[] }[] = [];
 for (const s of sets) {
   const going = attendance.filter(a => a.artist === s.artist_key && adult(a.user)).map(a => fans.get(a.user)!);
-  buildCrews(going, 4).forEach((c, i) => crews.push({ key: `crew-${s.artist_key}-${i}`, artist: s.artist_key, members: c.map(f => f.id) }));
+  buildCrews(going, 3).forEach((c, i) => crews.push({ key: `crew-${s.artist_key}-${i}`, artist: s.artist_key, members: c.map(f => f.id) }));
 }
 
 const msgRows = messages.flatMap((m, i) => {
