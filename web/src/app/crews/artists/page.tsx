@@ -4,6 +4,13 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { Screen } from "../ui";
 import ArtistPicker from "./ArtistPicker";
 
+// Spotify's logo glyph (Simple Icons), in Spotify green.
+const SpotifyLogo = () => (
+  <svg viewBox="0 0 24 24" className="size-5 shrink-0" fill="#1DB954" aria-hidden="true">
+    <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z" />
+  </svg>
+);
+
 const SPOTIFY_NOTES: Record<string, string> = {
   error: "Importul din Spotify n-a mers. Alege manual.",
   empty: "Contul tău Spotify nu are încă un top. Alege manual.",
@@ -36,9 +43,9 @@ export default async function ArtistsPage({ searchParams }: PageProps<"/crews/ar
           {note}<a href="/api/spotify/login" target="_top" className="shrink-0 font-bold text-white underline">Din nou</a>
         </p>
       ) : process.env.SPOTIFY_CLIENT_ID ? (
-        <a href="/api/spotify/login" target="_top" className="btn-outline mb-3">Importă din Spotify</a>
+        <a href="/api/spotify/login" target="_top" className="btn-outline mb-3"><SpotifyLogo />Importă din Spotify</a>
       ) : (
-        <button type="button" disabled title="Spotify nu e configurat pe acest server" className="btn-outline mb-3 cursor-not-allowed opacity-50">Importă din Spotify (indisponibil)</button>
+        <button type="button" disabled title="Spotify nu e configurat pe acest server" className="btn-outline mb-3 cursor-not-allowed opacity-50"><SpotifyLogo />Importă din Spotify (indisponibil)</button>
       )}
       {preselect && <p className="msg-info mb-3 animate-rise">Am bifat artiștii la care ai deja bilet.</p>}
       <ArtistPicker artists={artists ?? []} lineup={[...lineup]} suggested={suggested} tickets={tickets} picked={preselect ? Object.keys(tickets) : me.picks.map(p => p.artist_id)} />
