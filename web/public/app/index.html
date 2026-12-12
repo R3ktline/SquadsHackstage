@@ -222,7 +222,6 @@ nav::after{content:"";position:absolute;bottom:5px;left:50%;translate:-50%;width
         <p>Te potrivim cu fani cu același gust muzical, în grupuri mici, cu bilet verificat și punct de întâlnire sigur.</p>
         <!-- Signed in to the NIBIRU account: Crews skips the rules and login screens (demo stand-in for single sign-on). -->
         <a class="btn" id="crewLink" href="/api/nibiru/login">Găsește-ți crew-ul <svg class="i"><use href="#arrow"/></svg></a>
-        <a href="/crews" id="codeLink" style="display:block;margin-top:10px;font-size:10px;color:#bbb;text-decoration:underline">Fără cont NIBIRU? Intră cu codul de pe bilet</a>
       </div>
 
       <div class="sh"><h2>Program Nibiru</h2><a href="#calendar">Vezi tot programul →</a></div>
@@ -352,7 +351,6 @@ function showPreset() {
     ? `<b>Ai ${p.tickets.length} ${p.tickets.length === 1 ? 'bilet activ' : 'bilete active'}</b><p>${p.tickets.join(', ')}.</p><a href="#events">Explorează evenimente →</a>`
     : `<b>Nu ai niciun bilet activ</b><p>Explorează evenimentele NIBIRU și cumpără primul tău bilet.</p><a href="#events">Explorează evenimente →</a>`;
   $('crewLink').href = p.crews;
-  $('codeLink').style.display = p.name ? 'block' : 'none';
   $('demo').innerHTML = `<div class="glabel">Demo prezentare: alege situația</div><div class="grp">` + PRESETS.map(x =>
     `<button class="mrow" data-preset="${x.k}">${ic(x.name ? 'user' : 'lock')}${x.label}${x === p ? '<span class="on">✓</span>' : ''}</button>`).join('') + '</div>';
 }
