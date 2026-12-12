@@ -149,3 +149,21 @@ export const stays = (members: number, yes: number) => yes >= 2 && yes * 2 > mem
 const yearOf = (event: string) => Number(event.match(/\b20\d\d\b/)?.[0] ?? 0);
 export const festivalName = (event: string) => event.replace(/\s*\b20\d\d\b/, "");
 export const beenTo = (event: string, year: number) => yearOf(event) > 0 && yearOf(event) < year;
+
+// Spotify genres ("romanian hip hop", "reggaeton") in the catalog's words. First rule that matches wins; null if none.
+const GENRE_RULES: [RegExp, string][] = [
+  [/k-?pop/, "K-pop"],
+  [/romanian.*(rap|hip hop|trap)|(rap|hip hop|trap).*romanian/, "Romanian rap"],
+  [/romanian|manele/, "Pop românesc"],
+  [/(uk|german|french|italian|polish|dutch|spanish).*(rap|hip hop|drill|grime)|grime|uk drill/, "UK & European rap"],
+  [/rap|hip hop|trap|drill/, "US rap"],
+  [/latin|reggaeton|urbano|bachata|salsa/, "Latin"],
+  [/eurodance|90s|europop/, "Dance anii '90"],
+  [/house|techno|edm|electro|trance|dubstep|drum and bass|dance/, "Electronic"],
+  [/rock|metal|punk|grunge/, "Rock"],
+  [/pop/, "Pop"],
+];
+export const catalogGenre = (spotifyGenres: string[] = []) => {
+  for (const [rule, genre] of GENRE_RULES) if (spotifyGenres.some(g => rule.test(g.toLowerCase()))) return genre;
+  return null;
+};

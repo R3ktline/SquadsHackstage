@@ -1,7 +1,7 @@
 // Acceptance tests for the matching rules (spec + team suggestions). Run: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCrews, assign, atEvent, pickArrivals, closestMatches, jaccard, score, MIN_SCORE, ageOn, ageRange, meetTime, setMatch, validCrew, stays, beenTo, festivalName, type Fan } from '../src/lib/matching.ts';
+import { buildCrews, assign, atEvent, pickArrivals, closestMatches, jaccard, score, MIN_SCORE, ageOn, ageRange, meetTime, setMatch, validCrew, stays, beenTo, festivalName, catalogGenre, type Fan } from '../src/lib/matching.ts';
 
 let t = 0;
 const fan = (id: string, artists: string[], o: Partial<Fan> = {}): Fan =>
@@ -135,4 +135,13 @@ test('festival passport: past editions count as shared taste, this year does not
   const b = fan('b', ['ro1', 'ro4', 'ro5'], { taste: new Set(['ev:Beach, Please!']) });
   const c = fan('c', ['ro1', 'ro4', 'ro5']);
   assert.ok(score(a, b) > score(a, c), 'both been to Beach, Please! ranks closer');
+});
+
+test('Spotify genres map to catalog genres', () => {
+  assert.equal(catalogGenre(['romanian hip hop']), 'Romanian rap');
+  assert.equal(catalogGenre(['reggaeton', 'latin pop']), 'Latin');
+  assert.equal(catalogGenre(['k-pop girl group']), 'K-pop');
+  assert.equal(catalogGenre(['uk drill']), 'UK & European rap');
+  assert.equal(catalogGenre(['melodic techno']), 'Electronic');
+  assert.equal(catalogGenre([]), null, 'Development Mode: no genres, nothing kept');
 });

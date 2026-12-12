@@ -1,4 +1,4 @@
-import { loadWorld } from "@/lib/crews";
+import { genresByFan, loadWorld } from "@/lib/crews";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import Charts from "./Charts";
 
@@ -42,6 +42,10 @@ export default async function Stats() {
     const e = eventOf.get(p.artist_id);
     if (e?.endsWith(" 2027") && verified.has(p.user_id)) (audience.get(e) ?? audience.set(e, new Set()).get(e)!).add(p.user_id);
   }
+  // Same audience by genre, Spotify included: who an announcement for a genre would reach.
+  const genreCounts = new Map<string, number>();
+  for (const [user, gs] of await genresByFan()) if (verified.has(user)) for (const g of gs) genreCounts.set(g, (genreCounts.get(g) ?? 0) + 1);
+  const byGenre = [...genreCounts].sort((a, b) => b[1] - a[1]);
   const byEvent = [...audience].map(([event, f]) => [event, f.size] as const).sort((a, b) => b[1] - a[1]);
 
   const kpis = [["Fani solo verificați", fans.length], ["Squad-uri formate", w.crews.length], ["În squad-uri", new Set(w.members.map(m => m.user_id)).size], ["Squad-uri care rămân", w.crews.filter(c => c.permanent).length], ["Rapoarte", reports ?? 0]];
@@ -58,6 +62,10 @@ export default async function Stats() {
       <p className="mb-3 text-sm text-muted">Fani solo care ascultă artiști de la evenimentele 2027. Un anunț de artist ajunge doar la ei.</p>
       <ul className="divide-y divide-line">
         {byEvent.map(([event, n]) => <li key={event} className="flex justify-between py-2.5"><span>{event}</span><b>{n} fani</b></li>)}
+      </ul>
+      <h3 className="mt-6 mb-2 font-bold">După gen</h3>
+      <ul className="divide-y divide-line">
+        {byGenre.map(([genre, n]) => <li key={genre} className="flex justify-between py-2.5"><span>{genre}</span><b>{n} fani</b></li>)}
       </ul>
     </>
   );

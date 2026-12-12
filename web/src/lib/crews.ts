@@ -98,7 +98,7 @@ export async function loadWorld() {
     db.from("crew_members").select("crew_id, user_id, set_id, joined_at").then(must),
     db.from("sets").select("id, artist_id").then(must),
     db.from("artists").select("id, genre").then(must),
-    db.from("user_spotify_artists").select("user_id, spotify_id").then(must),
+    db.from("user_spotify_artists").select("user_id, spotify_id, genre").then(must),
     db.from("event_tickets").select("user_id, event").then(must),
   ]);
   const artistOfSet = new Map(sets.map(s => [s.id, s.artist_id]));
@@ -113,7 +113,7 @@ export async function loadWorld() {
     add(tasteOf, p.user_id, p.artist_id);
     add(tasteOf, p.user_id, `g:${genreOf.get(p.artist_id)}`);
   }
-  for (const s of spotify) add(tasteOf, s.user_id, `sp:${s.spotify_id}`);
+  for (const s of spotify) { add(tasteOf, s.user_id, `sp:${s.spotify_id}`); if (s.genre) add(tasteOf, s.user_id, `g:${s.genre}`); }
   // Festival passport: festivals you've been to (any past edition) count as wider taste, and show as tags in the crew.
   const beenOf = new Map<string, Set<string>>();
   const year = Number(festival.start_date.slice(0, 4));
@@ -214,5 +214,23 @@ export async function eventsOf(userIds: string[]) {
   const out = new Map(userIds.map(id => [id, new Set<string>()]));
   for (const r of rows) out.get(r.user_id)!.add(r.event);
   for (const u of users) for (const e of ticketedEvents(u.email)) out.get(u.id)!.add(e);
+  return out;
+}
+
+// Genres per fan, for announcements by taste: the genre of every artist they picked (lineup, past, from Spotify) plus
+// the genre kept for Spotify artists outside the catalog.
+// shortcut: reads every fan's picks; fine for the demo, move to a SQL view when fans number in the thousands.
+export async function genresByFan() {
+  const db = supabaseAdmin();
+  const [picks, catalog, spotify] = await Promise.all([
+    db.from("user_artists").select("user_id, artist_id").then(must),
+    db.from("artists").select("id, genre").then(must),
+    db.from("user_spotify_artists").select("user_id, genre").not("genre", "is", null).then(must),
+  ]);
+  const genreOf = new Map(catalog.map(a => [a.id, a.genre]));
+  const out = new Map<string, Set<string>>();
+  const add = (user: string, g: string) => (out.get(user) ?? out.set(user, new Set()).get(user)!).add(g);
+  for (const p of picks) add(p.user_id, genreOf.get(p.artist_id)!);
+  for (const s of spotify) add(s.user_id, s.genre!);
   return out;
 }

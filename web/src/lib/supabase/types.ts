@@ -321,14 +321,14 @@ isOneToOne: false
                   ]
                 },"user_spotify_artists": {
                   Row: {
-                    "name": string,"spotify_id": string,"user_id": string
+                    "genre": string | null,"name": string,"spotify_id": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "name": string,"spotify_id": string,"user_id": string
+                    "genre"?: string | null,"name": string,"spotify_id": string,"user_id": string
                   }
                   Update: {
-                    "name"?: string,"spotify_id"?: string,"user_id"?: string
+                    "genre"?: string | null,"name"?: string,"spotify_id"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { eventsOf, isPast, getMe, loadWorld, type Me } from "@/lib/crews";
+import { eventsOf, genresByFan, isPast, getMe, loadWorld, type Me } from "@/lib/crews";
 import { beenTo } from "@/lib/matching";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { Avatar, Icon, RuleList, Screen, StatusPill, fmtDay, fmtTime } from "./ui";
@@ -111,6 +111,25 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
     g.fans.add(uid); g.from.add(set.artist.name);
   }
   const going = [...byEvent].map(([event, g]) => ({ event, n: g.fans.size, from: [...g.from].join(", "), have: mine.has(event) })).sort((a, b) => b.n - a.n);
+  // Announcements by taste: other NIBIRU events this year with artists in genres you listen to, and how many fans with
+  // your taste already hold a ticket. Anonymous counts only. Events you hold a ticket for are left out.
+  const [genres, { data: catalog }, { data: holders }, myTickets] = await Promise.all([
+    genresByFan(),
+    supabaseAdmin().from("artists").select("id, name, genre, event").like("event", `% ${year}`),
+    supabaseAdmin().from("event_tickets").select("user_id, event").like("event", `% ${year}`),
+    eventsOf([me.id]),
+  ]);
+  const myGenres = genres.get(me.id) ?? new Set<string>(), myPicks = new Set(me.picks.map(p => p.artist_id));
+  const forYou = [...new Set((catalog ?? []).map(a => a.event!))]
+    .filter(e => !myTickets.get(me.id)?.has(e))
+    .map(event => {
+      const liked = (catalog ?? []).filter(a => a.event === event && myGenres.has(a.genre))
+        .sort((a, b) => Number(myPicks.has(b.id)) - Number(myPicks.has(a.id)));
+      const fans = new Set((holders ?? []).filter(h => h.event === event && h.user_id !== me.id && [...genres.get(h.user_id) ?? []].some(g => myGenres.has(g))).map(h => h.user_id));
+      return { event, genre: liked[0]?.genre, artists: liked.slice(0, 3).map(a => a.name), fans: fans.size };
+    })
+    .filter(e => e.artists.length).sort((a, b) => b.fans - a.fans).slice(0, 3);
+
   // One page: upcoming crews, then the last 3 past ones (the rest fold), then where your crews go next.
   // A sticky menu jumps to each part. Past = the set has ended (see isPast).
   const past = crews.filter(c => isPast(c.set)).reverse(), upcoming = crews.filter(c => !isPast(c.set));
@@ -230,6 +249,24 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
           </ul>
         </section>
       </>}
+      {forYou.length > 0 && (
+        <section>
+          <h2 className="section-title">Pentru gustul tău</h2>
+          <ul className="stagger space-y-3">
+            {forYou.map(e => (
+              <li key={e.event} className="card flex flex-col gap-3">
+                <span className="flex gap-3"><Icon name="music" className="size-5 shrink-0 text-pink" />
+                  <span><b className="block text-[15px]">{e.event}</b>
+                    <span className="block text-[13px] text-muted">Asculți {e.genre}: {e.artists.join(", ")}.</span>
+                    {e.fans > 0 && <span className="block text-[13px] text-sky">{e.fans === 1 ? "1 fan" : `${e.fans} fani`} cu gustul tău {e.fans === 1 ? "are" : "au"} deja bilet.</span>}
+                  </span>
+                </span>
+                <a href={`/app/index.html#event/${eventSlug(e.event)}`} className="btn-outline"><Icon name="ticket" className="size-4" />Vezi biletele</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <nav className="mt-6 grid grid-cols-2 gap-3">
         {([["/crews/artists", "music", "Schimbă artiștii"], ["/crews/profile", "user", "Schimbă profilul"]] as const).map(([href, icon, text]) => (
           <Link key={href} href={href} className="flex min-h-12 items-center justify-center gap-2.5 lift rounded-xl bg-card px-4 text-[15px] font-medium hover:bg-raised">
