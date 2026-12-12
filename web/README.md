@@ -11,11 +11,13 @@ Realtime chat), Recharts for the organizer stats, optional Spotify import.
 Needs Node 22.18+ (or 23.6+; tests and the seed builder run `.ts` files directly) and Docker running.
 
 ```bash
-npm install
-npm run db:start          # local Supabase: applies supabase/migrations and supabase/seed.sql
-cp .env.example .env.local # fill in from `npx supabase status` and pick an ADMIN_PASSWORD
-npm run dev               # http://127.0.0.1:3000
+cd web
+npm run setup   # npm install + local Supabase (migrations + seed) + .env.local from .env.example
+npm run dev     # http://127.0.0.1:3000 — admin password: demo
 ```
+
+The first `npm run setup` downloads the Supabase Docker images (a few minutes). `.env.example` already holds the
+Supabase CLI's fixed local keys, so nothing needs filling in; an existing `.env.local` is left untouched.
 
 Use `127.0.0.1`, not `localhost`: Spotify only accepts loopback redirect URIs, and the session cookie
 belongs to the host name you open.

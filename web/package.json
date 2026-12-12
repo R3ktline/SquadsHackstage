@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "setup": "npm install && supabase start && cp -n .env.example .env.local",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
