@@ -1,6 +1,6 @@
 import Toast from "../Toast";
 import { getLineupIds, requireStep } from "@/lib/crews";
-import { ticketedArtists } from "@/lib/nibiru";
+import { ticketedArtists, ticketedEvents } from "@/lib/nibiru";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { Screen } from "../ui";
 import ArtistPicker from "./ArtistPicker";
@@ -31,9 +31,10 @@ export default async function ArtistsPage({ searchParams }: PageProps<"/crews/ar
   const spotifyGenres = new Set((artists ?? []).filter(a => me.picks.some(p => p.artist_id === a.id && p.source === "spotify")).map(a => a.genre));
   const suggested = (artists ?? []).filter(a => lineup.has(a.id) && !picked.has(a.id) && spotifyGenres.has(a.genre)).map(a => a.id);
   // Artists you already have a ticket for at other NIBIRU events: marked, and pre-selected until you save picks.
-  const byName = ticketedArtists(me.email);
-  const tickets = Object.fromEntries((artists ?? []).filter(a => byName.has(a.name)).map(a => [a.id, byName.get(a.name)!]));
-  const preselect = !me.picks.length && Object.keys(tickets).length > 0;
+  const events = ticketedEvents(me.email), favs = ticketedArtists(me.email);
+  const tickets = Object.fromEntries((artists ?? []).filter(a => a.event && events.has(a.event)).map(a => [a.id, a.event!]));
+  const fav = (artists ?? []).filter(a => favs.has(a.name)).map(a => a.id);
+  const preselect = !me.picks.length && fav.length > 0;
   const note = typeof spotify === "string" ? SPOTIFY_NOTES[spotify] ?? `Am bifat ${spotify} artiști din Spotify.` : null;
   return (
     <Screen step={me.onboarded ? undefined : 4} title="Ce asculți?" back="/crews/profile">
@@ -46,7 +47,7 @@ export default async function ArtistsPage({ searchParams }: PageProps<"/crews/ar
         <button type="button" disabled title="Spotify nu e configurat pe acest server" className="btn-outline mb-3 cursor-not-allowed opacity-50"><SpotifyLogo />Importă din Spotify (indisponibil)</button>
       )}
       {preselect && <p className="msg-info mb-3 animate-rise">Am bifat artiștii la care ai deja bilet.</p>}
-      <ArtistPicker artists={artists ?? []} lineup={[...lineup]} suggested={suggested} tickets={tickets} picked={preselect ? Object.keys(tickets) : me.picks.map(p => p.artist_id)} />
+      <ArtistPicker artists={artists ?? []} lineup={[...lineup]} suggested={suggested} tickets={tickets} picked={preselect ? fav : me.picks.map(p => p.artist_id)} />
     </Screen>
   );
 }

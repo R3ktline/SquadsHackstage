@@ -13,10 +13,10 @@ const POSTERS: [RegExp, string][] = [[/galaxia/i, "galaxia"], [/k-pop/i, "kpop"]
 const bannerOf = (event: string) => (img => img && !["beachplease", "nibiru"].includes(img[1]) ? `/app/assets/festivals/${img[1]}-banner.jpg` : undefined)(POSTERS.find(([re]) => re.test(event)));
 const posterOf = (event: string) => (img => img && `/app/assets/festivals/${img[1]}.jpg`)(POSTERS.find(([re]) => re.test(event)));
 
-// Little ticket badge: you already have a ticket where this artist plays (title says which event).
-const TicketBadge = ({ event, className = "" }: { event: string; className?: string }) => (
-  <span title={`Ai bilet la ${event}`} className={`grid size-6 place-items-center rounded-full bg-sky text-black ${className}`}>
-    <Icon name="ticket" className="size-3.5" /><span className="sr-only">Ai bilet la {event}</span>
+// Star: you already have a ticket to the festival where this artist plays (title says which).
+const TicketStar = ({ event, className = "" }: { event: string; className?: string }) => (
+  <span title={`Ai bilet la ${event}`} className={`grid size-7 place-items-center rounded-full bg-[#ffd268] text-black ${className}`}>
+    <Icon name="star" className="size-4 fill-current" /><span className="sr-only">Ai bilet la {event}</span>
   </span>
 );
 
@@ -65,7 +65,7 @@ export default function ArtistPicker({ artists, picked, tickets, lineup, suggest
         ) : (
           <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-3 pt-8 pb-2.5 text-[14px] font-bold leading-tight text-white">{g}</span>
         )}
-        {artists.some(a => tickets[a.id]) && <span className="absolute top-2.5 left-3 grid size-7 place-items-center rounded-full bg-sky text-black"><Icon name="ticket" className="size-3.5" /><span className="sr-only">Ai bilet</span></span>}
+        {artists.some(a => tickets[a.id]) && <TicketStar event={g} className="absolute top-2.5 left-3" />}
         {k > 0 && <span className="absolute top-2.5 right-3 rounded-full bg-pink px-2.5 py-0.5 text-[12px] font-bold text-black">{k}<span className="sr-only"> aleși</span></span>}
       </button>
     );
@@ -75,7 +75,6 @@ export default function ArtistPicker({ artists, picked, tickets, lineup, suggest
       <input type="checkbox" checked={chosen.has(a.id)} onChange={() => toggle(a.id)} className="sr-only" />
       <span className="relative">
         <Avatar name={a.name} image={a.image_url} size="size-[72px]" className="transition group-has-checked:ring-2 group-has-checked:ring-pink" />
-        {tickets[a.id] && <TicketBadge event={tickets[a.id]} className="absolute -top-1 -left-1" />}
         <span className="absolute -right-1 -bottom-1 hidden size-6 animate-pop place-items-center rounded-full bg-pink text-black group-has-checked:grid"><Icon name="check" className="size-3.5" /></span>
       </span>
       {a.name}
@@ -106,7 +105,7 @@ export default function ArtistPicker({ artists, picked, tickets, lineup, suggest
                 <button type="button" onClick={() => pick(a.id)} className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition hover:bg-card active:scale-[.99]">
                   <Avatar name={a.name} image={a.image_url} size="size-10" />
                   <span className="min-w-0 flex-1"><b className="block truncate text-[14px]">{a.name}</b><span className="text-xs text-muted">{a.event ?? a.genre}</span></span>
-                  {tickets[a.id] && <TicketBadge event={tickets[a.id]} />}
+                  {tickets[a.id] && <TicketStar event={tickets[a.id]} />}
                   <span className={`grid size-7 place-items-center rounded-full ${chosen.has(a.id) ? "bg-pink text-black" : "border border-[#555] text-muted"}`}>
                     <Icon name={chosen.has(a.id) ? "check" : "plus"} className="size-4" />
                   </span>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { loadWorld, requireStep } from "@/lib/crews";
-import { ticketedArtists } from "@/lib/nibiru";
+import { ticketedEvents } from "@/lib/nibiru";
 import { MIN_SCORE, score, setMatch } from "@/lib/matching";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { requestCrew } from "../actions";
@@ -13,15 +13,15 @@ export default async function LineupPage() {
   const me = await requireStep("lineup");
   const [w, { data: sets }] = await Promise.all([
     loadWorld(),
-    supabaseAdmin().from("sets").select("id, stage, day, start_time, artist_id, artists(name, image_url)"),
+    supabaseAdmin().from("sets").select("id, stage, day, start_time, artist_id, artists(name, image_url, event)"),
   ]);
   const meFan = w.fan(me.id);
-  const tickets = ticketedArtists(me.email);
+  const tickets = ticketedEvents(me.email);
   const rows = (sets ?? []).map(s => {
     const others = w.attendance.filter(a => a.set_id === s.id && a.user_id !== me.id && w.eligible(a.user_id)).map(a => w.fan(a.user_id, s.id));
     const status = w.members.some(m => m.set_id === s.id && m.user_id === me.id) ? "crew"
       : w.attendance.some(a => a.set_id === s.id && a.user_id === me.id) ? "waiting" : "none";
-    return { ...s, artist: s.artists as unknown as { name: string; image_url: string | null }, status,
+    return { ...s, artist: s.artists as unknown as { name: string; image_url: string | null; event: string | null }, status,
       match: setMatch(meFan, s.artist_id, others), similar: others.filter(o => score(meFan, o) >= MIN_SCORE).length };
   }).sort((a, b) => b.match - a.match || a.day.localeCompare(b.day));
   const top = rows.filter(r => r.match > 0 && r.status === "none").slice(0, 3);
@@ -33,7 +33,7 @@ export default async function LineupPage() {
       <div className="min-w-0 flex-1">
         <b className="flex items-center gap-1.5 text-[14px]">
           <span className="truncate">{s.artist.name}</span>
-          {tickets.has(s.artist.name) && <span title={`Ai bilet la ${tickets.get(s.artist.name)}`} className="text-sky"><Icon name="ticket" className="size-3.5" /><span className="sr-only">Ai bilet la {tickets.get(s.artist.name)}</span></span>}
+          {s.artist.event && tickets.has(s.artist.event) && <span title={`Ai bilet la ${s.artist.event}`} className="text-[#ffd268]"><Icon name="star" className="size-4 fill-current" /><span className="sr-only">Ai bilet la {s.artist.event}</span></span>}
         </b>
         <small className="meta block">{fmtDay(s.day)}, {fmtTime(s.start_time)}</small>
         <small className="meta block">{s.stage}</small>
