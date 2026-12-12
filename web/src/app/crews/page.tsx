@@ -102,71 +102,98 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
     g.fans.add(uid); g.from.add(set.artist.name);
   }
   const going = [...byEvent].map(([event, g]) => ({ event, n: g.fans.size, from: [...g.from].join(", "), have: mine.has(event) })).sort((a, b) => b.n - a.n);
-  // Once a crew is past, the hub gets tabs: what's next, past crews, and where your crews go next.
-  const past = crews.filter(c => isPast(c.set)), upcoming = crews.filter(c => !isPast(c.set));
-  const { vezi } = await searchParams;
-  const tab = past.length ? (vezi === "trecute" || vezi === "unde" ? vezi : "acum") : null;
-  const shown = tab === "trecute" ? past : upcoming;
+  // One page: upcoming crews, then the last 3 past ones (the rest fold), then where your crews go next.
+  // A sticky menu jumps to each part. Past = the set has ended (see isPast).
+  const past = crews.filter(c => isPast(c.set)).reverse(), upcoming = crews.filter(c => !isPast(c.set));
   const waiting = w.attendance.filter(a => a.user_id === me.id && !placed.has(a.set_id)).map(a => setById.get(a.set_id)!);
+  const crewCard = ({ set, crew }: (typeof crews)[number]) => {
+    const after = isPast(set);
+    const [place, ...near] = (label.get(crew.meet_point_id) ?? "").split(", ");
+    return (
+      <li key={crew.id}>
+        <Link href={`/crews/set/${set.id}`} className={`lift block rounded-2xl bg-card p-4 ${after ? "opacity-80" : ""}`}>
+          <div className="flex items-center gap-3">
+            <Avatar name={set.artist.name} image={set.artist.image_url} size={`size-11 ${after ? "grayscale" : ""}`} />
+            <div className="min-w-0 flex-1"><b className="block truncate">{set.artist.name}</b><span className="meta">{fmtDay(set.day)} · {fmtTime(set.start_time)}</span></div>
+            {after && <span className="rounded-full bg-raised px-2.5 py-1 text-xs font-bold text-muted">A fost</span>}
+          </div>
+          {/* A past meeting is history: say whether the crew stays, or ask. */}
+          {after ? (
+            crew.permanent
+              ? <p className="mt-3 flex items-center gap-2 text-[13px] font-bold text-ok"><Icon name="users" className="size-4" />Rămâneți împreună</p>
+              : <p className="mt-3 flex items-center gap-2 text-[13px] font-bold text-pink"><Icon name="heart" className="size-4" />Ai mai merge cu ei? Spune-ne</p>
+          ) : (
+            <div className="mt-4 flex items-stretch gap-4 rounded-xl bg-raised p-3">
+              <div className="shrink-0 text-center">
+                <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted">Ne vedem la</span>
+                <b className="block text-[28px] leading-tight tabular-nums">{fmtTime(crew.meet_time)}</b>
+              </div>
+              <div className="flex min-w-0 items-center gap-2 border-l border-line pl-4">
+                <Icon name="pin" className="size-5 shrink-0" />
+                <div className="min-w-0">
+                  <b className="block text-[16px] leading-snug">{place}</b>
+                  {near.length > 0 && <span className="block text-[13px] text-muted">{near.join(", ")}</span>}
+                </div>
+              </div>
+            </div>
+          )}
+        </Link>
+      </li>
+    );
+  };
 
   return (
     <Screen title="Squad-urile tale" back="/app/index.html#home"
       action={<Link href="/crews/lineup" className="btn"><Icon name="plus" className="size-4" />Caută alt squad</Link>}>
-      {tab && (
-        <nav className="mb-4 grid grid-cols-3 gap-1 rounded-full bg-card p-1 text-[13px] font-bold">
-          {([["acum", "/crews", "Următoare"], ["trecute", "/crews?vezi=trecute", "Trecute"], ["unde", "/crews?vezi=unde", "Mai merg și la"]] as const).map(([key, href, text]) => (
-            <Link key={key} href={href} aria-current={tab === key ? "page" : undefined}
-              className={`flex min-h-10 items-center justify-center rounded-full px-1 text-center leading-tight transition ${tab === key ? "bg-pink text-black" : "text-muted hover:text-white"}`}>{text}</Link>
-          ))}
+      {past.length > 0 && (
+        <nav className="sticky top-0 z-10 -mx-4 mb-4 bg-black/95 px-4 py-2 lg:mx-0 lg:px-0">
+          <div className="grid grid-cols-3 gap-1 rounded-full bg-card p-1 text-[13px] font-bold">
+            {([["#urmatoare", "Următoare"], ["#trecute", "Trecute"], ["#unde", "Mai merg și la"]] as const).map(([href, text]) => (
+              <a key={href} href={href} className="flex min-h-10 items-center justify-center rounded-full px-1 text-center leading-tight text-muted transition hover:bg-pink hover:text-black">{text}</a>
+            ))}
+          </div>
         </nav>
       )}
-      {tab !== "trecute" && tab !== "unde" && !upcoming.length && !waiting.length && (
-        <div className="card text-center">
-          <Icon name="users" className="mx-auto size-8 text-pink" />
-          <p className="mt-2 font-bold">Încă nu ai cerut niciun squad</p>
-          <p className="mt-1 text-[13px] text-muted">Alege un set din lineup. Te alocăm într-un squad în câteva secunde.</p>
-        </div>
-      )}
-      {tab !== "unde" && <>
-      <ul className="stagger space-y-3">
-        {shown.map(({ set, crew }) => { const after = isPast(set); return (
-          <li key={crew.id}>
-            <Link href={`/crews/set/${set.id}`} className={`lift block rounded-2xl bg-card p-4 ${after ? "opacity-80" : ""}`}>
-              <div className="flex items-center gap-3">
-                <Avatar name={set.artist.name} image={set.artist.image_url} size={`size-11 ${after ? "grayscale" : ""}`} />
+      <section id="urmatoare" className="scroll-mt-20">
+        {!upcoming.length && !waiting.length && (past.length ? (
+          <p className="card text-[13px] text-muted">Niciun squad în perioada următoare. Caută unul în lineup.</p>
+        ) : (
+          <div className="card text-center">
+            <Icon name="users" className="mx-auto size-8 text-pink" />
+            <p className="mt-2 font-bold">Încă nu ai cerut niciun squad</p>
+            <p className="mt-1 text-[13px] text-muted">Alege un set din lineup. Te alocăm într-un squad în câteva secunde.</p>
+          </div>
+        ))}
+        <ul className="stagger space-y-3">{upcoming.map(crewCard)}</ul>
+        <WaitForCrew setIds={waiting.map(s => s.id)} />
+        {waiting.length > 0 && <h2 className="section-title">Căutăm squad la</h2>}
+        <ul className="stagger space-y-3">
+          {waiting.map(set => (
+            <li key={set.id}>
+              <Link href={`/crews/set/${set.id}`} className="flex items-center gap-3 rounded-2xl border-[1.5px] border-lilac/40 bg-card p-4 lift hover:border-lilac">
+                <Avatar name={set.artist.name} image={set.artist.image_url} size="size-11" />
                 <div className="min-w-0 flex-1"><b className="block truncate">{set.artist.name}</b><span className="meta">{fmtDay(set.day)} · {fmtTime(set.start_time)}</span></div>
-                {after && <span className="rounded-full bg-raised px-2.5 py-1 text-xs font-bold text-muted">A fost</span>}
-              </div>
-              {/* After the festival the meeting is history: say whether the crew stays, or ask. */}
-              {after ? (
-                crew.permanent
-                  ? <p className="mt-3 flex items-center gap-2 text-[13px] font-bold text-ok"><Icon name="users" className="size-4" />Rămâneți împreună</p>
-                  : <p className="mt-3 flex items-center gap-2 text-[13px] font-bold text-pink"><Icon name="heart" className="size-4" />Ai mai merge cu ei? Spune-ne</p>
-              ) : (() => {
-                const [place, ...near] = (label.get(crew.meet_point_id) ?? "").split(", ");
-                return (
-                  <div className="mt-4 flex items-stretch gap-4 rounded-xl bg-raised p-3">
-                    <div className="shrink-0 text-center">
-                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted">Ne vedem la</span>
-                      <b className="block text-[28px] leading-tight tabular-nums">{fmtTime(crew.meet_time)}</b>
-                    </div>
-                    <div className="flex min-w-0 items-center gap-2 border-l border-line pl-4">
-                      <Icon name="pin" className="size-5 shrink-0" />
-                      <div className="min-w-0">
-                        <b className="block text-[16px] leading-snug">{place}</b>
-                        {near.length > 0 && <span className="block text-[13px] text-muted">{near.join(", ")}</span>}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })()}
-            </Link>
-          </li>
-        ); })}
-      </ul>
-      </>}
-      {tab === "unde" && (
-        <>
+                <StatusPill status="waiting" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {past.length > 0 && <>
+        <section id="trecute" className="scroll-mt-20">
+          <h2 className="section-title">Squad-uri trecute</h2>
+          <ul className="stagger space-y-3">{past.slice(0, 3).map(crewCard)}</ul>
+          {past.length > 3 && (
+            <details className="mt-3">
+              <summary className="btn-quiet cursor-pointer">Vezi toate ({past.length})</summary>
+              <ul className="mt-3 space-y-3">{past.slice(3).map(crewCard)}</ul>
+            </details>
+          )}
+        </section>
+
+        <section id="unde" className="scroll-mt-20">
+          <h2 className="section-title">Squad-urile tale mai merg și la</h2>
           {!kept.length && (
             <div className="card text-center">
               <Icon name="heart" className="mx-auto size-8 text-pink" />
@@ -192,22 +219,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
                 <a href="/app/index.html#events" className="mt-1 block text-[13px] font-bold text-pink">Vezi show-urile</a></span>
             </li>}
           </ul>
-        </>
-      )}
-      {tab !== "unde" && tab !== "trecute" && <>
-      <WaitForCrew setIds={waiting.map(s => s.id)} />
-      {waiting.length > 0 && <h2 className="section-title">Căutăm squad la</h2>}
-      <ul className="stagger space-y-3">
-        {waiting.map(set => (
-          <li key={set.id}>
-            <Link href={`/crews/set/${set.id}`} className="flex items-center gap-3 rounded-2xl border-[1.5px] border-lilac/40 bg-card p-4 lift hover:border-lilac">
-              <Avatar name={set.artist.name} image={set.artist.image_url} size="size-11" />
-              <div className="min-w-0 flex-1"><b className="block truncate">{set.artist.name}</b><span className="meta">{fmtDay(set.day)} · {fmtTime(set.start_time)}</span></div>
-              <StatusPill status="waiting" />
-            </Link>
-          </li>
-        ))}
-      </ul>
+        </section>
       </>}
       <nav className="mt-6 grid grid-cols-2 gap-3">
         {([["/crews/artists", "music", "Schimbă artiștii"], ["/crews/profile", "user", "Schimbă profilul"]] as const).map(([href, icon, text]) => (
