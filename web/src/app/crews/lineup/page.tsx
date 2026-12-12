@@ -5,6 +5,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { requestCrew } from "../actions";
 import { Avatar, Screen, StatusPill, fans, fmtDay, fmtTime } from "../ui";
 import SubmitButton from "../SubmitButton";
+import WaitForCrew from "../set/[id]/WaitForCrew";
 
 export default async function LineupPage() {
   const me = await requireStep("lineup");
@@ -49,6 +50,7 @@ export default async function LineupPage() {
   return (
     <Screen step={me.adult ? 5 : undefined} title="Alege seturile" back="/crews"
       subtitle={me.adult ? "Apasă „Vreau crew” la concertele unde vrei companie. Te alocăm într-un crew în câteva secunde." : undefined}>
+      <WaitForCrew setIds={rows.filter(r => r.status === "waiting").map(r => r.id)} />
       {!me.adult && <p className="msg-bad mb-4">Ai sub 18 ani: poți vedea lineup-ul, dar nu poți intra într-un crew.</p>}
       {me.adult && top.length > 0 && (
         <>

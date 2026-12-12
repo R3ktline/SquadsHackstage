@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { getMe, loadWorld, type Me } from "@/lib/crews";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { ActionBar, Avatar, Icon, Screen, StatusPill, STEPS, fmtDay, fmtTime } from "./ui";
+import { Avatar, Icon, Screen, StatusPill, STEPS, fans, fmtDay, fmtTime } from "./ui";
 import TicketForm from "./TicketForm";
+import WaitForCrew from "./set/[id]/WaitForCrew";
 
 const nextStep = (me: Me) =>
   !me.agreed_conduct ? 2 : !me.gender ? 3 : me.picks.length < 3 ? 4 : 5;
@@ -59,7 +60,7 @@ export default async function CrewsHome() {
         <p className="inline-flex animate-pop items-center gap-2 rounded-full bg-ok-bg px-4 py-2 text-sm font-bold text-ok">
           <Icon name="check" className="size-4" /> Bilet verificat, 18+
         </p>
-        <p className="mt-4 text-sm text-muted">Mai ai {5 - step} pași până la lineup.</p>
+        <p className="mt-4 text-sm text-muted">Mai ai {fans(5 - step, "pas", "pași")} până la lineup.</p>
       </Screen>
     );
   }
@@ -102,6 +103,7 @@ export default async function CrewsHome() {
           </li>
         ))}
       </ul>
+      <WaitForCrew setIds={waiting.map(s => s.id)} />
       {waiting.length > 0 && <h2 className="section-title">Căutăm crew la</h2>}
       <ul className="space-y-3">
         {waiting.map(set => (

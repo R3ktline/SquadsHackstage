@@ -105,7 +105,7 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
         </div>
         <p className="text-center text-[15px] font-bold">{fans(others.length + 1, "fan a cerut", "fani au cerut")} crew la acest set</p>
         <p className="mx-auto mt-1 max-w-sm text-center text-[13px] text-muted">Te punem cu cei care ascultă ce asculți tu. Rămâi pe pagină: când crew-ul e gata, apare aici.</p>
-        <WaitForCrew setId={id} seconds={4} />
+        <WaitForCrew setIds={[id]} bar />
         {closest.length > 0 && (
           <>
             <h2 className="section-title">Cei mai apropiați de gusturile tale</h2>
