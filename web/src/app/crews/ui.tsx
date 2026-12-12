@@ -34,7 +34,7 @@ const paths = {
 
 export type IconName = keyof typeof paths;
 
-export function Icon({ name, className = "size-5" }: { name: IconName; className?: string }) {
+export function Icon({ name, className = "size-[18px]" }: { name: IconName; className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={`${className} shrink-0`} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d={paths[name]} />
@@ -76,7 +76,7 @@ export function RuleList({ compact = false }: { compact?: boolean }) {
     <ul className="divide-y divide-line">
       {RULES.map(([icon, r]) => (
         <li key={r} className={`flex items-start gap-3 leading-snug ${compact ? "py-2.5 text-[14px]" : "py-3.5 text-[15px]"}`}>
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-card text-pink"><Icon name={icon} className="size-5" /></span>
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-card text-pink"><Icon name={icon} className="size-[18px]" /></span>
           <span className="pt-2">{r}</span>
         </li>
       ))}
@@ -89,7 +89,7 @@ function ProgressBar({ step }: { step: number }) {
     <div className="pt-3 lg:hidden" aria-label={`Pasul ${step} din ${STEPS.length}: ${STEPS[step - 1].name}`}>
       <div className="flex gap-1">
         {STEPS.map((s, i) => (
-          <span key={s.name} className={`h-1 flex-1 rounded-full transition-colors duration-500 ${i < step ? "bg-pink" : "bg-line"}`} />
+          <span key={s.name} className={`h-1 flex-1 rounded-full transition-colors duration-500 ${i < step ? "bg-pink" : "bg-raised"}`} />
         ))}
       </div>
     </div>
@@ -139,7 +139,7 @@ export function Screen({ step, title, subtitle, back, action, actionHint, aside,
         {step && <ProgressBar step={step} />}
         <header className="pt-4 pb-5 lg:pt-10">
           <div className="flex min-h-11 items-center gap-3">
-            <Link href={back} aria-label="Înapoi" className="grid size-10 shrink-0 place-items-center rounded-full bg-raised text-white transition-[background-color,transform] hover:bg-line active:scale-90">
+            <Link href={back} aria-label="Înapoi" className="grid size-10 shrink-0 place-items-center rounded-full bg-raised text-white transition-[background-color,transform] hover:bg-[#2c2c2f] active:scale-90">
               <Icon name="back" />
             </Link>
             <h1 className="min-w-0 flex-1 text-[22px] leading-tight font-medium lg:text-[28px]">{title}</h1>

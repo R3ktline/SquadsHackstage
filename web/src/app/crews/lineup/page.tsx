@@ -42,7 +42,7 @@ export default async function LineupPage() {
         )}
       </div>
       {!me.adult ? (
-        <span className="rounded-full bg-line px-4 py-3 text-xs font-medium text-muted">18+</span>
+        <span className="rounded-full bg-raised px-4 py-3 text-xs font-medium text-muted">18+</span>
       ) : s.status !== "none" ? (
         <Link href={`/crews/set/${s.id}`} className="flex min-h-11 items-center"><StatusPill status={s.status as "crew" | "waiting"} /></Link>
       ) : (

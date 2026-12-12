@@ -7,36 +7,38 @@
   --color-pink-deep: #e07cc0;
   --color-sky: #bfe0fa;
   --color-lilac: #9b85e6;
-  --color-card: #141414;
-  --color-raised: #1c1c1c;
-  --color-line: #2a2a2a;
-  --color-soft: #c4c4c4;
-  --color-muted: #9a9a9a;
-  --color-ok: #8bc34a;
-  --color-ok-bg: #1d2a17;
+  --color-card: #19191b;
+  --color-raised: #232325;
+  --color-line: #ededed14;
+  --color-soft: #a1a1a6;
+  --color-muted: #85858b;
+  --color-ok: #4cc38a;
+  --color-ok-bg: #4cc38a1f;
   --color-bad: #f3a0a0;
   --color-bad-bg: #2a1717;
+  --default-transition-timing-function: cubic-bezier(.22, 1, .36, 1);
+  --default-transition-duration: 160ms;
   --font-sans: var(--font-roboto), system-ui, sans-serif;
 
-  --animate-pop: pop 200ms cubic-bezier(.2, .8, .2, 1);
-  --animate-rise: rise 420ms cubic-bezier(.2, .8, .2, 1) both;
+  --animate-pop: pop 200ms cubic-bezier(.22, 1, .36, 1);
+  --animate-rise: rise 400ms cubic-bezier(.22, 1, .36, 1) both;
   --animate-orbit: orbit 18s linear infinite;
   --animate-orbit-rev: orbit 18s linear infinite reverse;
-  --animate-msg: msg 240ms ease-out;
+  --animate-msg: msg 220ms cubic-bezier(.22, 1, .36, 1);
   --animate-ripple: ripple 2.7s cubic-bezier(.2, .6, .3, 1) infinite;
   --animate-burst: burst 1100ms cubic-bezier(.15, .7, .3, 1) both;
   --animate-flash: flash 700ms ease-out both;
 }
 
 @keyframes pop { 0% { transform: scale(.86); } 100% { transform: scale(1); } }
-@keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes orbit { to { transform: rotate(360deg); } }
 @keyframes ripple { from { transform: scale(1); opacity: .8; } to { transform: scale(3.1); opacity: 0; } }
 @keyframes burst { 0% { transform: translate(0, 0) rotate(0) scale(1.2); opacity: 1; } 75% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.4); opacity: 0; } }
 @keyframes flash { from { transform: scale(.3); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
 @keyframes msg { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-body { background: #000; color: #fff; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+body { background: #000; color: #ededed; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
 /* In the base layer so a field can turn it off with outline-none (unlayered CSS would beat every utility). */
 @layer base { b, strong { font-weight: 500; } }
 @layer base { :focus-visible { outline: 2px solid var(--color-pink); outline-offset: 3px; border-radius: 12px; } }

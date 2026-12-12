@@ -88,7 +88,7 @@ export default function ArtistPicker({ artists, picked, tickets, lineup, suggest
     <form action={action}>
       <div className="relative mb-2">
         <label className="flex h-12 items-center gap-2 rounded-full border border-white/15 bg-card px-4 focus-within:border-pink">
-          <Icon name="search" className="size-5 text-muted" />
+          <Icon name="search" className="size-[18px] text-muted" />
           <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Caută artist, gen sau festival…" aria-label="Caută artist"
             role="combobox" aria-expanded={matches.length > 0} aria-controls="artist-results" aria-autocomplete="list"
             onKeyDown={e => {
@@ -145,7 +145,7 @@ export default function ArtistPicker({ artists, picked, tickets, lineup, suggest
       <FormError state={state} />
       <ActionBar hint={
         <span className="inline-flex items-center gap-2">
-          {[0, 1, 2].map(i => <span key={i} className={`size-2 rounded-full transition ${i < n ? "bg-pink" : "bg-line"}`} />)}
+          {[0, 1, 2].map(i => <span key={i} className={`size-2 rounded-full transition ${i < n ? "bg-pink" : "bg-raised"}`} />)}
           <span>{n < 3 ? `${n} din 3` : `${n} aleși`}</span>
         </span>
       }>

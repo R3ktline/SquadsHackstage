@@ -52,7 +52,7 @@ export default function ProfileForm({ initial, needsRules, genderFromAccount }: 
 
       <div className="mb-4 flex items-center gap-2" aria-label={`Întrebarea ${i + 1} din ${steps.length}`}>
         {i > 0 && <button type="button" onClick={() => setI(i - 1)} aria-label="Întrebarea anterioară" className="grid size-8 place-items-center rounded-full text-muted"><Icon name="back" className="size-4" /></button>}
-        <div className="flex flex-1 gap-1">{steps.map((s, n) => <span key={s} className={`h-2 flex-1 rounded-full transition-colors duration-500 ${n <= i ? "bg-pink" : "bg-line"}`} />)}</div>
+        <div className="flex flex-1 gap-1">{steps.map((s, n) => <span key={s} className={`h-2 flex-1 rounded-full transition-colors duration-500 ${n <= i ? "bg-pink" : "bg-raised"}`} />)}</div>
       </div>
 
       <div key={step} className="animate-rise" role={step === "rules" ? undefined : "radiogroup"}>

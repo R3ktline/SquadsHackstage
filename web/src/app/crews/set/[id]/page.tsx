@@ -73,8 +73,8 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
         <ol className="space-y-0">
           {next.map(([icon, title, text], i) => (
             <li key={title} className="relative flex gap-3 pb-5 last:pb-0">
-              {i < next.length - 1 && <span className="absolute top-10 bottom-1 left-[19px] w-px bg-line" />}
-              <span className={`grid size-10 shrink-0 place-items-center rounded-full ${i === 0 ? "bg-sky text-black" : "bg-card text-soft"}`}><Icon name={icon} className="size-5" /></span>
+              {i < next.length - 1 && <span className="absolute top-10 bottom-1 left-[19px] w-px bg-raised" />}
+              <span className={`grid size-10 shrink-0 place-items-center rounded-full ${i === 0 ? "bg-sky text-black" : "bg-card text-soft"}`}><Icon name={icon} className="size-[18px]" /></span>
               <span className="pt-1"><b className="block text-[15px]">{title}</b><span className="text-[13px] text-muted">{text}</span></span>
             </li>
           ))}
@@ -102,8 +102,8 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
           far={others.filter(o => !closest.slice(0, 3).some(c => c.fan.id === o.id)).slice(0, 8).map(f => ({ id: f.id, name: w.userById.get(f.id)!.first_name }))} />
         <p className="text-center text-lg font-medium">{others.length + 1 === 1 ? "1 fan caută" : `${others.length + 1}${(others.length + 1) % 100 >= 20 ? " de" : ""} fani caută`} squad la acest set</p>
         <ul className="mt-4 space-y-3 rounded-2xl bg-white/5 p-4 text-[15px] leading-snug text-soft">
-          <li className="flex items-center gap-3"><Icon name="headphones" className="size-5 shrink-0 text-muted" />Te punem cu fani care ascultă ce asculți tu.</li>
-          <li className="flex items-center gap-3"><Icon name="clock" className="size-5 shrink-0 text-muted" />Poate dura. Îți trimitem o notificare când ți-am găsit squad-ul.</li>
+          <li className="flex items-center gap-3"><Icon name="headphones" className="size-[18px] shrink-0 text-muted" />Te punem cu fani care ascultă ce asculți tu.</li>
+          <li className="flex items-center gap-3"><Icon name="clock" className="size-[18px] shrink-0 text-muted" />Poate dura. Îți trimitem o notificare când ți-am găsit squad-ul.</li>
         </ul>
         <WaitForCrew setIds={[id]} bar />
         {me.gender === "f" && (

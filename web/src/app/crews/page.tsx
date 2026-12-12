@@ -107,7 +107,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
                       <b className="block text-[28px] leading-tight tabular-nums">{fmtTime(crew.meet_time)}</b>
                     </div>
                     <div className="flex min-w-0 items-center gap-2 border-l border-line pl-4">
-                      <Icon name="pin" className="size-5 shrink-0" />
+                      <Icon name="pin" className="size-[18px] shrink-0" />
                       <div className="min-w-0">
                         <b className="block text-[16px] leading-snug">{place}</b>
                         {near.length > 0 && <span className="block text-[13px] text-muted">{near.join(", ")}</span>}
@@ -136,7 +136,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
       <nav className="mt-6 grid grid-cols-2 gap-3">
         {([["/crews/artists", "music", "Schimbă artiștii"], ["/crews/profile", "user", "Schimbă profilul"]] as const).map(([href, icon, text]) => (
           <Link key={href} href={href} className="flex min-h-12 items-center gap-2.5 rounded-xl bg-card px-4 text-[15px] font-medium transition hover:bg-raised active:scale-[.98]">
-            <Icon name={icon} className="size-5 shrink-0 text-muted" />{text}
+            <Icon name={icon} className="size-[18px] shrink-0 text-muted" />{text}
           </Link>
         ))}
       </nav>
