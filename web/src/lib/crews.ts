@@ -89,6 +89,22 @@ export async function claimTicketFor(code: string, firstName: string, email: str
   return null;
 }
 
+// Demo: the fan holding this ticket joins the smallest seed squad at each listed artist's set, so the hub already has
+// a past squad (live fans and their rows go with "Resetează demo").
+export async function joinSeedSquads(code: string, artists: string[]) {
+  const db = supabaseAdmin();
+  const userId = (await db.from("tickets").select("used_by").eq("code", code).single()).data?.used_by;
+  for (const name of artists) {
+    if (!userId) break;
+    const set = (await db.from("sets").select("id, artists!inner(name)").eq("artists.name", name).limit(1).maybeSingle()).data;
+    const crews = set && (await db.from("crews").select("id, crew_members(count)").eq("set_id", set.id).eq("is_seed", true)).data;
+    const crew = crews?.sort((a, b) => (a.crew_members[0]?.count ?? 0) - (b.crew_members[0]?.count ?? 0))[0];
+    if (!set || !crew) continue;
+    await db.from("set_attendance").upsert({ user_id: userId, set_id: set.id }, { ignoreDuplicates: true });
+    await db.from("crew_members").upsert({ crew_id: crew.id, user_id: userId, set_id: set.id }, { ignoreDuplicates: true });
+  }
+}
+
 // shortcut: loads every fan of the festival per call; fine for a demo with a few hundred fans, query per set beyond that.
 export async function loadWorld() {
   const db = supabaseAdmin();
