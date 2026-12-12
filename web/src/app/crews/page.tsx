@@ -134,7 +134,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
       </ul>
       <nav className="mt-6 grid grid-cols-2 gap-3">
         {([["/crews/artists", "music", "Schimbă artiștii"], ["/crews/profile", "user", "Schimbă profilul"]] as const).map(([href, icon, text]) => (
-          <Link key={href} href={href} className="flex min-h-12 items-center gap-2.5 rounded-xl bg-card px-4 text-[15px] font-medium transition hover:bg-raised active:scale-[.98]">
+          <Link key={href} href={href} className="flex min-h-12 items-center justify-center gap-2.5 rounded-xl bg-card px-4 text-[15px] font-medium transition hover:bg-raised active:scale-[.98]">
             <Icon name={icon} className="size-5 shrink-0 text-pink" />{text}
           </Link>
         ))}

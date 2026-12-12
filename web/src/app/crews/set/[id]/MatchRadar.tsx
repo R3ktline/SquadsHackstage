@@ -48,7 +48,7 @@ export default function MatchRadar({ near, far }: { near: Dot[]; far: Dot[] }) {
 }
 
 // Found a crew: a one-off burst of confetti from behind the crew's avatars.
-const COLORS = ["#ff93d9", "#9b85e6", "#bfe0fa", "#8bc34a", "#e07cc0"];
+const COLORS = ["#ff93d9", "#9b85e6", "#bfe0fa", "#8bc34a", "#f264c1"];
 export function Burst() {
   return (
     <span className="pointer-events-none absolute top-1/2 left-1/2 z-10" aria-hidden>
