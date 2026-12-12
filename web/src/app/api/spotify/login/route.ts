@@ -8,6 +8,9 @@ import { getMe } from "@/lib/crews";
 export async function GET(request: NextRequest) {
   const { SPOTIFY_CLIENT_ID, SPOTIFY_REDIRECT_URI } = process.env;
   if (!SPOTIFY_CLIENT_ID || !SPOTIFY_REDIRECT_URI) redirect("/crews/artists");
+  // The state cookie must live on the host Spotify returns to (e.g. localhost vs 127.0.0.1), or the first try always fails.
+  const back = new URL(SPOTIFY_REDIRECT_URI);
+  if (request.headers.get("host") !== back.host) redirect(new URL("/api/spotify/login", back.origin).toString());
   if (!(await getMe())) redirect("/crews");
   const state = crypto.randomUUID();
   const url = new URL("https://accounts.spotify.com/authorize");
