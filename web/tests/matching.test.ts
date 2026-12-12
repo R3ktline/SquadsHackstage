@@ -1,7 +1,7 @@
 // Acceptance tests for the matching rules (spec + team suggestions). Run: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCrews, assign, atEvent, pickArrivals, closestMatches, jaccard, score, MIN_SCORE, ageOn, ageRange, meetTime, setMatch, validCrew, type Fan } from '../src/lib/matching.ts';
+import { buildCrews, assign, atEvent, pickArrivals, closestMatches, jaccard, score, MIN_SCORE, ageOn, ageRange, meetTime, setMatch, validCrew, stays, type Fan } from '../src/lib/matching.ts';
 
 let t = 0;
 const fan = (id: string, artists: string[], o: Partial<Fan> = {}): Fan =>
@@ -116,4 +116,11 @@ test('wider taste from another genre does not pull a fan over the threshold', ()
   assert.ok(score(ro, us) < MIN_SCORE, 'one shared artist from another genre stays under');
   const usToo = fan('ro2', ['ro1', 'ro2', 'ro3', 'us1'], { taste: new Set(['past-us2', 'g:US rap']) });
   assert.ok(score(usToo, us) > score(ro, us), 'a RO fan who also likes past US rap artists ranks closer');
+});
+
+test('a crew stays together only with 2+ yes votes and a majority', () => {
+  assert.equal(stays(3, 2), true);
+  assert.equal(stays(4, 2), false, 'half is not a majority');
+  assert.equal(stays(2, 1), false, 'one yes is not a crew');
+  assert.equal(stays(5, 3), true);
 });

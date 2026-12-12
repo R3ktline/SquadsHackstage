@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getMe, loadWorld, type Me } from "@/lib/crews";
+import { eventsOf, getMe, loadWorld, type Me } from "@/lib/crews";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { Avatar, Icon, RuleList, Screen, StatusPill, fmtDay, fmtTime } from "./ui";
 import TicketForm from "./TicketForm";
@@ -89,6 +89,17 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
   const crews = w.members.filter(m => m.user_id === me.id).map(m => ({ set: setById.get(m.set_id)!, crew: w.crews.find(c => c.id === m.crew_id)! }))
     .sort((a, b) => (a.set.day + a.set.start_time).localeCompare(b.set.day + b.set.start_time));
   const placed = new Set(crews.map(c => c.set.id));
+  // Crews that stayed together after the festival, and the other NIBIRU events their members hold tickets for.
+  // Counts only, never who: "2 din squad au bilet la Galaxia Festival 2027".
+  const kept = crews.filter(c => c.crew.permanent);
+  const mates = [...new Set(kept.flatMap(c => w.crewMembers(c.crew.id)))];
+  const tickets = mates.length ? await eventsOf(mates) : new Map<string, Set<string>>();
+  const mine = tickets.get(me.id) ?? new Set<string>();
+  const going = kept.flatMap(({ set, crew }) => {
+    const per = new Map<string, number>();
+    for (const uid of w.crewMembers(crew.id)) if (uid !== me.id) for (const e of tickets.get(uid) ?? []) per.set(e, (per.get(e) ?? 0) + 1);
+    return [...per].map(([event, n]) => ({ key: `${crew.id}:${event}`, artist: set.artist.name, event, n, have: mine.has(event) }));
+  });
   const waiting = w.attendance.filter(a => a.user_id === me.id && !placed.has(a.set_id)).map(a => setById.get(a.set_id)!);
 
   return (
@@ -131,6 +142,29 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
           </li>
         ))}
       </ul>
+      {kept.length > 0 && (
+        <>
+          <h2 className="section-title">Squad-ul tău merge la…</h2>
+          <ul className="stagger space-y-3">
+            {going.map(g => (
+              <li key={g.key} className="card flex flex-col gap-3">
+                <span className="flex gap-3"><Icon name="ticket" className="size-5 shrink-0 text-pink" />
+                  <span><b className="block text-[15px]">{g.event}</b><span className="text-[13px] text-muted">{g.n === 1 ? "1 din squad-ul" : `${g.n} din squad-ul`} de la {g.artist} {g.n === 1 ? "are" : "au"} bilet.</span></span>
+                </span>
+                {g.have
+                  ? <span className="text-[13px] text-ok">Ai și tu bilet. Ne vedem acolo!</span>
+                  : <a href="/app/index.html#events" className="btn-outline">Ia bilet și vino cu ei</a>}
+              </li>
+            ))}
+            {/* Between festivals: NIBIRU's own small shows keep crews together. */}
+            <li className="card flex gap-3">
+              <Icon name="music" className="size-5 shrink-0 text-pink" />
+              <span><b className="block text-[15px]">Center Stage și Beer Garden</b><span className="text-[13px] text-muted">Squad-urile care rămân împreună sunt invitate la show-urile mici NIBIRU dintre festivaluri.</span>
+                <a href="/app/index.html#events" className="mt-1 block text-[13px] font-bold text-pink">Vezi show-urile</a></span>
+            </li>
+          </ul>
+        </>
+      )}
       <WaitForCrew setIds={waiting.map(s => s.id)} />
       {waiting.length > 0 && <h2 className="section-title">Căutăm squad la</h2>}
       <ul className="stagger space-y-3">

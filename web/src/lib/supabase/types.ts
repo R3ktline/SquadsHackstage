@@ -69,16 +69,30 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"crews": {
+                },"crew_votes": {
                   Row: {
-                    "created_at": string,"id": string,"is_seed": boolean,"meet_point_id": string,"meet_time": string,"set_id": string,"size_limit": number
+                    "again": boolean,"crew_id": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"is_seed"?: boolean,"meet_point_id": string,"meet_time": string,"set_id": string,"size_limit"?: number
+                    "again": boolean,"crew_id": string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"is_seed"?: boolean,"meet_point_id"?: string,"meet_time"?: string,"set_id"?: string,"size_limit"?: number
+                    "again"?: boolean,"crew_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"crews": {
+                  Row: {
+                    "created_at": string,"id": string,"is_seed": boolean,"meet_point_id": string,"meet_time": string,"permanent": boolean,"set_id": string,"size_limit": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"is_seed"?: boolean,"meet_point_id": string,"meet_time": string,"permanent"?: boolean,"set_id": string,"size_limit"?: number
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"is_seed"?: boolean,"meet_point_id"?: string,"meet_time"?: string,"permanent"?: boolean,"set_id"?: string,"size_limit"?: number
                   }
                   Relationships: [
                     {
@@ -94,6 +108,20 @@ isOneToOne: false
       referencedRelation: "sets"
       referencedColumns: ["id"]
     }
+                  ]
+                },"event_tickets": {
+                  Row: {
+                    "event": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "event": string,"user_id": string
+                  }
+                  Update: {
+                    "event"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"festivals": {
                   Row: {

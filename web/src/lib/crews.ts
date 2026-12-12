@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { supabaseAdmin, supabaseServer } from "./supabase/server";
 import { ageOn, assign, atEvent, meetTime, pickArrivals, type Fan, type Gender } from "./matching";
+import { ticketedEvents } from "./nibiru";
 
 const must = <R extends { data: unknown; error: unknown }>(r: R): NonNullable<R["data"]> => {
   if (r.error) throw r.error;
@@ -93,7 +94,7 @@ export async function loadWorld() {
     db.from("users").select("id, first_name, birth_date, gender, women_only, party_style, fan_level, verified, agreed_conduct, is_seed").then(must),
     db.from("user_artists").select("user_id, artist_id").then(must),
     db.from("set_attendance").select("user_id, set_id, created_at, simulated, women_only").then(must),
-    db.from("crews").select("id, set_id, size_limit, meet_time, meet_point_id").then(must),
+    db.from("crews").select("id, set_id, size_limit, meet_time, meet_point_id, permanent").then(must),
     db.from("crew_members").select("crew_id, user_id, set_id, joined_at").then(must),
     db.from("sets").select("id, artist_id").then(must),
     db.from("artists").select("id, genre").then(must),
@@ -189,3 +190,20 @@ export async function assignmentRound(setId: string, userId: string) {
 
 export const isMember = async (crewId: string, userId: string) =>
   Boolean(must(await supabaseAdmin().from("crew_members").select("user_id").eq("crew_id", crewId).eq("user_id", userId).maybeSingle()));
+
+// "După festival" screens (vote, recap, crews that stay). Real date check, or forced on for the demo.
+export const afterFestival = async () =>
+  process.env.DEMO_AFTER_FESTIVAL === "1" || new Date().toISOString().slice(0, 10) > (await getFestival()).end_date;
+
+// Tickets each fan holds for other NIBIRU events: from event_tickets, plus the demo NIBIRU accounts' tickets.
+export async function eventsOf(userIds: string[]) {
+  const db = supabaseAdmin();
+  const [rows, users] = await Promise.all([
+    db.from("event_tickets").select("user_id, event").in("user_id", userIds).then(must),
+    db.from("users").select("id, email").in("id", userIds).then(must),
+  ]);
+  const out = new Map(userIds.map(id => [id, new Set<string>()]));
+  for (const r of rows) out.get(r.user_id)!.add(r.event);
+  for (const u of users) for (const e of ticketedEvents(u.email)) out.get(u.id)!.add(e);
+  return out;
+}

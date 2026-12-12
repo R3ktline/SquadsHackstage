@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { loadWorld, requireStep } from "@/lib/crews";
+import { afterFestival, loadWorld, requireStep } from "@/lib/crews";
 import { ageRange, closestMatches, jaccard } from "@/lib/matching";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { cancelRequest, leaveCrew, requestCrew } from "../../actions";
+import { cancelRequest, leaveCrew, requestCrew, voteAgain } from "../../actions";
 import { Avatar, FAN_LEVELS, userAvatar, Icon, Screen, fmtTime } from "../../ui";
 import SubmitButton from "../../SubmitButton";
 import WaitForCrew from "./WaitForCrew";
@@ -25,7 +25,12 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
 
   if (mine) {
     const crew = w.crews.find(c => c.id === mine.crew_id)!;
-    const { data: mp } = await db.from("meet_points").select("label").eq("id", crew.meet_point_id).single();
+    const [{ data: mp }, after, { data: vote }, { data: kept }] = await Promise.all([
+      db.from("meet_points").select("label").eq("id", crew.meet_point_id).single(),
+      afterFestival(),
+      db.from("crew_votes").select("again").eq("crew_id", crew.id).eq("user_id", me.id).maybeSingle(),
+      db.from("crews").select("permanent").eq("id", crew.id).single(),
+    ]);
     const members = w.crewMembers(crew.id).filter(uid => uid !== me.id);
     const justFound = Date.now() - Date.parse(mine.joined_at) < 90_000;
     // Who you go with first, the chat right under them, then the meeting in order.
@@ -77,6 +82,22 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
             </li>
           ))}
         </ol>
+
+        {after && (
+          <section className="card mt-8">
+            <b className="block text-[17px]">Ai mai merge cu ei?</b>
+            <p className="mt-1 text-[13px] text-muted">Votul tău rămâne secret. Dacă destui zic da, squad-ul rămâne împreună și chatul rămâne deschis.</p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {([[true, "Da, aș mai merge"], [false, "Nu"]] as const).map(([again, text]) => (
+                <form key={text} action={voteAgain.bind(null, crew.id, again)}>
+                  <SubmitButton pendingLabel="Salvăm…" className={vote?.again === again ? "btn" : "btn-outline"}>{text}</SubmitButton>
+                </form>
+              ))}
+            </div>
+            {kept?.permanent && <p className="mt-3 rounded-xl bg-ok-bg p-3.5 text-[13px] leading-snug text-ok">Squad-ul rămâne împreună. Vă anunțăm când cineva din squad își ia bilet la alt festival.</p>}
+            <Link href={`/crews/recap/${crew.id}`} className="btn-quiet mt-3"><Icon name="star" className="size-4" />Recap-ul squad-ului</Link>
+          </section>
+        )}
 
         <form action={leaveCrew.bind(null, crew.id)} className="mt-8 border-t border-line pt-6">
           <SubmitButton pendingLabel="Ieșim…" className="btn-outline border-bad/60 text-bad hover:border-bad"

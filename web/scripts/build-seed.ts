@@ -42,6 +42,12 @@ for (const s of sets) {
   buildCrews(going, 3).forEach((c, i) => crews.push({ key: `crew-${s.artist_key}-${i}`, artist: s.artist_key, members: c.map(f => f.id) }));
 }
 
+// Tickets to other NIBIRU events in 2027: every other seed fan holds one for each 2027 event of the artists they listen to.
+// Drives "2 din squad au bilet la Galaxia" and the festival passport.
+const eventOf = new Map(artists.map(a => [a.key, a.event]));
+const eventTickets = users.filter((_, i) => i % 2 === 0).flatMap(u =>
+  [...new Set(u.artists.split(';').map(a => eventOf.get(a)).filter(e => e?.endsWith(' 2027')))].map(e => [q(id(u.key)), q(e)]));
+
 const msgRows = messages.flatMap((m, i) => {
   const crew = crews.find(c => c.artist === m.artist_key);
   return crew ? [[q(id(`msg-${i}`)), q(id(crew.key)), q(id(crew.members[i % crew.members.length])), q(m.body), `now() - interval '${(messages.length - i) * 3} minutes'`]] : [];
@@ -58,6 +64,7 @@ ${insert('user_artists', ['user_id', 'artist_id'], users.flatMap(u => u.artists.
 ${insert('set_attendance', ['user_id', 'set_id', 'created_at'], attendance.map(a => [q(id(a.user)), q(id(`set-${a.artist}`)), `now() - interval '${1000 - a.order} minutes'`]))}
 ${insert('crews', ['id', 'set_id', 'meet_point_id', 'meet_time', 'is_seed'], crews.map(c => { const s = setOf.get(c.artist)!; return [q(id(c.key)), q(id(`set-${c.artist}`)), q(id(`mp-${s.stage}`)), q(meetTime(s.start_time)), 'true']; }))}
 ${insert('crew_members', ['crew_id', 'user_id', 'set_id', 'is_seed'], crews.flatMap(c => c.members.map(m => [q(id(c.key)), q(id(m)), q(id(`set-${c.artist}`)), 'true'])))}
+${insert('event_tickets', ['user_id', 'event'], eventTickets)}
 ${insert('messages', ['id', 'crew_id', 'user_id', 'body', 'created_at'], msgRows)}`;
 
 writeFileSync(new URL('../supabase/seed.sql', import.meta.url), sql);
