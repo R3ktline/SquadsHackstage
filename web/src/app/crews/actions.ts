@@ -119,8 +119,9 @@ export async function voteAgain(crewId: string, again: boolean) {
     db.from("crew_votes").select("user_id, again").eq("crew_id", crewId),
   ]);
   const yes = new Set((votes ?? []).filter(v => v.again).map(v => v.user_id));
-  // shortcut: seed fans count as "da" since nobody votes for them; drop this once crews are all real fans.
-  const yesCount = (members ?? []).filter(m => yes.has(m.user_id) || (m.users as unknown as { is_seed: boolean }).is_seed).length;
+  // shortcut: seed fans follow the real fans' "da" since nobody votes for them (a lone "nu" never keeps the crew);
+  // drop this once crews are all real fans.
+  const yesCount = !yes.size ? 0 : (members ?? []).filter(m => yes.has(m.user_id) || (m.users as unknown as { is_seed: boolean }).is_seed).length;
   await db.from("crews").update({ permanent: stays(members?.length ?? 0, yesCount) }).eq("id", crewId);
   revalidatePath("/crews", "layout");
 }
