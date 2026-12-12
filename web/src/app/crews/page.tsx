@@ -4,6 +4,7 @@ import { eventsOf, genresByFan, isPast, getMe, loadWorld, type Me } from "@/lib/
 import { beenTo, MIN_SCORE, score, setMatch } from "@/lib/matching";
 import { requestCrew } from "./actions";
 import SubmitButton from "./SubmitButton";
+import SwipeTabs from "./SwipeTabs";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { Avatar, Icon, RuleList, Screen, StatusPill, fans, fmtDay, fmtTime, userAvatar } from "./ui";
 import TicketForm from "./TicketForm";
@@ -181,21 +182,13 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
   return (
     <Screen title="Squad-urile tale" back="/app/index.html#home"
       action={<Link href="/crews/lineup" className="btn"><Icon name="plus" className="size-4" />Caută alt squad</Link>}>
-      {past.length > 0 && (
-        <nav className="sticky top-0 z-10 -mx-4 mb-4 bg-black/95 px-4 py-2 lg:mx-0 lg:px-0">
-          <div className="grid grid-cols-3 gap-1 rounded-full bg-card p-1 text-[13px] font-bold">
-            {([["#urmatoare", "Următoare"], ["#trecute", "Trecute"], ["#unde", "Reîntâlniri"]] as const).map(([href, text]) => (
-              <a key={href} href={href} className="flex min-h-10 items-center justify-center rounded-full px-1 text-center leading-tight text-muted transition hover:bg-pink hover:text-black">{text}</a>
-            ))}
-          </div>
-        </nav>
-      )}
-      <section id="urmatoare" className="scroll-mt-20">
+      <SwipeTabs tabs={["Următoare", "Trecute", "Reîntâlniri"]}>
+      <section id="urmatoare">
         {hero && <Hero {...hero} place={label.get(hero.crew.meet_point_id) ?? ""} mates={w.crewMembers(hero.crew.id).filter(uid => uid !== me.id).map(uid => ({ id: uid, name: w.userById.get(uid)!.first_name }))} />}
         {suggested.length > 0 && <>
           <h2 className="section-title mt-0">{past.length ? "Niciun squad în perioada următoare" : "Începe cu unul din astea"}</h2>
           <p className="-mt-2 mb-3 text-[13px] text-muted">Seturile unde găsești cei mai mulți fani cu gustul tău.</p>
-          <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 lg:mx-0 lg:px-0">
+          <ul className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2">
             {suggested.map(s => (
               <li key={s.id} className="flex w-44 shrink-0 snap-start flex-col overflow-hidden rounded-2xl bg-card">
                 <Link href={`/crews/set/${s.id}`} className="relative block aspect-square bg-raised">
@@ -234,9 +227,8 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
         </ul>
       </section>
 
-      {past.length > 0 && <>
-        <section id="trecute" className="scroll-mt-20">
-          <h2 className="section-title">Squad-uri trecute</h2>
+        {past.length > 0 && <section id="trecute">
+          <h2 className="section-title mt-0">Squad-uri trecute</h2>
           <ul className="stagger space-y-3">{past.slice(0, 3).map(crewCard)}</ul>
           {past.length > 3 && (
             <details className="mt-3">
@@ -244,10 +236,10 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
               <ul className="mt-3 space-y-3">{past.slice(3).map(crewCard)}</ul>
             </details>
           )}
-        </section>
+        </section>}
 
-        <section id="unde" className="scroll-mt-20">
-          <h2 className="section-title">Reîntâlniri</h2>
+        {past.length > 0 && <section id="unde">
+          <h2 className="section-title mt-0">Reîntâlniri</h2>
           <p className="-mt-2 mb-3 text-[13px] text-muted">Festivalurile la care merg squad-urile tale.</p>
           {!kept.length && (
             <div className="card text-center">
@@ -274,8 +266,8 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
                 <a href="/app/index.html#events" className="mt-1 block text-[13px] font-bold text-pink">Vezi show-urile</a></span>
             </li>}
           </ul>
-        </section>
-      </>}
+        </section>}
+      </SwipeTabs>
       {forYou.length > 0 && (
         <section>
           <h2 className="section-title">Pentru gustul tău</h2>
