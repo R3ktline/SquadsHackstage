@@ -2,13 +2,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import { Icon } from "../../ui";
+import { Avatar, Icon } from "../../ui";
 import ReportButton from "./ReportButton";
 
 type Msg = { id: string; user_id: string; body: string; created_at: string };
 
 // Group chat over Supabase Realtime. Row-level security only lets crew members read and post here.
-export default function Chat({ crewId, meId, names, initial, prompts }: { crewId: string; meId: string; names: Record<string, string>; initial: Msg[]; prompts: string[] }) {
+export default function Chat({ crewId, meId, names, initial, prompts }: { crewId: string; meId: string; names: Record<string, string>; initial: Msg[]; prompts: { artist: { name: string; image_url: string | null }; text: string }[] }) {
   // The squad's ice breaker: one question asked by the app, picked from the crew id so every member sees the same one.
   const question = prompts[[...crewId].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % prompts.length];
   const supabase = useMemo(() => supabaseBrowser(), []);
@@ -48,10 +48,18 @@ export default function Chat({ crewId, meId, names, initial, prompts }: { crewId
   return (
     <div data-fill className="flex flex-1 flex-col">
       <div className="flex flex-1 flex-col justify-end gap-3 pb-3">
-        <div className="mb-auto rounded-2xl border border-pink/50 bg-[#1d1219] p-4 text-center">
-          <span className="text-[11px] font-bold tracking-widest text-pink uppercase">Întrebarea squad-ului</span>
-          <p className="mt-1.5 text-[15px] font-bold leading-snug">{question}</p>
-          {!msgs.length && <p className="mt-1 text-[12px] text-muted">Răspunde primul și sparge gheața.</p>}
+        {/* Auto margins: centred in the free space above the messages (the whole screen while the chat is empty). */}
+        <div className="my-auto flex animate-rise flex-col items-center px-4 py-6 text-center">
+          <div className="relative grid place-items-center">
+            <span className="absolute size-20 animate-ripple rounded-full border border-pink/60" />
+            <span className="absolute size-20 animate-ripple rounded-full border border-pink/40 [animation-delay:1.35s]" />
+            <Avatar name={question.artist.name} image={question.artist.image_url} size="size-20" className="relative animate-glow ring-2 ring-pink" />
+          </div>
+          <span className="mt-6 rounded-full bg-pink/15 px-3 py-1 text-[11px] font-bold tracking-widest text-pink uppercase">Întrebarea squad-ului</span>
+          <p className="mt-3 max-w-[18rem] text-[22px] font-bold leading-tight">
+            {question.text.split(question.artist.name).flatMap((part, i) => i ? [<span key={i} className="text-pink">{question.artist.name}</span>, part] : [part])}
+          </p>
+          <p className="mt-2 text-[13px] text-muted">{msgs.length ? "Răspunde și tu, apoi stabiliți unde vă vedeți." : "Răspunde primul și sparge gheața."}</p>
         </div>
         {msgs.map(m => m.user_id === meId ? (
           <div key={m.id} className={`flex justify-end ${seen.current.has(m.id) ? "" : "animate-msg"}`}>
