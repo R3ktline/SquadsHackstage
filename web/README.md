@@ -95,7 +95,8 @@ Each phone shows "Te căutăm un crew…" for a few seconds, then "Ți-am găsit
 ## Cloud / Vercel
 
 1. Create a Supabase project, enable **Anonymous sign-ins** (Authentication → Sign In / Providers).
-2. `npx supabase link --project-ref <ref>` then `npx supabase db push --include-seed`.
+2. `npx supabase link --project-ref <ref>` then `npx supabase db push --remote --include-seed`
+   (without `--remote` it pushes to the local stack; add `--yes` when run from an agent session).
 3. On Vercel, set the variables from `.env.example`. For Spotify, add the deployed
    `https://<domain>/api/spotify/callback` as redirect URI in the Spotify app and in `SPOTIFY_REDIRECT_URI`.
 
