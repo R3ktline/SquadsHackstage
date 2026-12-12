@@ -46,18 +46,30 @@ body { background: #000; color: #fff; -webkit-font-smoothing: antialiased; }
 }
 
 @layer components {
-  .btn { @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-pink px-5 text-[15px] font-bold text-black transition active:scale-[.97] disabled:opacity-40 disabled:active:scale-100; }
-  .btn-outline { @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-[#555] px-5 text-[15px] font-bold text-white transition hover:border-white active:scale-[.97]; }
+  .btn { @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-pink px-5 text-[15px] font-bold text-black transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-8px_#ff93d9aa] active:translate-y-0 active:scale-[.97] disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:shadow-none disabled:active:scale-100; }
+  .btn-outline { @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-[#555] px-5 text-[15px] font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:border-pink hover:text-pink active:translate-y-0 active:scale-[.97]; }
   .btn-quiet { @apply inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium text-muted transition hover:text-white; }
   .field { @apply mt-1.5 block h-12 w-full rounded-xl border-[1.5px] border-[#333] bg-card px-4 text-[15px] font-medium text-white outline-none transition focus:border-pink; }
   .card { @apply rounded-2xl bg-card p-4; }
   .msg-bad { @apply rounded-xl bg-bad-bg p-3.5 text-[13px] leading-snug text-bad; }
   .msg-info { @apply rounded-xl border-l-2 border-pink bg-card p-3.5 text-[13px] leading-snug text-[#fff2fb]/80; }
-  .chip { @apply rounded-full border border-[#555] px-2 py-0.5 text-[11px] text-[#fff2fb]/85; }
+  .chip { @apply rounded-full border border-[#555] px-2 py-0.5 text-[11px] text-[#fff2fb]/85 transition hover:-translate-y-px hover:border-pink hover:text-pink; }
   /* nibiru.net-style uppercase label for metadata (age, vibe, day, stage) */
   .meta { @apply text-[11px] font-medium uppercase tracking-[.08em] text-muted; }
+  /* Tappable cards float up a little with a soft pink glow. */
+  .lift { @apply transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-14px_#ff93d980] active:translate-y-0 active:scale-[.98]; }
   .section-title { @apply mt-7 mb-3 text-[15px] font-bold; }
 }
+
+/* A button's icon nudges forward on hover. */
+.btn:hover:not(:disabled) svg, .btn-outline:hover svg { transform: translateX(2px); }
+.btn svg, .btn-outline svg { transition: transform 200ms; }
+/* Screen content and lists come in one after another. */
+/* backwards fill only: a kept end state would override hover transforms on .lift items */
+.stagger > * { animation: rise 420ms cubic-bezier(.2, .8, .2, 1) backwards; }
+.stagger > :nth-child(2) { animation-delay: 50ms; } .stagger > :nth-child(3) { animation-delay: 100ms; }
+.stagger > :nth-child(4) { animation-delay: 150ms; } .stagger > :nth-child(5) { animation-delay: 200ms; }
+.stagger > :nth-child(6) { animation-delay: 250ms; } .stagger > :nth-child(n+7) { animation-delay: 300ms; }
 
 @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .framed .crews-app { display: none; }

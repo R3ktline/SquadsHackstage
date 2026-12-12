@@ -101,10 +101,10 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
           <p className="mt-1 text-[13px] text-muted">Alege un set din lineup. Te alocăm într-un squad în câteva secunde.</p>
         </div>
       )}
-      <ul className="space-y-3">
+      <ul className="stagger space-y-3">
         {crews.map(({ set, crew }) => (
           <li key={crew.id}>
-            <Link href={`/crews/set/${set.id}`} className="block rounded-2xl bg-card p-4 transition active:scale-[.99]">
+            <Link href={`/crews/set/${set.id}`} className="lift block rounded-2xl bg-card p-4">
               <div className="flex items-center gap-3">
                 <Avatar name={set.artist.name} image={set.artist.image_url} size="size-11" />
                 <div className="min-w-0 flex-1"><b className="block truncate">{set.artist.name}</b><span className="meta">{fmtDay(set.day)} · {fmtTime(set.start_time)}</span></div>
@@ -133,10 +133,10 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
       </ul>
       <WaitForCrew setIds={waiting.map(s => s.id)} />
       {waiting.length > 0 && <h2 className="section-title">Căutăm squad la</h2>}
-      <ul className="space-y-3">
+      <ul className="stagger space-y-3">
         {waiting.map(set => (
           <li key={set.id}>
-            <Link href={`/crews/set/${set.id}`} className="flex items-center gap-3 rounded-2xl border-[1.5px] border-lilac/40 bg-card p-4 transition hover:border-lilac active:scale-[.99]">
+            <Link href={`/crews/set/${set.id}`} className="flex items-center gap-3 rounded-2xl border-[1.5px] border-lilac/40 bg-card p-4 lift hover:border-lilac">
               <Avatar name={set.artist.name} image={set.artist.image_url} size="size-11" />
               <div className="min-w-0 flex-1"><b className="block truncate">{set.artist.name}</b><span className="meta">{fmtDay(set.day)} · {fmtTime(set.start_time)}</span></div>
               <StatusPill status="waiting" />
@@ -146,7 +146,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
       </ul>
       <nav className="mt-6 grid grid-cols-2 gap-3">
         {([["/crews/artists", "music", "Schimbă artiștii"], ["/crews/profile", "user", "Schimbă profilul"]] as const).map(([href, icon, text]) => (
-          <Link key={href} href={href} className="flex min-h-12 items-center justify-center gap-2.5 rounded-xl bg-card px-4 text-[15px] font-medium transition hover:bg-raised active:scale-[.98]">
+          <Link key={href} href={href} className="flex min-h-12 items-center justify-center gap-2.5 lift rounded-xl bg-card px-4 text-[15px] font-medium hover:bg-raised">
             <Icon name={icon} className="size-5 shrink-0 text-pink" />{text}
           </Link>
         ))}

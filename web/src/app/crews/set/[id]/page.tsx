@@ -50,7 +50,7 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
         </div>
 
         <h2 className="section-title">Cu cine mergi</h2>
-        <ul className="divide-y divide-line">
+        <ul className="stagger divide-y divide-line">
           {members.map(uid => {
             const u = w.userById.get(uid)!, f = w.fan(uid, id);
             const shared = [...f.artists].filter(a => meFan.artists.has(a)).map(a => artistName.get(a)).filter(Boolean);

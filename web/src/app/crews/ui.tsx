@@ -139,15 +139,15 @@ export function Screen({ step, title, back, action, aside, headerExtra, children
         {step && <ProgressBar step={step} />}
         <header className="pt-4 pb-5 lg:pt-10">
           <div className="flex min-h-11 items-center gap-3">
-            <Link href={back} aria-label="Înapoi" className="grid size-10 shrink-0 place-items-center rounded-full bg-pink text-black transition active:scale-90">
+            <Link href={back} aria-label="Înapoi" className="grid size-10 shrink-0 place-items-center rounded-full bg-pink text-black transition hover:-translate-x-0.5 hover:scale-110 active:scale-90">
               <Icon name="back" />
             </Link>
-            <h1 className="min-w-0 flex-1 text-[22px] leading-tight font-bold lg:text-[28px]">{title}</h1>
+            <h1 className="animate-rise min-w-0 flex-1 text-[22px] leading-tight font-bold lg:text-[28px]">{title}</h1>
             {headerExtra}
           </div>
         </header>
         {/* A child marked data-fill (the chat) stretches to the bottom, so its input sits right above the bottom bar. */}
-        <main className="flex-1 has-[>[data-fill]]:flex has-[>[data-fill]]:flex-col">{children}</main>
+        <main className="stagger flex-1 has-[>[data-fill]]:flex has-[>[data-fill]]:flex-col">{children}</main>
         {action && <ActionBar>{action}</ActionBar>}
       </div>
     </div>
@@ -168,7 +168,7 @@ export function ActionBar({ hint, children }: { hint?: React.ReactNode; children
 export const userAvatar = (id: string) => `/avatars/${[...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 10 + 1}.webp`;
 
 export function Avatar({ name, image, size = "size-12", className = "" }: { name: string; image?: string | null; size?: string; className?: string }) {
-  if (image) return <img src={image} alt="" className={`${size} shrink-0 rounded-full object-cover ${className}`} />;
+  if (image) return <img src={image} alt="" className={`${size} shrink-0 rounded-full object-cover transition duration-300 hover:scale-110 hover:-rotate-6 ${className}`} />;
   const initials = name.replace(/\(.*\)/, "").trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2);
   return (
     <span className={`${size} grid shrink-0 place-items-center rounded-full bg-[radial-gradient(circle_at_50%_35%,#c69bd0,#e5a3dc_60%,#d78fd0)] text-sm font-bold text-[#3a2440] ${className}`}>
@@ -192,12 +192,12 @@ export function BottomNav() {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-[#222] bg-black pb-[env(safe-area-inset-bottom)] lg:hidden">
       <div className="mx-auto flex h-16 max-w-[600px] items-center justify-around px-2">
-        <a href="/app/index.html#home" className="grid size-11 place-items-center" aria-label="Acasă"><Icon name="home" /></a>
-        <Link href="/crews" className="flex h-10 items-center gap-2.5 rounded-full bg-pink px-5 text-black" aria-current="page">
+        <a href="/app/index.html#home" className="grid size-11 place-items-center transition hover:-translate-y-0.5 hover:text-pink active:scale-90" aria-label="Acasă"><Icon name="home" /></a>
+        <Link href="/crews" className="flex h-10 items-center gap-2.5 rounded-full bg-pink px-5 text-black transition hover:scale-105 active:scale-95" aria-current="page">
           <Icon name="users" /> <span className="text-xs font-bold">SQUAD</span>
         </Link>
         {tabs.map(([icon, hash, label]) => (
-          <a key={hash} href={`/app/index.html${hash}`} className="grid size-11 place-items-center" aria-label={label}>
+          <a key={hash} href={`/app/index.html${hash}`} className="grid size-11 place-items-center transition hover:-translate-y-0.5 hover:text-pink active:scale-90" aria-label={label}>
             <Icon name={icon} />
           </a>
         ))}
