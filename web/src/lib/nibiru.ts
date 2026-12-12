@@ -8,10 +8,10 @@ export const ACCOUNTS: Record<string, Account> = {
   andrei: { first_name: "Andrei", email: "andrei.popescu@example.com", gender: "m", tickets: [
     { event: "K-Pop Days 2027", artists: ["Taemin", "JEON SOMI", "EVERGLOW"] },
     { event: "Galaxia Festival 2027", artists: ["DJ Snake", "Black Coffee"] },
-  ], been: ["Beach, Please! 2024", "Beach, Please! 2025"] },
+  ], been: ["Beach, Please! 2025", "K-Pop Days 2026"] },
   maria: { first_name: "Maria", email: "maria.ionescu@example.com", gender: "f", tickets: [
     { event: "STARDUST 2027", artists: ["Becky G", "Ozuna", "Anitta"] },
-  ], been: ["STARDUST 2026"] },
+  ], been: ["STARDUST 2026", "Galaxia Festival 2026"] },
   ioana: { first_name: "Ioana", email: "ioana.dumitru@example.com", gender: "f", code: "NIB-17", tickets: [] },
 };
 

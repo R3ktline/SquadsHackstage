@@ -47,10 +47,11 @@ for (const s of sets) {
 const eventOf = new Map(artists.map(a => [a.key, a.event]));
 const eventTickets = users.flatMap(u =>
   [...new Set(u.artists.split(';').map(a => eventOf.get(a)).filter(e => e?.endsWith(' 2027')))].map(e => [q(id(u.key)), q(e)]));
-// Festival passport: most seed fans have been to a past NIBIRU edition (names as artists.event writes them),
-// Beach, Please! 2025 the most, so fans who never met still share "Beach, Please!".
-const PAST = ['Beach, Please! 2025', 'Beach, Please! 2024', 'STARDUST 2026', 'RETROGRADE 2026', 'GALAXIA 2026', 'K-Pop Days 2026'];
-const pastTickets = users.flatMap((u, i) => [...new Set([i % 2 === 0 && PAST[i % PAST.length], i % 3 === 0 && PAST[0]].filter(Boolean) as string[])]
+// Festival passport: 3 in 4 seed fans have been to one past NIBIRU festival, a third of them to a second one, spread
+// over every festival so the passport tags vary. Names as NIBIRU writes them (DESIGN.md), with the edition's year.
+const PAST = ['Beach, Please! 2025', 'Galaxia Festival 2026', 'STARDUST 2026', 'K-Pop Days 2026', 'RETROGRADE 2026',
+  'NEBULA X 2026', 'Rock Days 2026', 'Beach, Please! 2024', 'NIBIRU 2026 · Center Stage'];
+const pastTickets = users.flatMap((u, i) => i % 4 === 3 ? [] : [...new Set([PAST[i % PAST.length], i % 3 === 0 && PAST[(i * 5 + 2) % PAST.length]].filter(Boolean) as string[])]
   .map(e => [q(id(u.key)), q(e)]));
 
 const msgRows = messages.flatMap((m, i) => {
