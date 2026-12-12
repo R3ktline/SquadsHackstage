@@ -14,7 +14,7 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
   const { id } = await params;
   const me = await requireStep("crew");
   const db = supabaseAdmin();
-  const { data: set } = await db.from("sets").select("id, stage, day, start_time, end_time, artists(name)").eq("id", id).maybeSingle();
+  const { data: set } = await db.from("sets").select("id, stage, day, start_time, end_time, artist_id, artists(name)").eq("id", id).maybeSingle();
   if (!set) notFound();
   const w = await loadWorld();
   const artistName = new Map(((await db.from("artists").select("id, name")).data ?? []).map(a => [a.id, a.name]));
@@ -61,7 +61,11 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
         <ul className="stagger divide-y divide-line">
           {members.map(uid => {
             const u = w.userById.get(uid)!, f = w.fan(uid, id);
-            const shared = [...f.artists].filter(a => meFan.artists.has(a)).map(a => artistName.get(a)).filter(Boolean);
+            // The set's artist and artists the whole crew shares say nothing about this person: show what you share with them
+            // that's rarest in the crew first, so each member gets different tags.
+            const crewHas = (a: string) => members.filter(m => w.fan(m).artists.has(a)).length;
+            const shared = [...f.artists].filter(a => a !== set.artist_id && meFan.artists.has(a))
+              .sort((a, b) => crewHas(a) - crewHas(b)).slice(0, 3).map(a => artistName.get(a)).filter(Boolean);
             return (
               <li key={uid} className="flex items-center gap-3 py-3">
                 <Avatar name={u.first_name} image={userAvatar(uid)} size="size-11" className="ring-2 ring-white" />
