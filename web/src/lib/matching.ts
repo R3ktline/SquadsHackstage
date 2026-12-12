@@ -1,0 +1,128 @@
+// Crew matching. Crews are per set (one artist's performance), 3–5 people, ties go to the earliest request.
+// Score between two fans: shared artists (Jaccard), scaled by how close their age, party style and fan level are.
+// Hard rules: 18+ is filtered before matching; women-only fans are only placed with women; a mixed crew never
+// has exactly one woman. Location is never used. Pure functions: the server, seed builder and tests share them.
+
+export type Gender = 'f' | 'm' | 'x';
+export type Fan = {
+  id: string;
+  artists: Set<string>;
+  goingAt: number; // when they asked for a crew; earlier wins ties
+  age: number;
+  gender: Gender;
+  womenOnly: boolean;
+  party: 'chill' | 'activ';
+  fanLevel: number; // 1–5, self-assessed
+};
+
+// Vibe = how close age, party style and fan level are (0–1). It scales taste between 50% and 100%,
+// so shared artists decide who matches and the tags only rank people who already share taste.
+export const VIBE_WEIGHTS = { age: 0.45, party: 0.35, fanLevel: 0.2 };
+// Below this average a fan is not added to a crew; one shared artist from another genre stays under it.
+export const MIN_SCORE = 0.15;
+
+export function jaccard(a: Set<string>, b: Set<string>): number {
+  let shared = 0;
+  for (const x of a) if (b.has(x)) shared++;
+  const union = a.size + b.size - shared;
+  return union ? shared / union : 0;
+}
+
+export function score(a: Fan, b: Fan): number {
+  const vibe = VIBE_WEIGHTS.age * Math.max(0, 1 - Math.abs(a.age - b.age) / 10)
+    + VIBE_WEIGHTS.party * (a.party === b.party ? 1 : 0)
+    + VIBE_WEIGHTS.fanLevel * (1 - Math.abs(a.fanLevel - b.fanLevel) / 4);
+  return jaccard(a.artists, b.artists) * (0.5 + 0.5 * vibe);
+}
+
+const avg = (fan: Fan, group: Fan[]) => group.reduce((s, m) => s + score(fan, m), 0) / group.length;
+const women = (crew: Fan[]) => crew.filter(m => m.gender === 'f').length;
+const womenOnly = (crew: Fan[]) => crew.some(m => m.womenOnly);
+
+// Can this fan sit in this crew without breaking a women-only choice?
+export function compatible(fan: Fan, crew: Fan[]): boolean {
+  if (fan.womenOnly) return crew.every(m => m.gender === 'f');
+  return !womenOnly(crew) || fan.gender === 'f';
+}
+// A finished crew: 3+ people, and never exactly one woman.
+export const validCrew = (crew: Fan[], min = 3) => crew.length >= min && women(crew) !== 1;
+
+// Best next member above MIN_SCORE; while a crew has exactly one woman, another woman is picked first.
+function pickNext(crew: Fan[], pool: Fan[]): number {
+  let cands = pool.map((f, i) => ({ i, s: compatible(f, crew) ? avg(f, crew) : -1, w: f.gender === 'f' })).filter(c => c.s >= MIN_SCORE);
+  if (women(crew) === 1 && cands.some(c => c.w)) cands = cands.filter(c => c.w);
+  return cands.reduce((b, c) => (c.s > b.s ? c : b), { i: -1, s: -Infinity }).i;
+}
+
+// Start with the earliest unplaced fan, add the best compatible match until full. Invalid crews dissolve back
+// into the waiting list; pairs merge into the closest crew with room when that crew stays valid.
+export function buildCrews(fans: Fan[], limit = 5): Fan[][] {
+  const pool = [...fans].sort((a, b) => a.goingAt - b.goingAt);
+  const crews: Fan[][] = [];
+  while (pool.length) {
+    const crew = [pool.shift()!];
+    for (let i; crew.length < limit && (i = pickNext(crew, pool)) >= 0;) crew.push(pool.splice(i, 1)[0]);
+    crews.push(crew);
+  }
+  const kept = crews.filter(c => validCrew(c));
+  for (const pair of crews.filter(c => c.length === 2)) {
+    const fit = (c: Fan[]) => c.length + 2 <= limit && pair.every(p => compatible(p, c)) && validCrew([...c, ...pair]);
+    const pairScore = (c: Fan[]) => (avg(pair[0], c) + avg(pair[1], c)) / 2;
+    const target = kept.filter(c => fit(c) && pairScore(c) >= MIN_SCORE).sort((x, y) => pairScore(y) - pairScore(x))[0];
+    target?.push(...pair);
+  }
+  return kept;
+}
+
+export type Crew = { id: string; members: Fan[]; limit: number };
+
+// Waiting fans join the best existing crew with room (people already in crews are never reshuffled),
+// then the rest form new crews among themselves. Whoever is left keeps waiting.
+export function assign(waiting: Fan[], crews: Crew[], limit = 5): { joins: Map<string, string>; created: Fan[][]; stillWaiting: Fan[] } {
+  const joins = new Map<string, string>();
+  const rest: Fan[] = [];
+  const live = crews.map(c => ({ ...c, members: [...c.members] }));
+  for (const fan of [...waiting].sort((a, b) => a.goingAt - b.goingAt)) {
+    let best: (typeof live)[number] | null = null, bestScore = MIN_SCORE - 1e-9;
+    for (const c of live) {
+      if (c.members.length >= c.limit || !compatible(fan, c.members) || !validCrew([...c.members, fan], 0)) continue;
+      const s = avg(fan, c.members);
+      if (s > bestScore) { best = c; bestScore = s; }
+    }
+    if (best) { best.members.push(fan); joins.set(fan.id, best.id); } else rest.push(fan);
+  }
+  const created = buildCrews(rest, limit);
+  const placed = new Set(created.flat().map(f => f.id));
+  return { joins, created, stillWaiting: rest.filter(f => !placed.has(f.id)) };
+}
+
+export function closestMatches(fan: Fan, others: Fan[], n = 3) {
+  return others
+    .filter(o => o.id !== fan.id && compatible(fan, [o]) && compatible(o, [fan]))
+    .map(o => ({ fan: o, score: score(fan, o) }))
+    .sort((a, b) => b.score - a.score || a.fan.goingAt - b.fan.goingAt)
+    .slice(0, n);
+}
+
+// Lineup sort: half for liking the artist, half for how close the people asking for a crew are to you (best 5).
+export function setMatch(fan: Fan, artistId: string, others: Fan[]): number {
+  const top = others.filter(o => o.id !== fan.id).map(o => score(fan, o)).sort((a, b) => b - a).slice(0, 5);
+  const crowd = top.length ? top.reduce((s, x) => s + x, 0) / top.length : 0;
+  return Math.round(100 * ((fan.artists.has(artistId) ? 0.5 : 0) + 0.5 * Math.min(1, crowd * 2)));
+}
+
+export function ageOn(birthDate: string, onDate: string): number {
+  const [by, bm, bd] = birthDate.split('-').map(Number);
+  const [y, m, d] = onDate.split('-').map(Number);
+  return y - by - (m < bm || (m === bm && d < bd) ? 1 : 0);
+}
+
+export function ageRange(age: number): string {
+  return age < 22 ? '18–21' : age < 26 ? '22–25' : age < 31 ? '26–30' : '31+';
+}
+
+// "HH:MM[:SS]" minus 30 minutes, wrapping past midnight.
+export function meetTime(start: string): string {
+  const m = (Number(start.slice(0, 2)) * 60 + Number(start.slice(3, 5)) - 30 + 1440) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}

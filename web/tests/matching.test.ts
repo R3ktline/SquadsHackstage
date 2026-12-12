@@ -1,0 +1,87 @@
+// Acceptance tests for the matching rules (spec + team suggestions). Run: npm test
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildCrews, assign, closestMatches, jaccard, score, ageOn, ageRange, meetTime, setMatch, validCrew, type Fan } from '../src/lib/matching.ts';
+
+let t = 0;
+const fan = (id: string, artists: string[], o: Partial<Fan> = {}): Fan =>
+  ({ id, artists: new Set(artists), goingAt: t++, age: 24, gender: 'm', womenOnly: false, party: 'activ', fanLevel: 4, ...o });
+const ids = (crews: Fan[][]) => crews.map(c => c.map(f => f.id).sort().join()).sort();
+const roRap = ['ro1', 'ro2', 'ro3', 'ro4', 'ro5'];
+const usTrap = ['us1', 'us2', 'us3', 'us4', 'us5'];
+const seedFans = () => [
+  fan('r1', roRap.slice(0, 4)), fan('r2', roRap.slice(1, 5)), fan('r3', ['ro1', 'ro3', 'ro5', 'us1']),
+  fan('u1', usTrap.slice(0, 4)), fan('u2', usTrap.slice(1, 5)), fan('u3', ['us1', 'us2', 'us5', 'ro2']),
+];
+
+test('jaccard and score', () => {
+  assert.equal(jaccard(new Set(['a', 'b']), new Set(['b', 'c'])), 1 / 3);
+  assert.equal(score(fan('a', ['x']), fan('b', ['y'])), 0, 'no shared artist, no match');
+  const base = fan('a', roRap);
+  assert.ok(score(base, fan('b', roRap, { age: 25 })) > score(base, fan('c', roRap, { age: 35 })), 'closer age scores higher');
+  assert.ok(score(base, fan('b', roRap)) > score(base, fan('c', roRap, { party: 'chill' })), 'same party style scores higher');
+  assert.ok(score(base, fan('b', roRap)) > score(base, fan('c', roRap, { fanLevel: 1 })), 'closer fan level scores higher');
+});
+
+test('crews group like with like', () => {
+  assert.deepEqual(ids(buildCrews(seedFans(), 4)), ['r1,r2,r3', 'u1,u2,u3']);
+});
+
+test('two Romanian rap fans land in the same crew; the US trap fan does not', () => {
+  const crews = buildCrews(seedFans(), 4).map((members, i) => ({ id: `c${i}`, members, limit: 5 }));
+  const ro = crews.find(c => c.members.some(m => m.id === 'r1'))!.id;
+  const { joins } = assign([fan('phoneA', ['ro1', 'ro2', 'ro4']), fan('phoneB', ['ro2', 'ro3', 'ro5']), fan('trap', ['us1', 'us3', 'us4'])], crews);
+  assert.equal(joins.get('phoneA'), ro);
+  assert.equal(joins.get('phoneB'), ro);
+  assert.notEqual(joins.get('trap'), ro);
+});
+
+test('a woman is never the only woman in a mixed crew', () => {
+  const crews = buildCrews([fan('m1', roRap), fan('m2', roRap), fan('w1', roRap, { gender: 'f' }), fan('m3', roRap)], 5);
+  for (const c of crews) assert.ok(validCrew(c), ids([c]).join());
+  assert.ok(!crews.flat().some(f => f.id === 'w1'), 'w1 waits instead of joining alone');
+  const withTwo = buildCrews([fan('m1', roRap), fan('w1', roRap, { gender: 'f' }), fan('m2', roRap), fan('w2', roRap, { gender: 'f' })], 5);
+  assert.deepEqual(ids(withTwo), ['m1,m2,w1,w2']);
+  // an all-male crew with room does not take a single woman
+  const { joins, stillWaiting } = assign([fan('w3', roRap, { gender: 'f' })], [{ id: 'men', members: [fan('a', roRap), fan('b', roRap), fan('c', roRap)], limit: 5 }]);
+  assert.equal(joins.size, 0);
+  assert.deepEqual(stillWaiting.map(f => f.id), ['w3']);
+});
+
+test('women-only fans are only placed with women', () => {
+  const fans = [fan('wo', roRap, { gender: 'f', womenOnly: true }), fan('m1', roRap), fan('w1', roRap, { gender: 'f' }), fan('m2', roRap), fan('w2', roRap, { gender: 'f' })];
+  const crews = buildCrews(fans, 5);
+  const hers = crews.find(c => c.some(f => f.id === 'wo'));
+  assert.ok(hers?.every(f => f.gender === 'f'));
+  assert.deepEqual(hers?.map(f => f.id).sort(), ['w1', 'w2', 'wo']);
+  const { joins } = assign([fan('m3', roRap)], [{ id: 'women', members: hers!, limit: 5 }]);
+  assert.equal(joins.size, 0, 'a man cannot join a women-only crew');
+});
+
+test('full crews are skipped; waiting fans form a new crew', () => {
+  const full = { id: 'full', members: [1, 2, 3, 4, 5].map(i => fan(`f${i}`, roRap)), limit: 5 };
+  const { joins, created, stillWaiting } = assign([fan('me', roRap), fan('x1', roRap), fan('x2', roRap.slice(0, 3)), fan('lonely', ['zzz'])], [full]);
+  assert.equal(joins.size, 0);
+  assert.deepEqual(ids(created), ['me,x1,x2']);
+  assert.deepEqual(stillWaiting.map(f => f.id), ['lonely']);
+});
+
+test('a fan with only niche artists waits and sees closest matches', () => {
+  const niche = fan('niche', ['ro1', 'niche1', 'niche2', 'niche3']);
+  const { stillWaiting } = assign([niche], [{ id: 'c', members: seedFans().slice(3), limit: 5 }]);
+  assert.deepEqual(stillWaiting.map(f => f.id), ['niche']);
+  const closest = closestMatches(niche, seedFans());
+  assert.equal(closest.length, 3);
+  assert.ok(['r1', 'r3'].includes(closest[0].fan.id));
+});
+
+test('age, age range, meet time and lineup match', () => {
+  assert.equal(ageOn('2009-08-28', '2027-08-27'), 17);
+  assert.equal(ageOn('2009-08-27', '2027-08-27'), 18);
+  assert.equal(ageRange(18), '18–21');
+  assert.equal(ageRange(31), '31+');
+  assert.equal(meetTime('21:30:00'), '21:00');
+  assert.equal(meetTime('00:15'), '23:45');
+  const s = seedFans();
+  assert.ok(setMatch(s[0], 'ro1', s.slice(0, 3)) > setMatch(s[0], 'us1', s.slice(3)));
+});
