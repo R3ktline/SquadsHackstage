@@ -1,0 +1,77 @@
+# NIBIRU Crews
+
+Fans who would otherwise go alone get matched into small, safe crews (3–5 people) for a set,
+with a public meet point and a group chat. Built from the hackathon spec plus the team's matching rules.
+
+Stack: Next.js 16 (App Router) + Tailwind 4, Supabase (Postgres, anonymous auth, row-level security,
+Realtime chat), Recharts for the organizer stats, optional Spotify import.
+
+## Run it locally
+
+Needs Node 22+ and Docker running.
+
+```bash
+npm install
+npm run db:start          # local Supabase: applies supabase/migrations and supabase/seed.sql
+cp .env.example .env.local # fill in from `npx supabase status` and pick an ADMIN_PASSWORD
+npm run dev               # http://127.0.0.1:3000
+```
+
+Use `127.0.0.1`, not `localhost`: Spotify only accepts loopback redirect URIs, and the session cookie
+belongs to the host name you open.
+
+| URL | What |
+| --- | --- |
+| `/` | The NIBIRU app mock (static, `public/app/`). The "Vii singur? Găsește-ți crew-ul" card opens Crews. |
+| `/crews` | Fan journey: ticket → code of conduct → about you → artists → lineup → crew → chat |
+| `/admin/security`, `/admin/stats` | Organizer screens, HTTP basic auth with `ADMIN_PASSWORD` (any user name) |
+
+Two phones on the same Wi‑Fi: run `npm run dev -- -H 0.0.0.0`, set `NEXT_PUBLIC_SUPABASE_URL` to
+`http://<your LAN IP>:54321`, restart, open `http://<your LAN IP>:3000` on both. Or use a cloud project.
+
+## Demo script
+
+Ticket codes (in `seed/tickets.csv`): `NIB-RAP` and `NIB-TRAP` (adults), `NIB-1001`…`NIB-1010` (free adult codes),
+`NIB-17` (17-year-old).
+
+1. Phone A: `NIB-RAP`, agree, about you, pick 4 "RO Rap" artists, tap **Vreau crew** on RO Rap A → crew + meet point.
+2. Phone B: `NIB-1001`, same taste, same set → same crew. Send a message; it shows on phone A.
+3. Phone A: flag the message → "Trimis echipei de securitate". Open `/admin/security`: it's there.
+4. `/admin/stats`: anonymous counts and charts.
+5. `NIB-17`: sees the lineup, every crew button says 18+.
+6. Organizers' **Resetează demo** removes everyone who signed up live and frees their tickets (seed stays).
+
+## Matching (`src/lib/matching.ts`, tested in `tests/`)
+
+- Crews are per set. Fans choose which artists they want a crew for, then wait to be assigned;
+  every new request re-runs assignment for that set (`runAssignment` in `src/lib/crews.ts`).
+- Score = shared artists (Jaccard) × vibe, where vibe (0.5–1) is how close age, party style
+  (chill/activ) and self-rated fan level (1–5) are. No shared artist, no match.
+- Hard rules: verified ticket, 18+, code of conduct, profile done. Women-only fans are only placed with women.
+  A mixed crew never has exactly one woman. **Location is never used, not even a home city.**
+- New requests fill the best crew with room first (nobody is reshuffled), then form new crews.
+  Fans with no fit keep waiting and see their closest matches.
+
+`npm test` runs the matching tests.
+
+## Data
+
+- Schema, RLS and realtime: `supabase/migrations/`. Browsers can only read their own rows and post in
+  their own crews; everything that decides trust runs on the server with the secret key.
+- Seed: edit `seed/*.csv` (swap the placeholder artists for the real lineup), then
+  `npm run seed:build && npm run db:reset`. Seed crews keep one seat free for live demo users.
+- After a schema change: `npm run db:types` regenerates `src/lib/supabase/types.ts`.
+
+## Cloud / Vercel
+
+1. Create a Supabase project, enable **Anonymous sign-ins** (Authentication → Sign In / Providers).
+2. `npx supabase link --project-ref <ref>` then `npx supabase db push --include-seed`.
+3. On Vercel, set the variables from `.env.example`. For Spotify, add the deployed
+   `https://<domain>/api/spotify/callback` as redirect URI in the Spotify app and in `SPOTIFY_REDIRECT_URI`.
+
+## What is faked (say it in the pitch)
+
+- Tickets are a table of demo codes; in production this connects to the ticketing system.
+- Artists marked "(placeholder)", set times and stages are demo data.
+- Spotify apps in Development Mode allow 5 test users.
+- The service worker (production builds only) keeps the last crew page and meet point available offline.

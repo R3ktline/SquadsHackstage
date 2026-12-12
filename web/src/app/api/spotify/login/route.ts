@@ -1,0 +1,15 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { getMe } from "@/lib/crews";
+
+// Starts Spotify sign-in to read the fan's top artists (scope user-top-read only).
+export async function GET(request: NextRequest) {
+  const { SPOTIFY_CLIENT_ID, SPOTIFY_REDIRECT_URI } = process.env;
+  if (!SPOTIFY_CLIENT_ID || !SPOTIFY_REDIRECT_URI) return NextResponse.redirect(new URL("/crews/artists", request.url));
+  if (!(await getMe())) return NextResponse.redirect(new URL("/crews", request.url));
+  const state = crypto.randomUUID();
+  const url = new URL("https://accounts.spotify.com/authorize");
+  url.search = new URLSearchParams({ response_type: "code", client_id: SPOTIFY_CLIENT_ID, scope: "user-top-read", redirect_uri: SPOTIFY_REDIRECT_URI, state }).toString();
+  const res = NextResponse.redirect(url);
+  res.cookies.set("spotify_state", state, { httpOnly: true, sameSite: "lax", secure: request.nextUrl.protocol === "https:", maxAge: 600, path: "/api/spotify" });
+  return res;
+}
