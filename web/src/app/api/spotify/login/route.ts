@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getMe } from "@/lib/crews";
 
 // Starts Spotify sign-in to read the fan's top artists (scope user-top-read only).
+// show_dialog: always show Spotify's consent screen, even after a first approval, so the fan sees (and can switch) the account.
 // redirect() keeps the host the fan opened (request.url can say localhost), so the session cookie still applies.
 export async function GET(request: NextRequest) {
   const { SPOTIFY_CLIENT_ID, SPOTIFY_REDIRECT_URI } = process.env;
@@ -10,7 +11,7 @@ export async function GET(request: NextRequest) {
   if (!(await getMe())) redirect("/crews");
   const state = crypto.randomUUID();
   const url = new URL("https://accounts.spotify.com/authorize");
-  url.search = new URLSearchParams({ response_type: "code", client_id: SPOTIFY_CLIENT_ID, scope: "user-top-read", redirect_uri: SPOTIFY_REDIRECT_URI, state }).toString();
+  url.search = new URLSearchParams({ response_type: "code", client_id: SPOTIFY_CLIENT_ID, scope: "user-top-read", redirect_uri: SPOTIFY_REDIRECT_URI, state, show_dialog: "true" }).toString();
   const res = NextResponse.redirect(url);
   res.cookies.set("spotify_state", state, { httpOnly: true, sameSite: "lax", secure: request.nextUrl.protocol === "https:", maxAge: 600, path: "/api/spotify" });
   return res;
