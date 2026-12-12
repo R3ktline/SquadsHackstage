@@ -16,19 +16,20 @@ export default async function LineupPage() {
   ]);
   const meFan = w.fan(me.id);
   const headliners = ticketedArtists(me.email);
-  // Sets that already ended are gone from the lineup: their squads live under Trecute on the hub.
-  const rows = (sets ?? []).filter(s => !isPast(s)).map(s => {
+  // Sets that already ended go last, under "Au cântat deja": their squads live under Trecute on the hub.
+  const all = (sets ?? []).map(s => {
     const others = w.attendance.filter(a => a.set_id === s.id && a.user_id !== me.id && w.eligible(a.user_id)).map(a => w.fan(a.user_id, s.id));
     const status = w.members.some(m => m.set_id === s.id && m.user_id === me.id) ? "crew"
       : w.attendance.some(a => a.set_id === s.id && a.user_id === me.id) ? "waiting" : "none";
     const artist = s.artists as unknown as { name: string; image_url: string | null; event: string | null };
     return { ...s, artist, status, ticket: hasTicketFor(me.email, artist.event, events),
-      match: setMatch(meFan, s.artist_id, others), similar: others.filter(o => score(meFan, o) >= MIN_SCORE).length };
+      match: setMatch(meFan, s.artist_id, others), similar: others.filter(o => score(meFan, o) >= MIN_SCORE).length, past: isPast(s) };
   }).sort((a, b) => b.match - a.match || a.day.localeCompare(b.day));
+  const rows = all.filter(r => !r.past), ended = all.filter(r => r.past);
   const top = rows.filter(r => r.match > 0 && r.status === "none" && r.ticket).slice(0, 3);
   const rest = rows.filter(r => !top.includes(r));
 
-  const row = (s: (typeof rows)[number], featured = false) =>
+  const row = (s: (typeof all)[number], featured = false) =>
     <SetRow key={s.id} s={s} featured={featured} adult={me.adult} tickets={events} headliners={headliners} />;
 
   return (
@@ -44,6 +45,12 @@ export default async function LineupPage() {
         </>
       )}
       <ul className="stagger space-y-2.5">{rest.map(s => row(s))}</ul>
+      {ended.length > 0 && (
+        <>
+          <h2 data-hide-on-search className="section-title">Au cântat deja</h2>
+          <ul className="space-y-2.5 opacity-60">{ended.map(s => row(s))}</ul>
+        </>
+      )}
     </Screen>
   );
 }

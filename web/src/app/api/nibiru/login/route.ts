@@ -21,7 +21,18 @@ export async function GET(request: NextRequest) {
   if (!code) redirect("/crews");
   const error = await claimTicketFor(code, account.first_name, account.email, { gender: account.gender });
   // The fan is whoever now holds the ticket (getAuthUserId is cached from before the sign-in above).
-  const userId = !error && account.been?.length && (await supabaseAdmin().from("tickets").select("used_by").eq("code", code).single()).data?.used_by;
-  if (userId) await supabaseAdmin().from("event_tickets").upsert(account.been!.map(event => ({ user_id: userId, event })), { ignoreDuplicates: true });
+  const db = supabaseAdmin();
+  const userId = !error && (await db.from("tickets").select("used_by").eq("code", code).single()).data?.used_by;
+  if (userId && account.been?.length) await db.from("event_tickets").upsert(account.been.map(event => ({ user_id: userId, event })), { ignoreDuplicates: true });
+  // Demo: join the smallest seed squad at each listed artist's set (live fans and their rows go with "Resetează demo").
+  for (const name of account.squads ?? []) {
+    if (!userId) break;
+    const set = (await db.from("sets").select("id, artists!inner(name)").eq("artists.name", name).limit(1).maybeSingle()).data;
+    const crews = set && (await db.from("crews").select("id, crew_members(count)").eq("set_id", set.id).eq("is_seed", true)).data;
+    const crew = crews?.sort((a, b) => (a.crew_members[0]?.count ?? 0) - (b.crew_members[0]?.count ?? 0))[0];
+    if (!set || !crew) continue;
+    await db.from("set_attendance").upsert({ user_id: userId, set_id: set.id }, { ignoreDuplicates: true });
+    await db.from("crew_members").upsert({ crew_id: crew.id, user_id: userId, set_id: set.id }, { ignoreDuplicates: true });
+  }
   redirect(error ? "/crews" : "/crews/profile");
 }

@@ -1,14 +1,15 @@
 // shortcut: stands in for the NIBIRU account (single sign-on, profile and the tickets the account holds); the demo has
 // a few fixed accounts and no real API. Replace with the NIBIRU session and its endpoints when Crews moves into the app.
 type Account = { first_name: string; email: string; gender: "f" | "m"; code?: string; tickets: { event: string; artists: string[] }[];
-  been?: string[] }; // past NIBIRU events with a verified ticket: the festival passport, copied to event_tickets at login
+  been?: string[]; // past NIBIRU events with a verified ticket: the festival passport, copied to event_tickets at login
+  squads?: string[] }; // artists whose seed squad the account joins at login, so the demo hub already has a past squad
 
 // Keys match the presets in the NIBIRU app mock (Profil > Demo prezentare). No code: takes a free NIB-10xx ticket.
 export const ACCOUNTS: Record<string, Account> = {
   andrei: { first_name: "Andrei", email: "andrei.popescu@example.com", gender: "m", tickets: [
     { event: "K-Pop Days 2027", artists: ["Taemin", "JEON SOMI", "EVERGLOW"] },
     { event: "Galaxia Festival 2027", artists: ["DJ Snake", "Black Coffee"] },
-  ], been: ["Beach, Please! 2025", "K-Pop Days 2026"] },
+  ], been: ["Beach, Please! 2025", "K-Pop Days 2026"], squads: ["Black Coffee"] },
   maria: { first_name: "Maria", email: "maria.ionescu@example.com", gender: "f", tickets: [
     { event: "STARDUST 2027", artists: ["Becky G", "Ozuna", "Anitta"] },
   ], been: ["STARDUST 2026", "Galaxia Festival 2026"] },

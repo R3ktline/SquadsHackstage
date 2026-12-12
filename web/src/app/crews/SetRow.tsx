@@ -4,7 +4,7 @@ import { Avatar, Icon, StatusPill, fans, fmtDay, fmtTime, plain, ticketUrl } fro
 import SubmitButton from "./SubmitButton";
 
 export type SetRowData = {
-  id: string; day: string; start_time: string; stage: string; status: string; match: number; similar: number; ticket: boolean;
+  id: string; day: string; start_time: string; stage: string; status: string; match: number; similar: number; ticket: boolean; past?: boolean;
   artist: { name: string; image_url: string | null; event: string | null };
 };
 
@@ -23,7 +23,7 @@ export default function SetRow({ s, featured = false, adult, tickets, headliners
         </b>
         <small className="meta block">{fmtDay(s.day)}, {fmtTime(s.start_time)}</small>
         <small className="meta block">{s.stage}</small>
-        {adult && s.status === "none" && s.ticket && (
+        {adult && s.status === "none" && s.ticket && !s.past && (
           <small className="mt-0.5 block text-xs text-muted"><b className="text-pink">{s.match}% potrivire</b>{s.similar > 0 && `, ${fans(s.similar, "fan similar așteaptă", "fani similari așteaptă")}`}</small>
         )}
       </div>
@@ -31,6 +31,8 @@ export default function SetRow({ s, featured = false, adult, tickets, headliners
         <span className="rounded-full bg-line px-4 py-3 text-xs font-bold text-muted">18+</span>
       ) : s.status !== "none" ? (
         <Link href={`/crews/set/${s.id}`} className="flex min-h-11 items-center"><StatusPill status={s.status as "crew" | "waiting"} /></Link>
+      ) : s.past ? (
+        <span className="rounded-full bg-line px-4 py-3 text-xs font-bold text-muted">A cântat</span>
       ) : !s.ticket ? (
         s.artist.event
           ? <a href={ticketUrl(s.artist.event)} title={`Ia bilet la ${s.artist.event}`} className="flex min-h-11 items-center gap-1.5 rounded-full border border-pink/60 px-4 text-xs font-bold text-pink transition hover:border-pink"><Icon name="ticket" className="size-3.5" />Ia bilet</a>
