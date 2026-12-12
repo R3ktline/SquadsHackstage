@@ -46,7 +46,6 @@ export default async function ArtistsPage({ searchParams }: PageProps<"/crews/ar
       ) : (
         <button type="button" disabled title="Spotify nu e configurat pe acest server" className="btn-outline mb-3 cursor-not-allowed opacity-50"><SpotifyLogo />Importă din Spotify (indisponibil)</button>
       )}
-      {preselect && <p className="msg-info mb-3 animate-rise">Am bifat artiștii la care ai deja bilet.</p>}
       <ArtistPicker artists={artists ?? []} lineup={[...lineup]} suggested={suggested} tickets={tickets} headliners={fav} picked={preselect ? fav : me.picks.map(p => p.artist_id)} />
     </Screen>
   );
