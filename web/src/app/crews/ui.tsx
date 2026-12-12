@@ -212,6 +212,9 @@ export const fmtDay = (day: string) => {
   const d = new Date(`${day}T12:00:00`).toLocaleDateString("ro-RO", { weekday: "long", day: "numeric", month: "long" });
   return d[0].toUpperCase() + d.slice(1);
 };
+// The NIBIRU app's ticket page for an event ("K-Pop Days 2027" -> #event/k-pop-days); same slug rule as public/app/index.html.
+export const ticketUrl = (event: string) =>
+  `/app/index.html#event/${event.toLowerCase().replace(/ 20\d\d$/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 // Search text: lowercase, no diacritics, so "sambata" finds "Sâmbătă".
 export const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 // "1 fan", "11 fani"

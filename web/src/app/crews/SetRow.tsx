@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requestCrew } from "./actions";
-import { Avatar, Icon, StatusPill, fans, fmtDay, fmtTime, plain } from "./ui";
+import { Avatar, Icon, StatusPill, fans, fmtDay, fmtTime, plain, ticketUrl } from "./ui";
 import SubmitButton from "./SubmitButton";
 
 export type SetRowData = {
@@ -32,7 +32,9 @@ export default function SetRow({ s, featured = false, adult, tickets, headliners
       ) : s.status !== "none" ? (
         <Link href={`/crews/set/${s.id}`} className="flex min-h-11 items-center"><StatusPill status={s.status as "crew" | "waiting"} /></Link>
       ) : !s.ticket ? (
-        <span title={s.artist.event ? `Ai nevoie de bilet la ${s.artist.event}` : undefined} className="rounded-full bg-line px-4 py-3 text-xs font-bold text-muted">Fără bilet</span>
+        s.artist.event
+          ? <a href={ticketUrl(s.artist.event)} title={`Ia bilet la ${s.artist.event}`} className="flex min-h-11 items-center gap-1.5 rounded-full border border-pink/60 px-4 text-xs font-bold text-pink transition hover:border-pink"><Icon name="ticket" className="size-3.5" />Ia bilet</a>
+          : <span className="rounded-full bg-line px-4 py-3 text-xs font-bold text-muted">Fără bilet</span>
       ) : (
         <form action={requestCrew.bind(null, s.id)}>
           <SubmitButton pendingLabel="" className="flex min-h-11 items-center gap-2 rounded-full bg-pink px-4 text-xs font-bold text-black transition hover:scale-105 hover:shadow-[0_6px_18px_-6px_#ff93d9aa] active:scale-95 disabled:opacity-60">Vreau squad</SubmitButton>

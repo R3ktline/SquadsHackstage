@@ -5,7 +5,7 @@ import { beenTo } from "@/lib/matching";
 import SwipeTabs from "./SwipeTabs";
 import LeftOnboarding from "./LeftOnboarding";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { Avatar, Icon, RuleList, Screen, StatusPill, fmtDay, fmtTime, userAvatar } from "./ui";
+import { Avatar, Icon, RuleList, Screen, StatusPill, fmtDay, fmtTime, ticketUrl, userAvatar } from "./ui";
 import TicketForm from "./TicketForm";
 import WaitForCrew from "./set/[id]/WaitForCrew";
 
@@ -17,9 +17,6 @@ const HOW = [
   ["music", "Alegi ce asculți și seturile", "Spui la ce concerte vrei squad."],
   ["users", "Primești squad-ul în câteva secunde", "3–5 fani cu gusturi apropiate, un loc de întâlnire public și un chat de grup."],
 ] as const;
-
-// The event's page in the NIBIRU app opens at its tickets (#event/<slug>); same slug rule as public/app/index.html.
-const eventSlug = (name: string) => name.toLowerCase().replace(/ 20\d\d$/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 // Buying happens in the NIBIRU app: Crews only sends the fan to its festivals screen.
 function BuyTicket({ text = "Squad-urile sunt pentru fanii cu bilet. Îl cumperi direct din aplicația NIBIRU." }: { text?: string }) {
@@ -184,7 +181,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
                 {e.fans > 0 && <span className="block text-[13px] text-sky">{e.fans === 1 ? "1 fan" : `${e.fans} fani`} cu gustul tău {e.fans === 1 ? "are" : "au"} deja bilet.</span>}
               </span>
             </span>
-            <a href={`/app/index.html#event/${eventSlug(e.event)}`} className="btn-outline"><Icon name="ticket" className="size-4" />Vezi biletele</a>
+            <a href={ticketUrl(e.event)} className="btn-outline"><Icon name="ticket" className="size-4" />Vezi biletele</a>
           </li>
         ))}
       </ul>
@@ -254,7 +251,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
                 </span>
                 {g.have
                   ? <span className="text-[13px] text-ok">Ai și tu bilet. Ne vedem acolo!</span>
-                  : <a href={`/app/index.html#event/${eventSlug(g.event)}`} className="btn"><Icon name="ticket" className="size-4" />Ia bilet și vino cu ei</a>}
+                  : <a href={ticketUrl(g.event)} className="btn"><Icon name="ticket" className="size-4" />Ia bilet și vino cu ei</a>}
               </li>
             ))}
             {/* Between festivals: NIBIRU's own small shows keep crews together. */}
