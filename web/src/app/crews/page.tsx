@@ -47,12 +47,12 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
         <h2 className="section-title mt-0">Cum funcționează</h2>
         <ol className="space-y-3">
           {HOW.map(([icon, title, text], i) => (
-            <li key={title} className="flex gap-3.5 animate-rise" style={{ animationDelay: `${i * 90}ms` }}>
+            <li key={title} className="flex items-center gap-3.5 animate-rise" style={{ animationDelay: `${i * 90}ms` }}>
               <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-card text-pink">
                 <Icon name={icon} />
-                <span className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-pink text-[11px] font-bold text-black">{i + 1}</span>
+                <span className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-white text-[11px] font-bold text-black">{i + 1}</span>
               </span>
-              <span className="pt-0.5"><b className="block text-[15px]">{title}</b><span className="text-[13px] text-muted">{text}</span></span>
+              <span><b className="block text-[15px]">{title}</b><span className="text-[13px] text-muted">{text}</span></span>
             </li>
           ))}
         </ol>
