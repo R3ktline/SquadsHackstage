@@ -36,13 +36,13 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
       ["music", `${artist} începe la ${fmtTime(set.start_time)}`, set.stage],
     ] as const;
     return (
-      <Screen title={justFound ? "Ai un squad!" : "Squad-ul tău"} back="/crews" subtitle={<>{artist}, {when}</>}>
+      <Screen title={justFound ? "Ai squad" : "Squad-ul tău"} back="/crews" subtitle={<>{artist}, {when}</>}>
         <div className="flex items-center">
           <span className="relative flex">
           {[...members, me.id].map((uid, i) => (
             <span key={uid} className={`-ml-3 first:ml-0 ${justFound ? "animate-rise" : ""}`} style={{ animationDelay: `${i * 120}ms` }}>
               {uid === me.id
-                ? <span className="grid size-14 place-items-center rounded-full bg-pink-deep text-sm font-bold ring-4 ring-black">Tu</span>
+                ? <span className="grid size-14 place-items-center rounded-full bg-pink-deep text-sm font-medium ring-4 ring-black">Tu</span>
                 : <Avatar name={w.userById.get(uid)!.first_name} image={userAvatar(uid)} size="size-14" className="shadow-[0_0_0_5px_#000] ring-2 ring-white" />}
             </span>
           ))}
@@ -60,7 +60,7 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
               <li key={uid} className="flex items-center gap-3 py-3">
                 <Avatar name={u.first_name} image={userAvatar(uid)} size="size-11" className="ring-2 ring-white" />
                 <div className="min-w-0">
-                  <b className="text-[15px]">{u.first_name}</b> <small className="ml-1 text-xs text-[#aaa]">{ageRange(f.age)} ani, {f.party}, {FAN_LEVELS[f.fanLevel - 1]?.[1]}</small>
+                  <b className="text-[15px]">{u.first_name}</b> <small className="ml-1 text-xs text-soft">{ageRange(f.age)} ani, {f.party}, {FAN_LEVELS[f.fanLevel - 1]?.[1]}</small>
                   <div className="mt-1 flex flex-wrap gap-1">{shared.map(a => <span key={a} className="chip">{a}</span>)}</div>
                 </div>
               </li>
@@ -72,9 +72,9 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
         <h2 className="section-title">Cum vă întâlniți</h2>
         <ol className="space-y-0">
           {next.map(([icon, title, text], i) => (
-            <li key={title} className="relative flex gap-3.5 pb-5 last:pb-0">
+            <li key={title} className="relative flex gap-3 pb-5 last:pb-0">
               {i < next.length - 1 && <span className="absolute top-10 bottom-1 left-[19px] w-px bg-line" />}
-              <span className={`grid size-10 shrink-0 place-items-center rounded-full ${i === 0 ? "bg-sky text-black" : "bg-card text-pink"}`}><Icon name={icon} className="size-[18px]" /></span>
+              <span className={`grid size-10 shrink-0 place-items-center rounded-full ${i === 0 ? "bg-sky text-black" : "bg-card text-soft"}`}><Icon name={icon} className="size-5" /></span>
               <span className="pt-1"><b className="block text-[15px]">{title}</b><span className="text-[13px] text-muted">{text}</span></span>
             </li>
           ))}
@@ -100,10 +100,10 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
         <MatchRadar
           near={closest.slice(0, 3).map(c => ({ id: c.fan.id, name: w.userById.get(c.fan.id)!.first_name, pct: Math.round(100 * jaccard(meFan.artists, c.fan.artists)) }))}
           far={others.filter(o => !closest.slice(0, 3).some(c => c.fan.id === o.id)).slice(0, 8).map(f => ({ id: f.id, name: w.userById.get(f.id)!.first_name }))} />
-        <p className="text-center text-lg font-bold">{others.length + 1 === 1 ? "1 fan caută" : `${others.length + 1}${(others.length + 1) % 100 >= 20 ? " de" : ""} fani caută`} squad la acest set</p>
-        <ul className="mt-4 space-y-3 rounded-2xl bg-white/5 p-4 text-[15px] leading-snug text-[#e6e6e6]">
-          <li className="flex items-center gap-3"><Icon name="headphones" className="size-5 text-pink" />Te punem cu fani care ascultă ce asculți tu.</li>
-          <li className="flex items-center gap-3"><Icon name="clock" className="size-5 text-pink" />Poate dura. Îți trimitem o notificare când ți-am găsit squad-ul.</li>
+        <p className="text-center text-lg font-medium">{others.length + 1 === 1 ? "1 fan caută" : `${others.length + 1}${(others.length + 1) % 100 >= 20 ? " de" : ""} fani caută`} squad la acest set</p>
+        <ul className="mt-4 space-y-3 rounded-2xl bg-white/5 p-4 text-[15px] leading-snug text-soft">
+          <li className="flex items-center gap-3"><Icon name="headphones" className="size-5 shrink-0 text-muted" />Te punem cu fani care ascultă ce asculți tu.</li>
+          <li className="flex items-center gap-3"><Icon name="clock" className="size-5 shrink-0 text-muted" />Poate dura. Îți trimitem o notificare când ți-am găsit squad-ul.</li>
         </ul>
         <WaitForCrew setIds={[id]} bar />
         {me.gender === "f" && (
@@ -116,8 +116,8 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
               {closest.map(c => (
                 <li key={c.fan.id} className="flex items-center gap-3 py-3">
                   <Avatar name={w.userById.get(c.fan.id)!.first_name} image={userAvatar(c.fan.id)} size="size-10" className="ring-2 ring-white" />
-                  <span className="min-w-0 flex-1"><b className="block text-[15px]">{w.userById.get(c.fan.id)!.first_name}</b><span className="text-[13px] text-[#c8c8c8]">{ageRange(c.fan.age)} ani</span></span>
-                  <span className="text-right text-xs text-[#c8c8c8]"><b className="block text-base text-pink">{Math.round(100 * jaccard(meFan.artists, c.fan.artists))}%</b>gust comun</span>
+                  <span className="min-w-0 flex-1"><b className="block text-[15px]">{w.userById.get(c.fan.id)!.first_name}</b><span className="text-[13px] text-soft">{ageRange(c.fan.age)} ani</span></span>
+                  <span className="text-right text-xs text-soft"><b className="block text-base text-pink">{Math.round(100 * jaccard(meFan.artists, c.fan.artists))}%</b>gust comun</span>
                 </li>
               ))}
             </ul>
@@ -130,8 +130,8 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
   return (
     <Screen step={me.onboarded ? undefined : 6} title={artist} back="/crews/lineup" subtitle={when}
       action={<form action={requestCrew.bind(null, id)}><SubmitButton pendingLabel="Trimitem cererea…">Vreau squad la acest set</SubmitButton></form>}
-      actionHint="Te alocăm într-un grup de 3–5 fani cu gusturi apropiate, de obicei în câteva secunde.">
-      <p className="text-[15px] text-[#ccc]">Încă nu ai cerut squad la acest concert.</p>
+      actionHint="Te alocăm într-un grup de 3–5 fani cu gusturi apropiate, de obicei în câteva secunde">
+      <p className="text-[15px] text-soft">Încă nu ai cerut squad la acest concert.</p>
     </Screen>
   );
 }

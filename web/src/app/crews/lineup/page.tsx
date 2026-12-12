@@ -28,26 +28,26 @@ export default async function LineupPage() {
   const rest = rows.filter(r => !top.includes(r));
 
   const row = (s: (typeof rows)[number], featured = false) => (
-    <li key={s.id} data-search={`${s.artist.name} ${s.stage}`.toLowerCase()} className={`flex items-center gap-3 rounded-2xl p-3 ${featured ? "border-[1.5px] border-pink/50 bg-[#1d1219]" : "bg-card"}`}>
+    <li key={s.id} data-search={`${s.artist.name} ${s.stage}`.toLowerCase()} className={`flex items-center gap-3 rounded-2xl p-3 ${featured ? "border border-line bg-raised" : "bg-card"}`}>
       <Avatar name={s.artist.name} image={s.artist.image_url} size={featured ? "size-14" : "size-12"} />
       <div className="min-w-0 flex-1">
         <b className="flex items-center gap-1.5 text-[14px]">
           <span className="truncate">{s.artist.name}</span>
           {tickets.has(s.artist.name) && <span title={`Ai bilet la ${tickets.get(s.artist.name)}`} className="text-sky"><Icon name="ticket" className="size-3.5" /><span className="sr-only">Ai bilet la {tickets.get(s.artist.name)}</span></span>}
         </b>
-        <small className="block text-xs text-[#aaa]">{fmtDay(s.day)}, {fmtTime(s.start_time)}</small>
-        <small className="block text-xs text-[#aaa]">{s.stage}</small>
+        <small className="block text-xs text-soft">{fmtDay(s.day)}, {fmtTime(s.start_time)}</small>
+        <small className="block text-xs text-soft">{s.stage}</small>
         {me.adult && s.status === "none" && (
-          <small className="mt-0.5 block text-xs text-[#aaa]"><b className="text-pink">{s.match}% potrivire</b>{s.similar > 0 && `, ${fans(s.similar, "fan similar așteaptă", "fani similari așteaptă")}`}</small>
+          <small className="mt-0.5 block text-xs text-soft"><b className="text-pink">{s.match}% potrivire</b>{s.similar > 0 && `, ${fans(s.similar, "fan similar așteaptă", "fani similari așteaptă")}`}</small>
         )}
       </div>
       {!me.adult ? (
-        <span className="rounded-full bg-line px-4 py-3 text-xs font-bold text-muted">18+</span>
+        <span className="rounded-full bg-line px-4 py-3 text-xs font-medium text-muted">18+</span>
       ) : s.status !== "none" ? (
         <Link href={`/crews/set/${s.id}`} className="flex min-h-11 items-center"><StatusPill status={s.status as "crew" | "waiting"} /></Link>
       ) : (
         <form action={requestCrew.bind(null, s.id)}>
-          <SubmitButton pendingLabel="" className="flex min-h-11 items-center gap-2 rounded-full bg-pink px-4 text-xs font-bold text-black transition active:scale-95 disabled:opacity-60">Vreau squad</SubmitButton>
+          <SubmitButton pendingLabel="" className="flex min-h-11 items-center gap-2 rounded-full bg-pink px-4 text-xs font-medium text-black transition active:scale-95 disabled:opacity-60">Vreau squad</SubmitButton>
         </form>
       )}
     </li>

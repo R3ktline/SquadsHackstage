@@ -5,7 +5,7 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import { Icon } from "../../ui";
 import ReportButton from "./ReportButton";
 
-const QUICK = ["Salut! Abia aștept concertul", "Port un tricou negru", "Ne vedem la punctul de întâlnire"];
+const QUICK = ["Salut, abia aștept concertul", "Port un tricou negru", "Ne vedem la punctul de întâlnire"];
 
 type Msg = { id: string; user_id: string; body: string; created_at: string };
 
@@ -57,7 +57,7 @@ export default function Chat({ crewId, meId, names, initial }: { crewId: string;
           </div>
         ) : (
           <div key={m.id} className={`flex items-end gap-1 ${seen.current.has(m.id) ? "" : "animate-msg"}`}>
-            <p className="max-w-[78%] rounded-2xl rounded-bl-sm bg-[#1c1c1c] px-3 py-2 text-[13px] leading-snug">
+            <p className="max-w-[78%] rounded-2xl rounded-bl-sm bg-raised px-3 py-2 text-[13px] leading-snug">
               <b className="mb-0.5 block text-[11px] text-pink">{names[m.user_id] ?? "Fost membru"}</b>{m.body}
             </p>
             <ReportButton crewId={crewId} messageId={m.id} label="Raportează mesajul" />
@@ -69,13 +69,13 @@ export default function Chat({ crewId, meId, names, initial }: { crewId: string;
       {!msgs.some(m => m.user_id === meId) && (
         <div className="flex flex-wrap gap-2 pb-1">
           {QUICK.map(q => (
-            <button key={q} type="button" onClick={e => send(e, q)} className="min-h-10 rounded-full border border-pink/50 px-3.5 text-[13px] text-pink transition active:scale-95">{q}</button>
+            <button key={q} type="button" onClick={e => send(e, q)} className="min-h-10 rounded-full border border-line px-4 text-[13px] text-soft hover:text-white transition active:scale-95">{q}</button>
           ))}
         </div>
       )}
       <form onSubmit={send} className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] flex gap-2 bg-black py-2.5 lg:bottom-0">
         <input value={text} onChange={e => setText(e.target.value)} maxLength={500} placeholder="Scrie un mesaj squad-ului…" aria-label="Mesaj"
-          className="h-12 min-w-0 flex-1 rounded-full border-[1.5px] border-[#333] bg-card px-4 text-sm outline-none focus:border-pink" />
+          className="h-12 min-w-0 flex-1 rounded-full border border-white/15 bg-card px-4 text-sm outline-none focus:border-pink" />
         <button aria-label="Trimite" disabled={!text.trim()} className="grid size-12 shrink-0 place-items-center rounded-full bg-pink text-black transition active:scale-90 disabled:opacity-40"><Icon name="send" /></button>
       </form>
     </div>

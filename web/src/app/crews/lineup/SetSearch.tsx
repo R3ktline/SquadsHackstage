@@ -9,7 +9,7 @@ export default function SetSearch() {
   return (
     <>
       {q && <style>{`li[data-search]:not([data-search*=${JSON.stringify(q)}]),[data-hide-on-search]{display:none}`}</style>}
-      <label className="mb-4 flex h-12 items-center gap-2 rounded-full border-[1.5px] border-[#333] bg-card px-4 focus-within:border-pink">
+      <label className="mb-4 flex h-12 items-center gap-2 rounded-full border border-white/15 bg-card px-4 focus-within:border-pink">
         <Icon name="search" className="size-5 text-muted" />
         <input value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => e.key === "Escape" && setQuery("")}
           placeholder="Caută artist sau scenă…" aria-label="Caută set" className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none focus-visible:outline-none" />

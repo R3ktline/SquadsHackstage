@@ -15,7 +15,7 @@ export default function PhoneFrame({ children }: { children: React.ReactNode }) 
           <span className="flex items-center gap-1.5">
             <b className="text-[10px]">4G⁺</b>
             <span className="flex h-[9px] items-end gap-[1.5px]">{[3, 5, 7, 9].map(h => <i key={h} className="w-[2.5px] rounded-[1px] bg-white" style={{ height: h }} />)}</span>
-            <span className="rounded-[3px] border-[1.5px] border-white bg-white px-[3px] text-[8px] leading-[9px] font-bold text-black">88</span>
+            <span className="rounded-[3px] border border-white bg-white px-[3px] text-[8px] leading-[9px] font-medium text-black">88</span>
           </span>
         </div>
         {/* shortcut: the address bar keeps the first URL; navigation inside the phone is not mirrored, so a reload starts over */}

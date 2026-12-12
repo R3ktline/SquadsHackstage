@@ -16,21 +16,21 @@ export default function ReportButton({ crewId, messageId, label, big }: { crewId
   return (
     <>
       <button type="button" aria-label={label} onClick={() => { setState("form"); dialog.current?.showModal(); }}
-        className={`grid shrink-0 place-items-center rounded-full ${big ? "size-11 border-[1.5px] border-[#444] text-bad" : "size-9 text-[#777]"}`}>
+        className={`grid shrink-0 place-items-center rounded-full ${big ? "size-11 border border-[#444] text-bad" : "size-9 text-[#777]"}`}>
         <Icon name="flag" className={big ? "size-5" : "size-4"} />
       </button>
-      <dialog ref={dialog} className="m-auto w-[340px] max-w-[92vw] rounded-2xl border border-[#333] bg-card p-5 text-white backdrop:bg-black/70">
+      <dialog ref={dialog} className="m-auto w-[340px] max-w-[92vw] rounded-2xl border border-white/15 bg-card p-5 text-white backdrop:bg-black/70">
         {state === "sent" ? (
           <div className="text-center">
             <Icon name="check" className="mx-auto mb-1 size-11 text-ok" />
-            <h2 className="text-lg font-bold">Trimis echipei de securitate</h2>
-            <p className="mt-1.5 mb-3 text-[13px] text-[#aaa]">Mulțumim. Echipa de securitate a festivalului va verifica raportul.</p>
+            <h2 className="text-lg font-medium">Trimis echipei de securitate</h2>
+            <p className="mt-2 mb-3 text-[13px] text-soft">Mulțumim. Echipa de securitate a festivalului va verifica raportul.</p>
             <button className="btn" onClick={() => dialog.current?.close()}>Închide</button>
           </div>
         ) : (
           <form action={submit}>
-            <h2 className="text-lg font-bold">{label}</h2>
-            <p className="mt-1.5 mb-2 text-[13px] text-[#aaa]">Raportul ajunge direct la echipa de securitate a festivalului. Membrii squad-ului nu văd cine a raportat.</p>
+            <h2 className="text-lg font-medium">{label}</h2>
+            <p className="mt-2 mb-2 text-[13px] text-soft">Raportul ajunge direct la echipa de securitate a festivalului. Membrii squad-ului nu văd cine a raportat.</p>
             {REASONS.map((r, i) => (
               <label key={r} className="flex min-h-12 cursor-pointer items-center gap-3 border-b border-line text-[13px]">
                 <input type="radio" name="reason" value={r} defaultChecked={i === 0} className="size-5 accent-pink" />{r}

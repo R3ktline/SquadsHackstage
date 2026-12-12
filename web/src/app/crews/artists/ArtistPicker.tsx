@@ -51,7 +51,7 @@ export default function ArtistPicker({ artists, picked, tickets, lineup, suggest
     const faces = artists.filter(a => a.image_url).slice(0, 4);
     return (
       <button key={g} type="button" onClick={() => { setOpen(g); scrollTo({ top: 0 }); }}
-        className={`relative aspect-square overflow-hidden rounded-3xl text-left ring-1 ring-line transition active:scale-95 ${img ? "" : "bg-[radial-gradient(circle_at_30%_20%,#5a2a55,#1c1020_70%)]"}`}>
+        className={`relative aspect-square overflow-hidden rounded-3xl text-left ring-1 ring-line transition active:scale-95 ${img ? "" : "bg-raised"}`}>
         {img ? <img src={img} alt="" className="absolute inset-0 size-full object-cover" /> : faces.length > 0 && (
           <span className={`absolute inset-0 grid opacity-80 ${faces.length === 4 ? "grid-cols-2" : ""}`}>
             {(faces.length === 4 ? faces : faces.slice(0, 1)).map(a => <img key={a.id} src={a.image_url!} alt="" className="size-full min-h-0 object-cover" />)}
@@ -59,19 +59,19 @@ export default function ArtistPicker({ artists, picked, tickets, lineup, suggest
         )}
         {/* The wordmark already names the festival, so the pill adds only the year (and the stage for NIBIRU shows). */}
         {img ? (
-          <span className="absolute bottom-2.5 left-3 rounded-full bg-black/60 px-2.5 py-0.5 text-[12px] font-bold text-white">
+          <span className="absolute bottom-2.5 left-3 rounded-full bg-black/60 px-2.5 py-0.5 text-[12px] font-medium text-white">
             <span className="sr-only">{g} </span><span aria-hidden>{/nibiru/i.test(g) ? g.replace(/^NIBIRU\s*/i, "") : g.match(/\d{4}/)?.[0] ?? g}</span>
           </span>
         ) : (
-          <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-3 pt-8 pb-2.5 text-[14px] font-bold leading-tight text-white">{g}</span>
+          <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-3 pt-8 pb-2.5 text-[14px] font-medium leading-tight text-white">{g}</span>
         )}
         {artists.some(a => tickets[a.id]) && <span className="absolute top-2.5 left-3 grid size-7 place-items-center rounded-full bg-sky text-black"><Icon name="ticket" className="size-3.5" /><span className="sr-only">Ai bilet</span></span>}
-        {k > 0 && <span className="absolute top-2.5 right-3 rounded-full bg-pink px-2.5 py-0.5 text-[12px] font-bold text-black">{k}<span className="sr-only"> aleși</span></span>}
+        {k > 0 && <span className="absolute top-2.5 right-3 rounded-full bg-pink px-2.5 py-0.5 text-[12px] font-medium text-black">{k}<span className="sr-only"> aleși</span></span>}
       </button>
     );
   };
   const card = (a: Artist) => (
-    <label key={a.id} className="group relative flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-[1.5px] border-transparent px-1 py-2.5 text-center text-[12px] font-bold leading-tight transition active:scale-95 has-checked:border-pink has-checked:bg-[#2a1726] has-focus-visible:outline-2 has-focus-visible:outline-pink">
+    <label key={a.id} className="group relative flex cursor-pointer flex-col items-center gap-2 rounded-2xl border border-transparent px-1 py-2.5 text-center text-[12px] font-medium leading-tight transition active:scale-95 has-checked:border-pink has-checked:bg-[#2a1726] has-focus-visible:outline-2 has-focus-visible:outline-pink">
       <input type="checkbox" checked={chosen.has(a.id)} onChange={() => toggle(a.id)} className="sr-only" />
       <span className="relative">
         <Avatar name={a.name} image={a.image_url} size="size-[72px]" className="transition group-has-checked:ring-2 group-has-checked:ring-pink" />
@@ -87,7 +87,7 @@ export default function ArtistPicker({ artists, picked, tickets, lineup, suggest
   return (
     <form action={action}>
       <div className="relative mb-2">
-        <label className="flex h-12 items-center gap-2 rounded-full border-[1.5px] border-[#333] bg-card px-4 focus-within:border-pink">
+        <label className="flex h-12 items-center gap-2 rounded-full border border-white/15 bg-card px-4 focus-within:border-pink">
           <Icon name="search" className="size-5 text-muted" />
           <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Caută artist, gen sau festival…" aria-label="Caută artist"
             role="combobox" aria-expanded={matches.length > 0} aria-controls="artist-results" aria-autocomplete="list"
@@ -107,7 +107,7 @@ export default function ArtistPicker({ artists, picked, tickets, lineup, suggest
                   <Avatar name={a.name} image={a.image_url} size="size-10" />
                   <span className="min-w-0 flex-1"><b className="block truncate text-[14px]">{a.name}</b><span className="text-xs text-muted">{a.event ?? a.genre}</span></span>
                   {tickets[a.id] && <TicketBadge event={tickets[a.id]} />}
-                  <span className={`grid size-7 place-items-center rounded-full ${chosen.has(a.id) ? "bg-pink text-black" : "border border-[#555] text-muted"}`}>
+                  <span className={`grid size-7 place-items-center rounded-full ${chosen.has(a.id) ? "bg-pink text-black" : "border border-white/15 text-muted"}`}>
                     <Icon name={chosen.has(a.id) ? "check" : "plus"} className="size-4" />
                   </span>
                 </button>
@@ -120,7 +120,7 @@ export default function ArtistPicker({ artists, picked, tickets, lineup, suggest
       {[...chosen].map(id => <input key={id} type="hidden" name="artist" value={id} />)}
       {shown ? (
         <section className="mt-3 animate-rise">
-          <button type="button" onClick={() => setOpen(null)} className="mb-3 flex min-h-11 items-center gap-2 text-sm font-bold text-muted">
+          <button type="button" onClick={() => setOpen(null)} className="mb-3 flex min-h-11 items-center gap-2 text-sm font-medium text-muted">
             <Icon name="arrow" className="size-4 rotate-180" /> Toate festivalurile
           </button>
           {bannerOf(shown[0]) ? <img src={bannerOf(shown[0])!} alt={shown[0]} className="mb-3 w-full rounded-2xl" />
@@ -133,7 +133,7 @@ export default function ArtistPicker({ artists, picked, tickets, lineup, suggest
           <div className="mt-3 grid grid-cols-2 gap-3">{groups.map(tile)}</div>
           {past.length > 0 && (
             <details open={pastOpen} onToggle={e => setPastOpen(e.currentTarget.open)} className="group/p mt-7">
-              <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 text-[15px] font-bold [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 text-[15px] font-medium [&::-webkit-details-marker]:hidden">
                 <span className="flex-1">Din anii trecuți <span className="font-normal text-muted">· opțional</span></span>
                 <Icon name="arrow" className="size-4 text-muted transition group-open/p:rotate-90" />
               </summary>

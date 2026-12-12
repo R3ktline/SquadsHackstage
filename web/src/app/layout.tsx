@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Roboto } from "next/font/google";
 import "./globals.css";
 
-const roboto = Roboto({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "700", "900"], variable: "--font-roboto" });
+const roboto = Roboto({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"], variable: "--font-roboto" });
 
 export const metadata: Metadata = { title: "NIBIRU Squad", description: "Găsește-ți squad-ul la NIBIRU" };
 export const viewport: Viewport = { themeColor: "#000000", width: "device-width", initialScale: 1 };

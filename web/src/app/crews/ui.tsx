@@ -36,7 +36,7 @@ export type IconName = keyof typeof paths;
 
 export function Icon({ name, className = "size-5" }: { name: IconName; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={`${className} shrink-0`} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg viewBox="0 0 24 24" className={`${className} shrink-0`} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d={paths[name]} />
     </svg>
   );
@@ -44,22 +44,22 @@ export function Icon({ name, className = "size-5" }: { name: IconName; className
 
 // The onboarding is a real sequence, so it is numbered. Each step says what it asks for.
 export const STEPS = [
-  { name: "Reguli", what: "Cum funcționează și cinci reguli, pentru siguranța tuturor." },
-  { name: "Bilet", what: "Te conectezi cu biletul; vârsta (18+) o luăm de pe el." },
-  { name: "Despre tine", what: "Gen, stil de petrecere și cât de fan ești." },
-  { name: "Artiști", what: "Cel puțin 3 artiști pe care îi asculți." },
-  { name: "Lineup", what: "Alegi la ce seturi vrei squad." },
-  { name: "Squad", what: "Te alocăm într-un grup de 3–5 fani, cu loc de întâlnire." },
-  { name: "Chat", what: "Vă salutați și vă vedeți la punctul de întâlnire." },
+  { name: "Reguli", what: "Cum funcționează și cinci reguli, pentru siguranța tuturor" },
+  { name: "Bilet", what: "Te conectezi cu biletul; vârsta (18+) o luăm de pe el" },
+  { name: "Despre tine", what: "Gen, stil de petrecere și cât de fan ești" },
+  { name: "Artiști", what: "Cel puțin 3 artiști pe care îi asculți" },
+  { name: "Lineup", what: "Alegi la ce seturi vrei squad" },
+  { name: "Squad", what: "Te alocăm într-un grup de 3–5 fani, cu loc de întâlnire" },
+  { name: "Chat", what: "Vă salutați și vă vedeți la punctul de întâlnire" },
 ];
 
 // The code of conduct, shown in full before anyone can be matched.
 const RULES = [
-  ["users", "Respect pentru toți membrii squad-ului, indiferent de gusturi."],
-  ["pin", "Ne întâlnim doar la punctele publice de întâlnire din festival."],
-  ["chat", "Totul rămâne în grup: nu există mesaje private."],
-  ["shield", "Zero toleranță pentru hărțuire, amenințări sau discriminare."],
-  ["flag", "Raportezi orice problemă: ajunge direct la echipa de securitate."],
+  ["users", "Respect pentru toți membrii squad-ului, indiferent de gusturi"],
+  ["pin", "Ne întâlnim doar la punctele publice de întâlnire din festival"],
+  ["chat", "Totul rămâne în grup: nu există mesaje private"],
+  ["shield", "Zero toleranță pentru hărțuire, amenințări sau discriminare"],
+  ["flag", "Raportezi orice problemă: ajunge direct la echipa de securitate"],
 ] as const;
 
 // How big a fan you are (users.fan_level 1–5): shown when you choose it and next to crew members.
@@ -75,9 +75,9 @@ export function RuleList({ compact = false }: { compact?: boolean }) {
   return (
     <ul className="divide-y divide-line">
       {RULES.map(([icon, r]) => (
-        <li key={r} className={`flex items-start gap-3.5 leading-snug ${compact ? "py-2.5 text-[14px]" : "py-3.5 text-[15px]"}`}>
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-card text-pink"><Icon name={icon} className="size-[18px]" /></span>
-          <span className="pt-1.5">{r}</span>
+        <li key={r} className={`flex items-start gap-3 leading-snug ${compact ? "py-2.5 text-[14px]" : "py-3.5 text-[15px]"}`}>
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-card text-pink"><Icon name={icon} className="size-5" /></span>
+          <span className="pt-2">{r}</span>
         </li>
       ))}
     </ul>
@@ -101,7 +101,7 @@ function Rail({ step, aside }: { step?: number; aside?: React.ReactNode }) {
     <aside className="sticky top-0 hidden h-dvh flex-col gap-8 py-10 lg:flex">
       <a href="/app/index.html#home" className="flex items-center gap-3">
         <img src="/app/assets/logo.png" alt="" className="size-9" />
-        <span className="text-lg font-bold">NIBIRU Squad</span>
+        <span className="text-lg font-medium">NIBIRU Squad</span>
       </a>
       {step && (
         <ol className="space-y-1">
@@ -109,7 +109,7 @@ function Rail({ step, aside }: { step?: number; aside?: React.ReactNode }) {
             const n = i + 1, state = n < step ? "done" : n === step ? "now" : "later";
             return (
               <li key={s.name} className={`flex gap-3 rounded-2xl p-2.5 ${state === "now" ? "bg-card" : ""}`} aria-current={state === "now" ? "step" : undefined}>
-                <span className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold ${state === "done" ? "bg-pink/20 text-pink" : state === "now" ? "bg-pink text-black" : "border border-line text-muted"}`}>
+                <span className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-medium ${state === "done" ? "bg-pink/20 text-pink" : state === "now" ? "bg-pink text-black" : "border border-line text-muted"}`}>
                   {state === "done" ? <Icon name="check" className="size-3.5" /> : n}
                 </span>
                 <span className="pt-1">
@@ -139,10 +139,10 @@ export function Screen({ step, title, subtitle, back, action, actionHint, aside,
         {step && <ProgressBar step={step} />}
         <header className="pt-4 pb-5 lg:pt-10">
           <div className="flex min-h-11 items-center gap-3">
-            <Link href={back} aria-label="Înapoi" className="grid size-10 shrink-0 place-items-center rounded-full bg-pink text-black transition active:scale-90">
+            <Link href={back} aria-label="Înapoi" className="grid size-10 shrink-0 place-items-center rounded-full bg-raised text-white transition-[background-color,transform] hover:bg-line active:scale-90">
               <Icon name="back" />
             </Link>
-            <h1 className="min-w-0 flex-1 text-[22px] leading-tight font-bold lg:text-[28px]">{title}</h1>
+            <h1 className="min-w-0 flex-1 text-[22px] leading-tight font-medium lg:text-[28px]">{title}</h1>
             {headerExtra}
           </div>
           {subtitle && <div className="mt-2 text-[13px] leading-snug text-muted">{subtitle}</div>}
@@ -172,7 +172,7 @@ export function Avatar({ name, image, size = "size-12", className = "" }: { name
   if (image) return <img src={image} alt="" className={`${size} shrink-0 rounded-full object-cover ${className}`} />;
   const initials = name.replace(/\(.*\)/, "").trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2);
   return (
-    <span className={`${size} grid shrink-0 place-items-center rounded-full bg-[radial-gradient(circle_at_50%_35%,#c69bd0,#e5a3dc_60%,#d78fd0)] text-sm font-bold text-[#3a2440] ${className}`}>
+    <span className={`${size} grid shrink-0 place-items-center rounded-full bg-raised text-sm font-medium text-soft ${className}`}>
       {initials}
     </span>
   );
@@ -181,9 +181,9 @@ export function Avatar({ name, image, size = "size-12", className = "" }: { name
 // Crew states keep the same colour everywhere: lilac while searching, green once you're in.
 export function StatusPill({ status }: { status: "crew" | "waiting" }) {
   return status === "crew" ? (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-ok-bg px-2.5 py-1 text-xs font-bold text-ok"><Icon name="users" className="size-3.5" />Ai squad</span>
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-ok-bg px-2.5 py-1 text-xs font-medium text-ok"><Icon name="users" className="size-3.5" />Ai squad</span>
   ) : (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-lilac/15 px-2.5 py-1 text-xs font-bold text-lilac"><span className="size-1.5 animate-pulse rounded-full bg-lilac" />Căutăm</span>
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-lilac/15 px-2.5 py-1 text-xs font-medium text-lilac"><span className="size-1.5 animate-pulse rounded-full bg-lilac" />Căutăm</span>
   );
 }
 
@@ -191,11 +191,11 @@ export function StatusPill({ status }: { status: "crew" | "waiting" }) {
 export function BottomNav() {
   const tabs = [["ticket", "#events", "Evenimente"], ["pin", "#map", "Hartă"], ["cal", "#calendar", "Program"], ["user", "#profile", "Profil"]] as const;
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-[#222] bg-black pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-black pb-[env(safe-area-inset-bottom)] lg:hidden">
       <div className="mx-auto flex h-16 max-w-[600px] items-center justify-around px-2">
         <a href="/app/index.html#home" className="grid size-11 place-items-center" aria-label="Acasă"><Icon name="home" /></a>
         <Link href="/crews" className="flex h-10 items-center gap-2.5 rounded-full bg-pink px-5 text-black" aria-current="page">
-          <Icon name="users" /> <span className="text-xs font-bold">SQUAD</span>
+          <Icon name="users" /> <span className="text-xs font-medium">Squad</span>
         </Link>
         {tabs.map(([icon, hash, label]) => (
           <a key={hash} href={`/app/index.html${hash}`} className="grid size-11 place-items-center" aria-label={label}>

@@ -32,7 +32,7 @@ export default async function ArtistsPage({ searchParams }: PageProps<"/crews/ar
       {/* After an import: one line with the result and a small re-import link, instead of the big button. */}
       {note ? (
         <p className="msg-info mb-3 flex items-center justify-between gap-3 animate-rise">
-          {note}<a href="/api/spotify/login" className="shrink-0 font-bold text-white underline">Din nou</a>
+          {note}<a href="/api/spotify/login" className="shrink-0 font-medium text-white underline">Din nou</a>
         </p>
       ) : process.env.SPOTIFY_CLIENT_ID ? (
         <a href="/api/spotify/login" className="btn-outline mb-3">Importă din Spotify</a>

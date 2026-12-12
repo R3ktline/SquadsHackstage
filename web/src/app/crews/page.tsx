@@ -10,9 +10,9 @@ const nextStep = (me: Me) => (!me.agreed_conduct || !me.gender ? 3 : me.lineupPi
 const STEP_URL = ["", "/crews", "/crews?pas=bilet", "/crews/profile", "/crews/artists", "/crews/lineup"];
 
 const HOW = [
-  ["ticket", "Te conectezi cu biletul", "Doar deținătorii de bilet, 18+."],
-  ["music", "Alegi ce asculți și seturile", "Spui la ce concerte vrei squad."],
-  ["users", "Primești squad-ul în câteva secunde", "3–5 fani cu gusturi apropiate, un loc de întâlnire public și un chat de grup."],
+  ["ticket", "Te conectezi cu biletul", "Doar deținătorii de bilet, 18+"],
+  ["music", "Alegi ce asculți și seturile", "Spui la ce concerte vrei squad"],
+  ["users", "Primești squad-ul în câteva secunde", "3–5 fani cu gusturi apropiate, un loc de întâlnire public și un chat de grup"],
 ] as const;
 
 export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
@@ -32,17 +32,17 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
       <Screen step={1} title="Găsește-ți squad-ul" back="/app/index.html#home"
         subtitle="Vii singur la festival? Te punem într-un grup mic de fani care ascultă aceeași muzică."
         action={<Link href="/crews?pas=bilet" className="btn"><Icon name="check" className="size-4" />Accept regulile, continuă</Link>}
-        actionHint="Urmează: te conectezi cu biletul.">
+        actionHint="Urmează: te conectezi cu biletul">
         {(await searchParams).cont === "fara-bilet" && (
           <p className="msg-info mb-5">Contul tău NIBIRU nu are bilet la festival. Intră cu codul de pe bilet sau cumpără unul.</p>
         )}
         <h2 className="section-title mt-0">Cum funcționează</h2>
         <ol className="space-y-3">
           {HOW.map(([icon, title, text], i) => (
-            <li key={title} className="flex gap-3.5 animate-rise" style={{ animationDelay: `${i * 90}ms` }}>
-              <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-card text-pink">
+            <li key={title} className="flex gap-3 animate-rise" style={{ animationDelay: `${i * 90}ms` }}>
+              <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-card text-soft">
                 <Icon name={icon} />
-                <span className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-pink text-[11px] font-bold text-black">{i + 1}</span>
+                <span className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-raised text-[11px] font-medium text-white ring-2 ring-black">{i + 1}</span>
               </span>
               <span className="pt-0.5"><b className="block text-[15px]">{title}</b><span className="text-[13px] text-muted">{text}</span></span>
             </li>
@@ -85,15 +85,15 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
       action={<Link href="/crews/lineup" className="btn"><Icon name="plus" className="size-4" />Caută alt squad</Link>}>
       {!crews.length && !waiting.length && (
         <div className="card text-center">
-          <Icon name="users" className="mx-auto size-8 text-pink" />
-          <p className="mt-2 font-bold">Încă nu ai cerut niciun squad</p>
+          <Icon name="users" className="mx-auto size-8 text-muted" />
+          <p className="mt-2 font-medium">Încă nu ai cerut niciun squad</p>
           <p className="mt-1 text-[13px] text-muted">Alege un set din lineup. Te alocăm într-un squad în câteva secunde.</p>
         </div>
       )}
       <ul className="space-y-3">
         {crews.map(({ set, crew }) => (
           <li key={crew.id}>
-            <Link href={`/crews/set/${set.id}`} className="block rounded-2xl border-[1.5px] border-ok/40 bg-card p-4 transition hover:border-ok active:scale-[.99]">
+            <Link href={`/crews/set/${set.id}`} className="block rounded-2xl border border-line bg-card p-4 transition-[border-color,transform] hover:border-white/20 active:scale-[.99]">
               <div className="flex items-center gap-3">
                 <Avatar name={set.artist.name} image={set.artist.image_url} size="size-11" />
                 <div className="min-w-0 flex-1"><b className="block truncate">{set.artist.name}</b><span className="text-xs text-muted">{fmtDay(set.day)}, {fmtTime(set.start_time)}</span></div>
@@ -103,7 +103,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
                 return (
                   <div className="mt-4 flex items-stretch gap-4 rounded-xl bg-raised p-3">
                     <div className="shrink-0 text-center">
-                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted">Ne vedem la</span>
+                      <span className="block text-xs text-muted">Ne vedem la</span>
                       <b className="block text-[28px] leading-tight tabular-nums">{fmtTime(crew.meet_time)}</b>
                     </div>
                     <div className="flex min-w-0 items-center gap-2 border-l border-line pl-4">
@@ -125,7 +125,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
       <ul className="space-y-3">
         {waiting.map(set => (
           <li key={set.id}>
-            <Link href={`/crews/set/${set.id}`} className="flex items-center gap-3 rounded-2xl border-[1.5px] border-lilac/40 bg-card p-4 transition hover:border-lilac active:scale-[.99]">
+            <Link href={`/crews/set/${set.id}`} className="flex items-center gap-3 rounded-2xl border border-line bg-card p-4 transition-[border-color,transform] hover:border-white/20 active:scale-[.99]">
               <Avatar name={set.artist.name} image={set.artist.image_url} size="size-11" />
               <div className="min-w-0 flex-1"><b className="block truncate">{set.artist.name}</b><span className="text-xs text-muted">{fmtDay(set.day)}, {fmtTime(set.start_time)}</span></div>
               <StatusPill status="waiting" />
@@ -136,7 +136,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
       <nav className="mt-6 grid grid-cols-2 gap-3">
         {([["/crews/artists", "music", "Schimbă artiștii"], ["/crews/profile", "user", "Schimbă profilul"]] as const).map(([href, icon, text]) => (
           <Link key={href} href={href} className="flex min-h-12 items-center gap-2.5 rounded-xl bg-card px-4 text-[15px] font-medium transition hover:bg-raised active:scale-[.98]">
-            <Icon name={icon} className="size-5 shrink-0 text-pink" />{text}
+            <Icon name={icon} className="size-5 shrink-0 text-muted" />{text}
           </Link>
         ))}
       </nav>

@@ -10,8 +10,8 @@ type Initial = { gender: string | null; women_only: boolean; party_style: string
 function Card({ icon, label, hint, on, onClick }: { icon: IconName; label: string; hint?: string; on: boolean; onClick: () => void }) {
   return (
     <button type="button" role="radio" aria-checked={on} onClick={onClick}
-      className={`flex w-full items-center gap-3.5 rounded-2xl border-2 border-b-4 px-4 py-2.5 text-left transition active:translate-y-0.5 active:border-b-2 ${on ? "animate-pop border-pink bg-[#2a1726]" : "border-[#333] bg-card"}`}>
-      <span className={`grid size-11 shrink-0 place-items-center rounded-full transition ${on ? "bg-pink text-black" : "bg-raised text-pink"}`}><Icon name={icon} /></span>
+      className={`flex w-full items-center gap-3 rounded-2xl border-2 border-b-4 px-4 py-2.5 text-left transition active:translate-y-0.5 active:border-b-2 ${on ? "animate-pop border-pink bg-[#2a1726]" : "border-white/15 bg-card"}`}>
+      <span className={`grid size-11 shrink-0 place-items-center rounded-full transition ${on ? "bg-pink text-black" : "bg-raised text-soft"}`}><Icon name={icon} /></span>
       <span className="min-w-0 flex-1"><b className="block text-[15px]">{label}</b>{hint && <span className="text-[13px] text-muted">{hint}</span>}</span>
     </button>
   );
@@ -22,7 +22,7 @@ function Ask({ children }: { children: React.ReactNode }) {
   return (
     <div className="mb-5 flex items-end gap-3">
       <img src="/app/assets/logo.png" alt="" className="size-14 shrink-0 animate-pop" />
-      <p className="relative rounded-2xl border-2 border-[#333] px-4 py-2.5 text-[16px] font-bold leading-snug">{children}</p>
+      <p className="relative rounded-2xl border-2 border-white/15 px-4 py-2.5 text-[16px] font-medium leading-snug">{children}</p>
     </div>
   );
 }
@@ -58,7 +58,7 @@ export default function ProfileForm({ initial, needsRules, genderFromAccount }: 
       <div key={step} className="animate-rise" role={step === "rules" ? undefined : "radiogroup"}>
         {step === "rules" && (
           <>
-            <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-ok-bg px-3 py-1.5 text-[13px] font-bold text-ok"><Icon name="check" className="size-4" /> Bilet verificat</p>
+            <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-ok-bg px-3 py-1.5 text-[13px] font-medium text-ok"><Icon name="check" className="size-4" /> Bilet verificat</p>
             <Ask>Înainte de squad, 5 reguli pentru toți:</Ask>
             <RuleList compact />
           </>

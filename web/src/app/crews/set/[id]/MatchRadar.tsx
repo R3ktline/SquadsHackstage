@@ -17,9 +17,9 @@ function Ring({ dots, radius, seconds, reverse, near }: { dots: Dot[]; radius: n
               <span className="block animate-orbit" style={keep}>
                 <span className="relative block animate-pop" style={{ animationDelay: `${i * 140}ms` }}>
                   <Avatar name={d.name} image={userAvatar(d.id)} size={near ? "size-12" : "size-9"}
-                    className={near ? "shadow-[0_0_24px_4px_#f2a7d866] ring-2 ring-white" : "opacity-60 grayscale-[40%] ring-2 ring-white"} />
+                    className={near ? "ring-2 ring-white" : "opacity-60 grayscale-[40%] ring-2 ring-white"} />
                   {d.pct !== undefined && (
-                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-black px-1.5 text-[11px] font-bold text-pink ring-1 ring-pink/60">{d.pct}%</span>
+                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-black px-1.5 text-[11px] font-medium text-pink ring-1 ring-pink/60">{d.pct}%</span>
                   )}
                 </span>
               </span>
@@ -42,7 +42,7 @@ export default function MatchRadar({ near, far }: { near: Dot[]; far: Dot[] }) {
       {/* keyed on who's in it: a newcomer's counter-spin must restart together with its ring, or the faces tilt */}
       <Ring key={far.map(d => d.id).join()} dots={far} radius={128} seconds={40} reverse />
       <Ring key={near.map(d => d.id).join()} dots={near} radius={76} seconds={16} near />
-      <span className="relative z-10 grid size-20 animate-glow place-items-center rounded-full bg-pink text-lg font-bold text-black">Tu</span>
+      <span className="relative z-10 grid size-20 place-items-center rounded-full bg-pink text-lg font-medium text-black">Tu</span>
     </div>
   );
 }
