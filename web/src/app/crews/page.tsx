@@ -33,24 +33,29 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
   if (!me?.verified) {
     // How it works, then the rules (both step 1); accepting the rules opens the login with the ticket.
     const { pas, cont } = await searchParams;
+    // The "account without a ticket" preset keeps its flag through the steps, so the ticket form comes pre-filled.
+    const noTicket = cont === "fara-bilet";
+    const q = noTicket ? "&cont=fara-bilet" : "";
     if (pas === "bilet") {
+      // shortcut: demo only, fills in the first free typed code (NIB-1001 up); drop with the real ticketing system.
+      const free = noTicket && (await supabaseAdmin().from("tickets").select("code").like("code", "NIB-10%").is("used_by", null).order("code").limit(1).maybeSingle()).data?.code;
       return (
-        <Screen step={2} title="Conectează-te cu biletul" back="/crews?pas=reguli">
-          <TicketForm />
+        <Screen step={2} title="Conectează-te cu biletul" back={`/crews?pas=reguli${q}`}>
+          <TicketForm initial={free ? { first_name: "Andrei", email: "andrei@example.com", code: free } : undefined} />
         </Screen>
       );
     }
     if (pas === "reguli") {
       return (
-        <Screen step={1} title="Regulile squad-urilor" back="/crews"
-          action={<Link href="/crews?pas=bilet" className="btn"><Icon name="check" className="size-4" />Accept regulile, continuă</Link>}>
+        <Screen step={1} title="Regulile squad-urilor" back={noTicket ? "/crews?cont=fara-bilet" : "/crews"}
+          action={<Link href={`/crews?pas=bilet${q}`} className="btn"><Icon name="check" className="size-4" />Accept regulile, continuă</Link>}>
           <RuleList />
         </Screen>
       );
     }
     return (
       <Screen step={1} title="Găsește-ți squad-ul" back="/app/index.html#home"
-        action={<Link href="/crews?pas=reguli" className="btn">Continuă<Icon name="arrow" className="size-4" /></Link>}>
+        action={<Link href={`/crews?pas=reguli${q}`} className="btn">Continuă<Icon name="arrow" className="size-4" /></Link>}>
         <h2 className="section-title mt-0">Cum funcționează</h2>
         <ol className="space-y-3">
           {HOW.map(([icon, title, text], i) => (
