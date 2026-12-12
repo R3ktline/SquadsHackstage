@@ -6,7 +6,7 @@ import { Avatar, Icon, RuleList, Screen, StatusPill, fmtDay, fmtTime } from "./u
 import TicketForm from "./TicketForm";
 import WaitForCrew from "./set/[id]/WaitForCrew";
 
-const nextStep = (me: Me) => (!me.agreed_conduct || !me.gender ? 3 : me.lineupPicks < 3 ? 4 : 5);
+const nextStep = (me: Me) => (!me.agreed_conduct || !me.gender ? 3 : me.picks.length < 3 ? 4 : 5);
 const STEP_URL = ["", "/crews", "/crews?pas=bilet", "/crews/profile", "/crews/artists", "/crews/lineup"];
 
 const HOW = [
