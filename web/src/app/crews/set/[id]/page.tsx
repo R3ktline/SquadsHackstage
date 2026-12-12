@@ -4,9 +4,10 @@ import { loadWorld, requireStep } from "@/lib/crews";
 import { ageRange, closestMatches, jaccard } from "@/lib/matching";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { cancelRequest, leaveCrew, requestCrew } from "../../actions";
-import { Avatar, Icon, Screen, fans, fmtDay, fmtTime } from "../../ui";
+import { Avatar, FAN_LEVELS, Icon, Screen, fans, fmtDay, fmtTime } from "../../ui";
 import SubmitButton from "../../SubmitButton";
 import WaitForCrew from "./WaitForCrew";
+import WomenOnlyToggle from "./WomenOnlyToggle";
 
 export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) {
   const { id } = await params;
@@ -28,15 +29,13 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
     const { data: mp } = await db.from("meet_points").select("label").eq("id", crew.meet_point_id).single();
     const members = w.crewMembers(crew.id).filter(uid => uid !== me.id);
     const justFound = Date.now() - Date.parse(mine.joined_at) < 90_000;
-    // What happens next, in order: the crew screen answers "and now?".
+    // Who you go with first, the chat right under them, then the meeting in order.
     const next = [
-      ["chat", "Salută-ți crew-ul în chat", "Spuneți cum vă recunoașteți: un tricou, o culoare."],
       ["pin", `Vă vedeți la ${fmtTime(crew.meet_time)}`, mp?.label ?? ""],
       ["music", `${artist} începe la ${fmtTime(set.start_time)}`, set.stage],
     ] as const;
     return (
-      <Screen step={6} title={justFound ? "Ai un crew!" : "Crew-ul tău"} back="/crews" subtitle={<>{artist}, {when}</>}
-        action={<Link href={`/crews/chat/${crew.id}`} className="btn"><Icon name="chat" className="size-4" />Scrie-le în chat</Link>}>
+      <Screen step={6} title={justFound ? "Ai un crew!" : "Crew-ul tău"} back="/crews" subtitle={<>{artist}, {when}</>}>
         <div className="flex items-center">
           {[...members, me.id].map((uid, i) => (
             <span key={uid} className={`-ml-3 first:ml-0 ${justFound ? "animate-rise" : ""}`} style={{ animationDelay: `${i * 120}ms` }}>
@@ -48,16 +47,6 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
           <span className="ml-4 text-sm text-muted">{members.length + 1} din {crew.size_limit} locuri</span>
         </div>
 
-        <ol className="mt-6 space-y-0">
-          {next.map(([icon, title, text], i) => (
-            <li key={title} className="relative flex gap-3.5 pb-5 last:pb-0">
-              {i < next.length - 1 && <span className="absolute top-10 bottom-1 left-[19px] w-px bg-line" />}
-              <span className={`grid size-10 shrink-0 place-items-center rounded-full ${i === 1 ? "bg-sky text-black" : "bg-card text-pink"}`}><Icon name={icon} className="size-[18px]" /></span>
-              <span className="pt-1"><b className="block text-[15px]">{title}</b><span className="text-[13px] text-muted">{text}</span></span>
-            </li>
-          ))}
-        </ol>
-
         <h2 className="section-title">Cu cine mergi</h2>
         <ul className="divide-y divide-line">
           {members.map(uid => {
@@ -67,16 +56,32 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
               <li key={uid} className="flex items-center gap-3 py-3">
                 <Avatar name={u.first_name} size="size-11" />
                 <div className="min-w-0">
-                  <b className="text-[15px]">{u.first_name}</b> <small className="ml-1 text-xs text-[#aaa]">{ageRange(f.age)} ani, {f.party}, fan {f.fanLevel}/5</small>
+                  <b className="text-[15px]">{u.first_name}</b> <small className="ml-1 text-xs text-[#aaa]">{ageRange(f.age)} ani, {f.party}, {FAN_LEVELS[f.fanLevel - 1]?.[1]}</small>
                   <div className="mt-1 flex flex-wrap gap-1">{shared.map(a => <span key={a} className="chip">{a}</span>)}</div>
                 </div>
               </li>
             );
           })}
         </ul>
-        <p className="mt-3 text-xs text-muted">Toți au bilet verificat și au peste 18 ani. Crew-ul vorbește doar pe chatul de grup.</p>
-        <form action={leaveCrew.bind(null, crew.id)} className="mt-4">
-          <SubmitButton pendingLabel="Ieșim…" className="btn-quiet px-0">Ieși din crew</SubmitButton>
+        <Link href={`/crews/chat/${crew.id}`} className="btn mt-4"><Icon name="chat" className="size-4" />Scrie-le în chat</Link>
+
+        <h2 className="section-title">Cum vă întâlniți</h2>
+        <ol className="space-y-0">
+          {next.map(([icon, title, text], i) => (
+            <li key={title} className="relative flex gap-3.5 pb-5 last:pb-0">
+              {i < next.length - 1 && <span className="absolute top-10 bottom-1 left-[19px] w-px bg-line" />}
+              <span className={`grid size-10 shrink-0 place-items-center rounded-full ${i === 0 ? "bg-sky text-black" : "bg-card text-pink"}`}><Icon name={icon} className="size-[18px]" /></span>
+              <span className="pt-1"><b className="block text-[15px]">{title}</b><span className="text-[13px] text-muted">{text}</span></span>
+            </li>
+          ))}
+        </ol>
+
+        <form action={leaveCrew.bind(null, crew.id)} className="mt-8 border-t border-line pt-6">
+          <SubmitButton pendingLabel="Ieșim…" className="btn-outline border-bad/60 text-bad hover:border-bad"
+            confirm="Sigur ieși din crew? Locul tău se eliberează și nu mai vezi chatul.">
+            <Icon name="x" className="size-4" />Ieși din crew
+          </SubmitButton>
+          <p className="mt-2 text-center text-xs text-muted">Locul tău trece la alt fan. Poți cere din nou crew la acest set din lineup.</p>
         </form>
       </Screen>
     );
@@ -106,6 +111,9 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
         <p className="text-center text-[15px] font-bold">{fans(others.length + 1, "fan a cerut", "fani au cerut")} crew la acest set</p>
         <p className="mx-auto mt-1 max-w-sm text-center text-[13px] text-muted">Te punem cu cei care ascultă ce asculți tu. Rămâi pe pagină: când crew-ul e gata, apare aici.</p>
         <WaitForCrew setIds={[id]} bar />
+        {me.gender === "f" && (
+          <WomenOnlyToggle setId={id} initial={w.attendance.find(a => a.set_id === id && a.user_id === me.id)?.women_only ?? me.women_only} />
+        )}
         {closest.length > 0 && (
           <>
             <h2 className="section-title">Cei mai apropiați de gusturile tale</h2>

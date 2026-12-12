@@ -1,0 +1,21 @@
+// shortcut: stands in for the NIBIRU account (single sign-on, profile and the tickets the account holds); the demo has
+// a few fixed accounts and no real API. Replace with the NIBIRU session and its endpoints when Crews moves into the app.
+type Account = { first_name: string; email: string; gender: "f" | "m"; code?: string; tickets: { event: string; artists: string[] }[] };
+
+// Keys match the presets in the NIBIRU app mock (Profil > Demo prezentare). No code: takes a free NIB-10xx ticket.
+export const ACCOUNTS: Record<string, Account> = {
+  andrei: { first_name: "Andrei", email: "andrei.popescu@example.com", gender: "m", tickets: [
+    { event: "K-Pop Days 2027", artists: ["Taemin", "K-pop A (placeholder)", "K-pop B (placeholder)"] },
+    { event: "Galaxia Festival 2027", artists: ["DJ Snake", "Black Coffee"] },
+  ] },
+  maria: { first_name: "Maria", email: "maria.ionescu@example.com", gender: "f", tickets: [
+    { event: "STARDUST 2027", artists: ["Becky G", "Ozuna", "Latin A (placeholder)"] },
+  ] },
+  ioana: { first_name: "Ioana", email: "ioana.dumitru@example.com", gender: "f", code: "NIB-17", tickets: [] },
+};
+
+export const fromAccount = (email: string | null) => Object.values(ACCOUNTS).some(a => a.email === email);
+
+// Artist name -> the event you already have a ticket for. Only fans who came in through a NIBIRU account.
+export const ticketedArtists = (email: string | null) =>
+  new Map(Object.values(ACCOUNTS).find(a => a.email === email)?.tickets.flatMap(t => t.artists.map(a => [a, t.event] as const)) ?? []);

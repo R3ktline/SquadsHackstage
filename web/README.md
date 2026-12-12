@@ -22,8 +22,8 @@ belongs to the host name you open.
 
 | URL | What |
 | --- | --- |
-| `/` | The NIBIRU app mock (static, `public/app/`). The "Vii singur? Găsește-ți crew-ul" card opens Crews. |
-| `/crews` | Fan journey: ticket → code of conduct → about you → artists → lineup → crew → chat |
+| `/` | The NIBIRU app mock (static, `public/app/`). The "Vii singur? Găsește-ți crew-ul" card opens Crews as a fan already signed in to the NIBIRU account (`/api/nibiru/login`): it takes the next free `NIB-10xx` ticket, skips to "Despre tine" (with the rules) and pre-selects the artists the account has tickets for. |
+| `/crews` | Fan journey without an account: how it works + rules → ticket login → about you → artists → lineup → crew → chat |
 | `/admin/security`, `/admin/stats` | Organizer screens, HTTP basic auth with `ADMIN_PASSWORD` (any user name) |
 
 **Two phones on the same Wi‑Fi** (tested): set `NEXT_PUBLIC_SUPABASE_URL=http://<your LAN IP>:54321` in `.env.local`,
@@ -36,6 +36,13 @@ use the cloud setup below for the real phone demo.
 
 Ticket codes (in `seed/tickets.csv`): `NIB-RAP` and `NIB-TRAP` (adults), `NIB-1001`…`NIB-1010` (free adult codes),
 `NIB-17` (17-year-old).
+
+Pick the situation in the app mock under **Profil > Demo prezentare** (switching signs the phone out of Crews and
+removes its live fan, so each preset starts fresh): NIBIRU account with a ticket (Andrei, or Maria for the women-only
+option, or Ioana at 17), account without a ticket, no account with a ticket code, no account and no ticket. Account
+presets skip rules and login, take gender from the account and pre-select the artists the account has tickets for;
+the others go through how it works + rules → ticket code → about you. Two phones on the same account preset both show
+up with that name, so for the pitch use different presets.
 
 Both phones give the same answers so they land in the same crew: party style **Activ**, fan level **4**,
 artists **RO Rap A, B, C and F**, then **Vreau crew** on **RO Rap F**. Gender is free on both phones: the seed crews

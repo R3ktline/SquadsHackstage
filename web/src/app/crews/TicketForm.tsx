@@ -8,6 +8,7 @@ export default function TicketForm() {
   const [state, action] = useActionState(claimTicket, undefined);
   return (
     <form action={action}>
+      <input type="hidden" name="agree" value="on" />
       <label className="mb-3 block text-[13px] text-[#bbb]">Prenume<input name="first_name" required maxLength={40} autoComplete="given-name" className="field" placeholder="Andrei" /></label>
       <label className="mb-3 block text-[13px] text-[#bbb]">Email<input name="email" type="email" required maxLength={120} autoComplete="email" className="field" placeholder="andrei@example.com" /></label>
       <label className="block text-[13px] text-[#bbb]">Codul de pe bilet<input name="code" required maxLength={20} autoCapitalize="characters" className="field uppercase" placeholder="NIB-1001" /></label>

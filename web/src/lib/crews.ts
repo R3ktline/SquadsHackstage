@@ -36,21 +36,44 @@ export type Me = NonNullable<Awaited<ReturnType<typeof getMe>>>;
 const profileDone = (u: { gender: string | null; party_style: string | null; fan_level: number | null }) =>
   Boolean(u.gender && u.party_style && u.fan_level);
 
-// Each screen needs the steps before it. Under-18 fans only ever get the lineup.
-export async function requireStep(step: "conduct" | "profile" | "artists" | "lineup" | "crew"): Promise<Me> {
+// Each screen needs the steps before it. Under-18 fans only ever get the lineup. Fans who came from their NIBIRU
+// account skip the rules screen, so "Despre tine" also asks them to accept the rules.
+export async function requireStep(step: "profile" | "artists" | "lineup" | "crew"): Promise<Me> {
   const me = await getMe();
   if (!me?.verified) redirect("/crews");
   if (!me.adult) {
     if (step !== "lineup") redirect("/crews/lineup");
     return me;
   }
-  if (step === "conduct") return me;
-  if (!me.agreed_conduct) redirect("/crews/conduct");
   if (step === "profile") return me;
-  if (!profileDone(me)) redirect("/crews/profile");
+  if (!me.agreed_conduct || !profileDone(me)) redirect("/crews/profile");
   if (step === "artists") return me;
   if (me.picks.length < 3) redirect("/crews/artists");
   return me;
+}
+
+// Claims a ticket for the signed-in fan (signing in anonymously if needed). Returns an error message, or null.
+export async function claimTicketFor(code: string, firstName: string, email: string | null, extra: { agreed_conduct?: true; gender?: string }) {
+  const db = supabaseAdmin();
+  const { data: ticket } = await db.from("tickets").select("code, birth_date, used_by").eq("code", code).maybeSingle();
+  if (!ticket) return "Nu am găsit acest bilet. Verifică codul și încearcă din nou.";
+
+  let userId = await getAuthUserId();
+  if (!userId) {
+    const { data, error } = await (await supabaseServer()).auth.signInAnonymously();
+    if (error || !data.user) return "Nu am putut porni sesiunea. Încearcă din nou.";
+    userId = data.user.id;
+  }
+  if (ticket.used_by && ticket.used_by !== userId) return "Acest bilet este deja folosit pe alt telefon.";
+
+  // The birth date comes from the ticket record, never from the fan.
+  const { error } = await db.from("users").upsert({
+    id: userId, first_name: firstName, email, birth_date: ticket.birth_date, verified: true, ...extra,
+  });
+  if (error) return "Nu am putut salva profilul. Încearcă din nou.";
+  const claim = await db.from("tickets").update({ used_by: userId }).eq("code", code).or(`used_by.is.null,used_by.eq.${userId}`).select("code");
+  if (!claim.data?.length) return "Acest bilet este deja folosit pe alt telefon.";
+  return null;
 }
 
 // shortcut: loads every fan of the festival per call; fine for a demo with a few hundred fans, query per set beyond that.
@@ -60,7 +83,7 @@ export async function loadWorld() {
     getFestival(),
     db.from("users").select("id, first_name, birth_date, gender, women_only, party_style, fan_level, verified, agreed_conduct, is_seed").then(must),
     db.from("user_artists").select("user_id, artist_id").then(must),
-    db.from("set_attendance").select("user_id, set_id, created_at, simulated").then(must),
+    db.from("set_attendance").select("user_id, set_id, created_at, simulated, women_only").then(must),
     db.from("crews").select("id, set_id, size_limit, meet_time, meet_point_id").then(must),
     db.from("crew_members").select("crew_id, user_id, set_id, joined_at").then(must),
     db.from("sets").select("id, artist_id").then(must),
@@ -73,6 +96,7 @@ export async function loadWorld() {
   }
   const userById = new Map(users.map(u => [u.id as string, u]));
   const goingAt = new Map(attendance.map(a => [`${a.user_id}:${a.set_id}`, Date.parse(a.created_at)]));
+  const womenOnlyAt = new Map(attendance.map(a => [`${a.user_id}:${a.set_id}`, a.women_only]));
   const age = (id: string) => ageOn(userById.get(id)!.birth_date, festival.start_date);
 
   // With a setId the fan is seen "at that concert": the set's artist counts as shared taste.
@@ -80,7 +104,7 @@ export async function loadWorld() {
     const u = userById.get(id)!;
     const f: Fan = {
       id, artists: artistsOf.get(id) ?? new Set(), goingAt: goingAt.get(`${id}:${setId}`) ?? 0, age: age(id),
-      gender: (u.gender ?? "x") as Gender, womenOnly: u.women_only, party: (u.party_style ?? "chill") as Fan["party"], fanLevel: u.fan_level ?? 3,
+      gender: (u.gender ?? "x") as Gender, womenOnly: u.gender === "f" && (womenOnlyAt.get(`${id}:${setId}`) ?? u.women_only), party: (u.party_style ?? "chill") as Fan["party"], fanLevel: u.fan_level ?? 3,
     };
     return artistOfSet.has(setId) ? atEvent(f, artistOfSet.get(setId)!) : f;
   };

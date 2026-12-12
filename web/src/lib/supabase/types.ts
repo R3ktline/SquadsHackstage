@@ -189,14 +189,14 @@ isOneToOne: false
                   ]
                 },"set_attendance": {
                   Row: {
-                    "created_at": string,"set_id": string,"simulated": boolean,"user_id": string
+                    "created_at": string,"set_id": string,"simulated": boolean,"user_id": string,"women_only": boolean | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"set_id": string,"simulated"?: boolean,"user_id": string
+                    "created_at"?: string,"set_id": string,"simulated"?: boolean,"user_id": string,"women_only"?: boolean | null
                   }
                   Update: {
-                    "created_at"?: string,"set_id"?: string,"simulated"?: boolean,"user_id"?: string
+                    "created_at"?: string,"set_id"?: string,"simulated"?: boolean,"user_id"?: string,"women_only"?: boolean | null
                   }
                   Relationships: [
                     {

@@ -1,29 +1,42 @@
 import Link from "next/link";
 import { getMe, loadWorld, type Me } from "@/lib/crews";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { Avatar, Icon, Screen, StatusPill, STEPS, fans, fmtDay, fmtTime } from "./ui";
+import { Avatar, Icon, RuleList, Screen, StatusPill, STEPS, fans, fmtDay, fmtTime } from "./ui";
 import TicketForm from "./TicketForm";
 import WaitForCrew from "./set/[id]/WaitForCrew";
 
-const nextStep = (me: Me) =>
-  !me.agreed_conduct ? 2 : !me.gender ? 3 : me.picks.length < 3 ? 4 : 5;
-const STEP_URL = ["", "/crews", "/crews/conduct", "/crews/profile", "/crews/artists", "/crews/lineup"];
+const nextStep = (me: Me) => (!me.agreed_conduct || !me.gender ? 3 : me.picks.length < 3 ? 4 : 5);
+const STEP_URL = ["", "/crews", "/crews?pas=bilet", "/crews/profile", "/crews/artists", "/crews/lineup"];
 
 const HOW = [
-  ["ticket", "Îți verifici biletul", "Doar deținătorii de bilet, 18+."],
+  ["ticket", "Te conectezi cu biletul", "Doar deținătorii de bilet, 18+."],
   ["music", "Alegi ce asculți și seturile", "Spui la ce concerte vrei crew."],
   ["users", "Primești crew-ul în câteva secunde", "3–5 fani cu gusturi apropiate, un loc de întâlnire public și un chat de grup."],
 ] as const;
 
-const SAFETY = ["Bilete verificate, 18+", "Doar chat de grup", "Nu folosim locația ta", "Raportare la securitate"];
-
-export default async function CrewsHome() {
+export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
   const me = await getMe();
   if (!me?.verified) {
+    // Rules and how it works come first; accepting them opens the login with the ticket.
+    if ((await searchParams).pas === "bilet") {
+      return (
+        <Screen step={2} title="Conectează-te cu biletul" back="/crews"
+>
+          <TicketForm />
+          <a href="/app/index.html#events" className="btn-quiet mt-1 px-0">N-ai bilet? Cumpără unul din aplicație</a>
+        </Screen>
+      );
+    }
     return (
       <Screen step={1} title="Găsește-ți crew-ul" back="/app/index.html#home"
-        subtitle="Vii singur la festival? Te punem într-un grup mic de fani care ascultă aceeași muzică.">
-        <ol className="mb-6 space-y-3">
+        subtitle="Vii singur la festival? Te punem într-un grup mic de fani care ascultă aceeași muzică."
+        action={<Link href="/crews?pas=bilet" className="btn"><Icon name="check" className="size-4" />Accept regulile, continuă</Link>}
+        actionHint="Urmează: te conectezi cu biletul.">
+        {(await searchParams).cont === "fara-bilet" && (
+          <p className="msg-info mb-5">Contul tău NIBIRU nu are bilet la festival. Intră cu codul de pe bilet sau cumpără unul.</p>
+        )}
+        <h2 className="section-title mt-0">Cum funcționează</h2>
+        <ol className="space-y-3">
           {HOW.map(([icon, title, text], i) => (
             <li key={title} className="flex gap-3.5 animate-rise" style={{ animationDelay: `${i * 90}ms` }}>
               <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-card text-pink">
@@ -34,10 +47,8 @@ export default async function CrewsHome() {
             </li>
           ))}
         </ol>
-        <ul className="mb-7 flex flex-wrap gap-2">
-          {SAFETY.map(s => <li key={s} className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-xs text-[#ccc]"><Icon name="shield" className="size-3.5 text-sky" />{s}</li>)}
-        </ul>
-        <TicketForm />
+        <h2 className="section-title">Regulile crew-urilor</h2>
+        <RuleList />
       </Screen>
     );
   }
@@ -54,7 +65,7 @@ export default async function CrewsHome() {
   const step = nextStep(me);
   if (step < 5) {
     return (
-      <Screen step={1} title={`Salut, ${me.first_name}!`} back="/app/index.html#home"
+      <Screen step={2} title={`Salut, ${me.first_name}!`} back="/app/index.html#home"
         action={<Link href={STEP_URL[step]} className="btn">Continuă: {STEPS[step - 1].name}</Link>}
         actionHint={STEPS[step - 1].what}>
         <p className="inline-flex animate-pop items-center gap-2 rounded-full bg-ok-bg px-4 py-2 text-sm font-bold text-ok">

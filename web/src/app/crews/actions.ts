@@ -3,43 +3,23 @@
 // come from the browser.
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { supabaseAdmin, supabaseServer } from "@/lib/supabase/server";
-import { assignmentRound, getAuthUserId, getMe, isMember, loadWorld, requireStep, runAssignment } from "@/lib/crews";
+import { supabaseAdmin } from "@/lib/supabase/server";
+import { assignmentRound, claimTicketFor, getMe, isMember, loadWorld, requireStep, runAssignment } from "@/lib/crews";
 import { validCrew } from "@/lib/matching";
 
 export type FormState = { error?: string } | undefined;
 
+// Login after the rules screen: the form carries the fan's "I accept the rules".
 export async function claimTicket(_: FormState, form: FormData): Promise<FormState> {
   const firstName = String(form.get("first_name") ?? "").trim();
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const code = String(form.get("code") ?? "").trim().toUpperCase();
+  if (form.get("agree") !== "on") redirect("/crews");
   if (firstName.length < 1 || firstName.length > 40) return { error: "Scrie-ți prenumele (maximum 40 de caractere)." };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) return { error: "Adresa de email nu pare corectă." };
   if (!/^[A-Z0-9-]{3,20}$/.test(code)) return { error: "Nu am găsit acest bilet. Verifică codul și încearcă din nou." };
-
-  const db = supabaseAdmin();
-  const { data: ticket } = await db.from("tickets").select("code, birth_date, used_by").eq("code", code).maybeSingle();
-  if (!ticket) return { error: "Nu am găsit acest bilet. Verifică codul și încearcă din nou." };
-
-  let userId = await getAuthUserId();
-  if (!userId) {
-    const { data, error } = await (await supabaseServer()).auth.signInAnonymously();
-    if (error || !data.user) return { error: "Nu am putut porni sesiunea. Încearcă din nou." };
-    userId = data.user.id;
-  }
-  if (ticket.used_by && ticket.used_by !== userId) return { error: "Acest bilet este deja folosit pe alt telefon." };
-
-  // The birth date comes from the ticket record, never from the fan.
-  const { error } = await db.from("users").upsert({ id: userId, first_name: firstName, email, birth_date: ticket.birth_date, verified: true });
-  if (error) return { error: "Nu am putut salva profilul. Încearcă din nou." };
-  const claim = await db.from("tickets").update({ used_by: userId }).eq("code", code).or(`used_by.is.null,used_by.eq.${userId}`).select("code");
-  if (!claim.data?.length) return { error: "Acest bilet este deja folosit pe alt telefon." };
-  redirect("/crews");
-}
-
-export async function agreeConduct() {
-  const me = await requireStep("conduct");
-  await supabaseAdmin().from("users").update({ agreed_conduct: true }).eq("id", me.id);
+  const error = await claimTicketFor(code, firstName, email, { agreed_conduct: true });
+  if (error) return { error };
   redirect("/crews/profile");
 }
 
@@ -53,7 +33,8 @@ export async function saveProfile(_: FormState, form: FormData): Promise<FormSta
   if (!["chill", "activ"].includes(party)) return { error: "Alege ce fel de petrecăreț ești." };
   if (!Number.isInteger(fanLevel) || fanLevel < 1 || fanLevel > 5) return { error: "Alege cât de mare fan ești (1–5)." };
   if (womenOnly && gender !== "f") return { error: "Crew-urile doar cu femei sunt disponibile doar pentru femei." };
-  await supabaseAdmin().from("users").update({ gender, party_style: party, fan_level: fanLevel, women_only: womenOnly }).eq("id", me.id);
+  if (!me.agreed_conduct && form.get("agree") !== "on") return { error: "Bifează că accepți regulile crew-urilor." };
+  await supabaseAdmin().from("users").update({ gender, party_style: party, fan_level: fanLevel, women_only: womenOnly, agreed_conduct: true }).eq("id", me.id);
   redirect(me.picks.length >= 3 ? "/crews/lineup" : "/crews/artists");
 }
 
@@ -84,6 +65,14 @@ export async function requestCrew(setId: string) {
 export async function checkCrew(setId: string) {
   const me = await requireStep("crew");
   if (me.adult) await assignmentRound(setId, me.id);
+}
+
+// "Doar fete" for one set while waiting; the next round matches with it. Only for women, like the profile option.
+export async function setWomenOnlyAt(setId: string, on: boolean) {
+  const me = await requireStep("crew");
+  if (me.gender !== "f") return;
+  await supabaseAdmin().from("set_attendance").update({ women_only: on }).eq("user_id", me.id).eq("set_id", setId);
+  revalidatePath(`/crews/set/${setId}`);
 }
 
 // Stop waiting for a crew at this set.

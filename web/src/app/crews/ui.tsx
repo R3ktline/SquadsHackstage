@@ -19,9 +19,22 @@ const paths = {
   music: "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
   plus: "M12 5v14M5 12h14",
   x: "M6 6l12 12M18 6 6 18",
+  search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20 20l-3.5-3.5",
+  // Drawn for the "Despre tine" cards, same 24px grid and 2px stroke as the rest.
+  woman: "M12 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M7 21l2.5-8h5L17 21z",
+  man: "M12 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M8 21v-6a4 4 0 0 1 8 0v6",
+  girls: "M8 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M16 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M4 20l2-7h4l2 7zM12 20l2-7h4l2 7z",
+  sofa: "M4 12V9a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2zM5 18v2M19 18v2",
+  bolt: "M13 2 4 14h7l-1 8 9-12h-7z",
+  sprout: "M12 21v-9M12 12c0-4-3-7-7-7 0 4 3 7 7 7M12 10c0-3 2.5-6 7-6 0 4-3 6-7 6",
+  headphones: "M4 15v-3a8 8 0 0 1 16 0v3M4 15h3v5H4zM17 15h3v5h-3z",
+  heart: "M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z",
+  flame: "M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 2-5 5-5 8 0 4 3 7 7 7z",
 };
 
-export function Icon({ name, className = "size-5" }: { name: keyof typeof paths; className?: string }) {
+export type IconName = keyof typeof paths;
+
+export function Icon({ name, className = "size-5" }: { name: IconName; className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={`${className} shrink-0`} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d={paths[name]} />
@@ -31,14 +44,45 @@ export function Icon({ name, className = "size-5" }: { name: keyof typeof paths;
 
 // The onboarding is a real sequence, so it is numbered. Each step says what it asks for.
 export const STEPS = [
-  { name: "Bilet", what: "Verificăm biletul și vârsta (18+)." },
-  { name: "Reguli", what: "Cinci reguli scurte, pentru siguranța tuturor." },
+  { name: "Reguli", what: "Cum funcționează și cinci reguli, pentru siguranța tuturor." },
+  { name: "Bilet", what: "Te conectezi cu biletul; vârsta (18+) o luăm de pe el." },
   { name: "Despre tine", what: "Gen, stil de petrecere și cât de fan ești." },
   { name: "Artiști", what: "Cel puțin 3 artiști pe care îi asculți." },
   { name: "Lineup", what: "Alegi la ce seturi vrei crew." },
   { name: "Crew", what: "Te alocăm într-un grup de 3–5 fani, cu loc de întâlnire." },
   { name: "Chat", what: "Vă salutați și vă vedeți la punctul de întâlnire." },
 ];
+
+// The code of conduct, shown in full before anyone can be matched.
+const RULES = [
+  ["users", "Respect pentru toți membrii crew-ului, indiferent de gusturi."],
+  ["pin", "Ne întâlnim doar la punctele publice de întâlnire din festival."],
+  ["chat", "Totul rămâne în grup: nu există mesaje private."],
+  ["shield", "Zero toleranță pentru hărțuire, amenințări sau discriminare."],
+  ["flag", "Raportezi orice problemă: ajunge direct la echipa de securitate."],
+] as const;
+
+// How big a fan you are (users.fan_level 1–5): shown when you choose it and next to crew members.
+export const FAN_LEVELS = [
+  ["sprout", "Curios", "Ascult din când în când"],
+  ["headphones", "Ascultător", "Am câteva piese preferate"],
+  ["music", "Fan", "Le știu albumele"],
+  ["heart", "Fan devotat", "Am mai fost la concertele lor"],
+  ["flame", "Super fan", "Știu toate versurile"],
+] as const;
+
+export function RuleList({ compact = false }: { compact?: boolean }) {
+  return (
+    <ul className="divide-y divide-line">
+      {RULES.map(([icon, r]) => (
+        <li key={r} className={`flex items-start gap-3.5 leading-snug ${compact ? "py-2.5 text-[14px]" : "py-3.5 text-[15px]"}`}>
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-card text-pink"><Icon name={icon} className="size-[18px]" /></span>
+          <span className="pt-1.5">{r}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function ProgressBar({ step }: { step: number }) {
   const next = STEPS[step];

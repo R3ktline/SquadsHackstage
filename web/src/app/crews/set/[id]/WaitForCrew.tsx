@@ -8,6 +8,7 @@ import { checkCrew } from "../../actions";
 export default function WaitForCrew({ setIds, seconds = 4, bar = false }: { setIds: string[]; seconds?: number; bar?: boolean }) {
   const router = useRouter();
   const [round, setRound] = useState(1);
+  const [slow, setSlow] = useState(false);
   const key = setIds.join();
   useEffect(() => {
     if (!key) return;
@@ -17,12 +18,13 @@ export default function WaitForCrew({ setIds, seconds = 4, bar = false }: { setI
       busy = true;
       try { for (const id of key.split(",")) await checkCrew(id); router.refresh(); setRound(r => r + 1); } finally { busy = false; }
     }, seconds * 1000);
-    return () => clearInterval(t);
+    const s = setTimeout(() => setSlow(true), 10_000);
+    return () => { clearInterval(t); clearTimeout(s); };
   }, [router, key, seconds]);
   if (!bar) return null;
   return (
-    <div className="mt-5">
-      <p className="mb-1.5 flex justify-between text-xs text-muted"><span>Runda {round} de potrivire</span><span>la fiecare {seconds} secunde</span></p>
+    <div className="mt-5" aria-live="polite">
+      <p className="mb-1.5 text-center text-xs text-muted">{slow ? "Așteptăm să mai vină fani potriviți cu tine…" : "Te potrivim cu cineva…"}</p>
       <div className="h-1 overflow-hidden rounded-full bg-line">
         <div key={round} className="h-full origin-left animate-[fill_linear_both] rounded-full bg-lilac" style={{ animationDuration: `${seconds}s` }} />
       </div>

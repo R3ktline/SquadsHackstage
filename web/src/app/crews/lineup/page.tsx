@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { loadWorld, requireStep } from "@/lib/crews";
+import { ticketedArtists } from "@/lib/nibiru";
 import { MIN_SCORE, score, setMatch } from "@/lib/matching";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { requestCrew } from "../actions";
-import { Avatar, Screen, StatusPill, fans, fmtDay, fmtTime } from "../ui";
+import { Avatar, Icon, Screen, StatusPill, fans, fmtDay, fmtTime } from "../ui";
 import SubmitButton from "../SubmitButton";
 import WaitForCrew from "../set/[id]/WaitForCrew";
 
@@ -14,6 +15,7 @@ export default async function LineupPage() {
     supabaseAdmin().from("sets").select("id, stage, day, start_time, artist_id, artists(name, image_url)"),
   ]);
   const meFan = w.fan(me.id);
+  const tickets = ticketedArtists(me.email);
   const rows = (sets ?? []).map(s => {
     const others = w.attendance.filter(a => a.set_id === s.id && a.user_id !== me.id && w.eligible(a.user_id)).map(a => w.fan(a.user_id, s.id));
     const status = w.members.some(m => m.set_id === s.id && m.user_id === me.id) ? "crew"
@@ -28,7 +30,10 @@ export default async function LineupPage() {
     <li key={s.id} className={`flex items-center gap-3 rounded-2xl p-3 ${featured ? "border-[1.5px] border-pink/50 bg-[#1d1219]" : "bg-card"}`}>
       <Avatar name={s.artist.name} image={s.artist.image_url} size={featured ? "size-14" : "size-12"} />
       <div className="min-w-0 flex-1">
-        <b className="block truncate text-[14px]">{s.artist.name}</b>
+        <b className="flex items-center gap-1.5 text-[14px]">
+          <span className="truncate">{s.artist.name}</span>
+          {tickets.has(s.artist.name) && <span title={`Ai bilet la ${tickets.get(s.artist.name)}`} className="text-sky"><Icon name="ticket" className="size-3.5" /><span className="sr-only">Ai bilet la {tickets.get(s.artist.name)}</span></span>}
+        </b>
         <small className="block text-xs text-[#aaa]">{fmtDay(s.day)}, {fmtTime(s.start_time)}</small>
         <small className="block text-xs text-[#aaa]">{s.stage}</small>
         {me.adult && s.status === "none" && (

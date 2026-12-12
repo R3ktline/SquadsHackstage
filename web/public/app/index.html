@@ -120,6 +120,8 @@ main::-webkit-scrollbar{display:none}
 .note{background:var(--card);border-left:2px solid var(--pink);border-radius:12px;padding:16px 15px;margin-top:17px}
 .note b{font-size:10px}.note p{font-size:7.5px;color:#bbb;font-weight:500;margin:9px 0 8px}
 .note a{color:var(--pink);font-size:7.5px;font-weight:700}
+button.mrow{width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;font-size:10.4px;font-weight:500;color:#ddd;text-align:left;cursor:pointer}
+.mrow .on{margin-left:auto;color:var(--pink);font-weight:700}
 .glabel{font-size:10px;font-weight:500;color:#aaa;margin:29px 0 4px}
 .mrow{display:flex;align-items:center;gap:13px;height:51px;border-bottom:1px solid var(--line);font-size:10.4px;font-weight:500;color:#ddd}
 .grp .mrow:last-child{border-bottom:0}
@@ -218,7 +220,9 @@ nav::after{content:"";position:absolute;bottom:5px;left:50%;translate:-50%;width
       <div class="cta crew-cta" style="--c:var(--pink)">
         <div class="t"><h3>Vii singur? Găsește-ți crew-ul <span class="new">NOU</span></h3><span class="ib"><svg class="i"><use href="#users"/></svg></span></div>
         <p>Te potrivim cu fani cu același gust muzical, în grupuri mici, cu bilet verificat și punct de întâlnire sigur.</p>
-        <a class="btn" href="/crews">Găsește-ți crew-ul <svg class="i"><use href="#arrow"/></svg></a>
+        <!-- Signed in to the NIBIRU account: Crews skips the rules and login screens (demo stand-in for single sign-on). -->
+        <a class="btn" id="crewLink" href="/api/nibiru/login">Găsește-ți crew-ul <svg class="i"><use href="#arrow"/></svg></a>
+        <a href="/crews" id="codeLink" style="display:block;margin-top:10px;font-size:10px;color:#bbb;text-decoration:underline">Fără cont NIBIRU? Intră cu codul de pe bilet</a>
       </div>
 
       <div class="sh"><h2>Program Nibiru</h2><a href="#calendar">Vezi tot programul →</a></div>
@@ -278,16 +282,9 @@ nav::after{content:"";position:absolute;bottom:5px;left:50%;translate:-50%;width
     <!-- PROFIL -->
     <section class="screen" id="profile">
       <div class="phead"><a class="back" href="#home" aria-label="Înapoi"><svg class="i"><use href="#back"/></svg></a><h1>Contul meu</h1></div>
-      <div class="acct">
-        <div class="av">A</div>
-        <div><b>Andrei Popescu</b><small>andrei.popescu@example.com</small><span class="ok">ACTIV</span></div>
-        <button class="ib" aria-label="Editează"><svg class="i"><use href="#pencil"/></svg></button>
-      </div>
-      <div class="note">
-        <b>Nu ai niciun bilet activ</b>
-        <p>Explorează evenimentele NIBIRU și cumpără primul tău bilet.</p>
-        <a href="#events">Explorează evenimente →</a>
-      </div>
+      <div class="acct" id="acct"></div>
+      <div class="note" id="tickets"></div>
+      <div id="demo"></div>
       <div id="menu"></div>
     </section>
   </main>
@@ -335,6 +332,40 @@ $('venues').innerHTML = venues.map(([n, s, img], i) => `<a class="venue${i === v
 $('faq').innerHTML = faq.map(q => `<a href="#">${q}${ic('chev')}</a>`).join('');
 $('menu').innerHTML = menu.map(([g, rows]) => `<div class="glabel">${g}</div><div class="grp">` + rows.map(([i, l, right = ic('chev', 'chev')]) => `<div class="mrow">${ic(i)}${l}${right}</div>`).join('') + '</div>').join('')
   + `<div class="legal"><a href="#">Politica de confidențialitate</a><a href="#">Regulamente campanii</a><a href="#">Termeni și condiții</a><a href="#">Politica cookies</a></div><div class="mrow">${ic('logout')}Deconectează-te${ic('chev', 'chev')}</div>`;
+
+// Demo presets for the pitch: who is signed in to the NIBIRU app and which tickets the account holds. Crews reads the
+// account through /api/nibiru/login?cont=<key> (the keys match ACCOUNTS in src/lib/nibiru.ts).
+const PRESETS = [
+  {k: 'andrei', label: 'Cont NIBIRU, cu bilet', name: 'Andrei Popescu', email: 'andrei.popescu@example.com', tickets: ['RETROGRADE 2027', 'K-Pop Days 2027', 'Galaxia Festival 2027'], crews: '/api/nibiru/login?cont=andrei'},
+  {k: 'maria', label: 'Cont NIBIRU, cu bilet (femeie)', name: 'Maria Ionescu', email: 'maria.ionescu@example.com', tickets: ['RETROGRADE 2027', 'STARDUST 2027'], crews: '/api/nibiru/login?cont=maria'},
+  {k: 'ioana', label: 'Cont NIBIRU, cu bilet, sub 18 ani', name: 'Ioana Dumitru', email: 'ioana.dumitru@example.com', tickets: ['RETROGRADE 2027'], crews: '/api/nibiru/login?cont=ioana'},
+  {k: 'fara-bilet', label: 'Cont NIBIRU, fără bilet', name: 'Andrei Popescu', email: 'andrei.popescu@example.com', tickets: [], crews: '/crews?cont=fara-bilet'},
+  {k: 'cod', label: 'Fără cont, cu cod de bilet', tickets: [], crews: '/crews'},
+  {k: 'nimic', label: 'Fără cont, fără bilet', tickets: [], crews: '/crews'},
+];
+function showPreset() {
+  const p = PRESETS.find(x => x.k === localStorage.getItem('nibiru-preset')) || PRESETS[0];
+  $('acct').innerHTML = p.name
+    ? `<div class="av">${p.name[0]}</div><div><b>${p.name}</b><small>${p.email}</small><span class="ok">ACTIV</span></div><button class="ib" aria-label="Editează">${ic('pencil')}</button>`
+    : `<div class="av">?</div><div><b>Nu ești conectat</b><small>Intră în cont ca să-ți vezi biletele.</small></div>`;
+  $('tickets').innerHTML = p.tickets.length
+    ? `<b>Ai ${p.tickets.length} ${p.tickets.length === 1 ? 'bilet activ' : 'bilete active'}</b><p>${p.tickets.join(', ')}.</p><a href="#events">Explorează evenimente →</a>`
+    : `<b>Nu ai niciun bilet activ</b><p>Explorează evenimentele NIBIRU și cumpără primul tău bilet.</p><a href="#events">Explorează evenimente →</a>`;
+  $('crewLink').href = p.crews;
+  $('codeLink').style.display = p.name ? 'block' : 'none';
+  $('demo').innerHTML = `<div class="glabel">Demo prezentare: alege situația</div><div class="grp">` + PRESETS.map(x =>
+    `<button class="mrow" data-preset="${x.k}">${ic(x.name ? 'user' : 'lock')}${x.label}${x === p ? '<span class="on">✓</span>' : ''}</button>`).join('') + '</div>';
+}
+showPreset();
+// Switching also signs this phone out of Crews and removes its demo fan, so every preset starts from the beginning.
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-preset]');
+  if (!b) return;
+  await fetch('/api/demo/reset', {method: 'POST'}).catch(() => {});
+  localStorage.setItem('nibiru-preset', b.dataset.preset);
+  showPreset();
+  location.hash = '#home';
+});
 
 // chips + segmented toggles: one active button per [data-group]
 document.addEventListener('click', e => {
