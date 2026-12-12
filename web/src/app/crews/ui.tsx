@@ -1,5 +1,6 @@
 // Shared structure of the Crews screens, styled like the NIBIRU app. No hooks here: used by server and client files.
 import Link from "next/link";
+import BackButton from "./BackButton";
 
 const paths = {
   back: "m15 6-6 6 6 6",
@@ -140,9 +141,9 @@ export function Screen({ step, title, back, action, aside, headerExtra, children
         {step && <ProgressBar step={step} />}
         <header className="pt-4 pb-5 lg:pt-10">
           <div className="flex min-h-11 items-center gap-3">
-            <Link href={back} aria-label="Înapoi" className="grid size-10 shrink-0 place-items-center rounded-full bg-pink text-black transition hover:-translate-x-0.5 hover:scale-110 active:scale-90">
+            <BackButton href={back} className="grid size-10 shrink-0 place-items-center rounded-full bg-pink text-black transition hover:-translate-x-0.5 hover:scale-110 active:scale-90">
               <Icon name="back" />
-            </Link>
+            </BackButton>
             <h1 className="animate-rise min-w-0 flex-1 text-[22px] leading-tight font-bold lg:text-[28px]">{title}</h1>
             {headerExtra}
           </div>
