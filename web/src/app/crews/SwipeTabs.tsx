@@ -4,6 +4,7 @@ import { Children, useEffect, useRef, useState, type ReactNode } from "react";
 // Panels side by side: swipe left/right (or tap a tab) to switch. The box takes the height of the panel on screen,
 // so a short panel doesn't leave the tallest one's empty space under it. overflow-y-hidden: otherwise the taller
 // panels make the box scroll vertically itself, and the mouse wheel over it moves the box instead of the page.
+// min-h: a short panel would shrink the box away from under the pointer/finger, and swiping there does nothing.
 export default function SwipeTabs({ tabs, children }: { tabs: string[]; children: ReactNode }) {
   const panels = Children.toArray(children);
   const box = useRef<HTMLDivElement>(null);
@@ -33,7 +34,7 @@ export default function SwipeTabs({ tabs, children }: { tabs: string[]; children
         </div>
       </nav>
       <div ref={box} onScroll={e => setActive(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
-        className="flex snap-x snap-mandatory items-start overflow-x-auto overflow-y-hidden overscroll-x-contain transition-[height] duration-300 [scrollbar-width:none]"
+        className="flex snap-x snap-mandatory items-start min-h-[calc(100dvh-10rem)] overflow-x-auto overflow-y-hidden overscroll-x-contain transition-[height] duration-300 [scrollbar-width:none]"
         style={{ height }}>
         {panels.map((p, i) => <div key={i} role="tabpanel" className="w-full shrink-0 snap-start snap-always">{p}</div>)}
       </div>
