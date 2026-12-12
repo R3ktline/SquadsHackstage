@@ -143,8 +143,6 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
     const others = w.attendance.filter(a => a.set_id === s.id && a.user_id !== me.id && w.eligible(a.user_id)).map(a => w.fan(a.user_id, s.id));
     return { ...s, match: setMatch(meFan, s.artist_id, others), similar: others.filter(o => score(meFan, o) >= MIN_SCORE).length };
   }).filter(s => s.match > 0).sort((a, b) => b.match - a.match).slice(0, 4);
-  const met = new Set(past.flatMap(c => w.crewMembers(c.crew.id)).filter(uid => uid !== me.id));
-  const stats = [[crews.length, "squad-uri"], [met.size, "oameni cunoscuți"], [w.beenOf.get(me.id)?.size ?? 0, "festivaluri"]] as const;
   const crewCard = ({ set, crew }: (typeof crews)[number]) => {
     const after = isPast(set);
     const [place, ...near] = (label.get(crew.meet_point_id) ?? "").split(", ");
@@ -191,13 +189,6 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
             ))}
           </div>
         </nav>
-      )}
-      {crews.length > 0 && (
-        <dl className="mb-4 grid grid-cols-3 gap-2 text-center">
-          {stats.map(([n, text]) => (
-            <div key={text} className="rounded-2xl bg-card px-2 py-3"><dt className="sr-only">{text}</dt><dd><b className="block text-2xl tabular-nums text-pink">{n}</b><span className="text-[11px] text-muted">{text}</span></dd></div>
-          ))}
-        </dl>
       )}
       <section id="urmatoare" className="scroll-mt-20">
         {hero && <Hero {...hero} place={label.get(hero.crew.meet_point_id) ?? ""} mates={w.crewMembers(hero.crew.id).filter(uid => uid !== me.id).map(uid => ({ id: uid, name: w.userById.get(uid)!.first_name }))} />}
