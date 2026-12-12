@@ -20,6 +20,6 @@ export const fromAccount = (email: string | null) => Object.values(ACCOUNTS).som
 export const ticketedEvents = (email: string | null) =>
   new Set(Object.values(ACCOUNTS).find(a => a.email === email)?.tickets.map(t => t.event) ?? []);
 
-// The artists you came for at those events (pre-selected on the artists screen). Only fans who came in through a NIBIRU account.
+// The headliners of those events: starred and pre-selected on the artists screen. Only fans who came in through a NIBIRU account.
 export const ticketedArtists = (email: string | null) =>
   new Map(Object.values(ACCOUNTS).find(a => a.email === email)?.tickets.flatMap(t => t.artists.map(a => [a, t.event] as const)) ?? []);

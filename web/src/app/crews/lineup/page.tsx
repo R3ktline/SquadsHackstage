@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { loadWorld, requireStep } from "@/lib/crews";
-import { ticketedEvents } from "@/lib/nibiru";
+import { ticketedArtists, ticketedEvents } from "@/lib/nibiru";
 import { MIN_SCORE, score, setMatch } from "@/lib/matching";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { requestCrew } from "../actions";
@@ -16,7 +16,7 @@ export default async function LineupPage() {
     supabaseAdmin().from("sets").select("id, stage, day, start_time, artist_id, artists(name, image_url, event)"),
   ]);
   const meFan = w.fan(me.id);
-  const tickets = ticketedEvents(me.email);
+  const tickets = ticketedEvents(me.email), headliners = ticketedArtists(me.email);
   const rows = (sets ?? []).map(s => {
     const others = w.attendance.filter(a => a.set_id === s.id && a.user_id !== me.id && w.eligible(a.user_id)).map(a => w.fan(a.user_id, s.id));
     const status = w.members.some(m => m.set_id === s.id && m.user_id === me.id) ? "crew"
@@ -33,7 +33,8 @@ export default async function LineupPage() {
       <div className="min-w-0 flex-1">
         <b className="flex items-center gap-1.5 text-[14px]">
           <span className="truncate">{s.artist.name}</span>
-          {s.artist.event && tickets.has(s.artist.event) && <span title={`Ai bilet la ${s.artist.event}`} className="text-[#ffd268]"><Icon name="star" className="size-4 fill-current" /><span className="sr-only">Ai bilet la {s.artist.event}</span></span>}
+          {s.artist.event && tickets.has(s.artist.event) && <span title={`Ai bilet la ${s.artist.event}`} className="text-sky"><Icon name="ticket" className="size-3.5" /><span className="sr-only">Ai bilet la {s.artist.event}</span></span>}
+          {headliners.has(s.artist.name) && <span title="Headliner" className="text-[#ffd268]"><Icon name="star" className="size-4 fill-current" /><span className="sr-only">Headliner</span></span>}
         </b>
         <small className="meta block">{fmtDay(s.day)}, {fmtTime(s.start_time)}</small>
         <small className="meta block">{s.stage}</small>
