@@ -117,7 +117,6 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
           <div className="flex items-center gap-3">
             <Avatar name={set.artist.name} image={set.artist.image_url} size={`size-11 ${after ? "grayscale" : ""}`} />
             <div className="min-w-0 flex-1"><b className="block truncate">{set.artist.name}</b><span className="meta">{fmtDay(set.day)} · {fmtTime(set.start_time)}</span></div>
-            {after && <span className="rounded-full bg-raised px-2.5 py-1 text-xs font-bold text-muted">A fost</span>}
           </div>
           {/* A past meeting is history: say whether the crew stays, or ask. */}
           {after ? (
