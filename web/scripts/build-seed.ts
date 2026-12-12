@@ -42,10 +42,10 @@ for (const s of sets) {
   buildCrews(going, 3).forEach((c, i) => crews.push({ key: `crew-${s.artist_key}-${i}`, artist: s.artist_key, members: c.map(f => f.id) }));
 }
 
-// Tickets to other NIBIRU events in 2027: every other seed fan holds one for each 2027 event of the artists they listen to.
+// Tickets to other NIBIRU events in 2027: every seed fan holds one for each 2027 event of the artists they listen to.
 // Drives "2 din squad au bilet la Galaxia" and the festival passport.
 const eventOf = new Map(artists.map(a => [a.key, a.event]));
-const eventTickets = users.filter((_, i) => i % 2 === 0).flatMap(u =>
+const eventTickets = users.flatMap(u =>
   [...new Set(u.artists.split(';').map(a => eventOf.get(a)).filter(e => e?.endsWith(' 2027')))].map(e => [q(id(u.key)), q(e)]));
 
 const msgRows = messages.flatMap((m, i) => {

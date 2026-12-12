@@ -191,9 +191,10 @@ export async function assignmentRound(setId: string, userId: string) {
 export const isMember = async (crewId: string, userId: string) =>
   Boolean(must(await supabaseAdmin().from("crew_members").select("user_id").eq("crew_id", crewId).eq("user_id", userId).maybeSingle()));
 
-// "După festival" screens (vote, recap, crews that stay). Real date check, or forced on for the demo.
-export const afterFestival = async () =>
-  process.env.DEMO_AFTER_FESTIVAL === "1" || new Date().toISOString().slice(0, 10) > (await getFestival()).end_date;
+// A set is over once its end time has passed (festival time, Bucharest). DEMO_NOW ("2027-08-28 12:00") moves "now"
+// for the demo, so some crews are already past and others still ahead.
+export const isPast = (set: { day: string; end_time: string }) =>
+  `${set.day} ${set.end_time.slice(0, 5)}` < (process.env.DEMO_NOW || new Date().toLocaleString("sv-SE", { timeZone: "Europe/Bucharest" }).slice(0, 16));
 
 // Tickets each fan holds for other NIBIRU events: from event_tickets, plus the demo NIBIRU accounts' tickets.
 export async function eventsOf(userIds: string[]) {

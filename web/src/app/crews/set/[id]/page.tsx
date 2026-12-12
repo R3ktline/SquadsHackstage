@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { afterFestival, loadWorld, requireStep } from "@/lib/crews";
+import { isPast, loadWorld, requireStep } from "@/lib/crews";
 import { ageRange, closestMatches, jaccard } from "@/lib/matching";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { cancelRequest, leaveCrew, requestCrew, voteAgain } from "../../actions";
@@ -14,7 +14,7 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
   const { id } = await params;
   const me = await requireStep("crew");
   const db = supabaseAdmin();
-  const { data: set } = await db.from("sets").select("id, stage, day, start_time, artists(name)").eq("id", id).maybeSingle();
+  const { data: set } = await db.from("sets").select("id, stage, day, start_time, end_time, artists(name)").eq("id", id).maybeSingle();
   if (!set) notFound();
   const w = await loadWorld();
   const artistName = new Map(((await db.from("artists").select("id, name")).data ?? []).map(a => [a.id, a.name]));
@@ -25,9 +25,9 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
 
   if (mine) {
     const crew = w.crews.find(c => c.id === mine.crew_id)!;
-    const [{ data: mp }, after, { data: vote }, { data: kept }] = await Promise.all([
+    const after = isPast(set);
+    const [{ data: mp }, { data: vote }, { data: kept }] = await Promise.all([
       db.from("meet_points").select("label").eq("id", crew.meet_point_id).single(),
-      afterFestival(),
       db.from("crew_votes").select("again").eq("crew_id", crew.id).eq("user_id", me.id).maybeSingle(),
       db.from("crews").select("permanent").eq("id", crew.id).single(),
     ]);

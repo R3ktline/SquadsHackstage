@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { afterFestival, eventsOf, getMe, loadWorld, type Me } from "@/lib/crews";
+import { eventsOf, isPast, getMe, loadWorld, type Me } from "@/lib/crews";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { Avatar, Icon, RuleList, Screen, StatusPill, fmtDay, fmtTime } from "./ui";
 import TicketForm from "./TicketForm";
@@ -79,11 +79,10 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
   if (step < 5) redirect(STEP_URL[step]);
 
   // Set up: the hub with every crew and request.
-  const [w, { data: sets }, { data: mps }, after] = await Promise.all([
+  const [w, { data: sets }, { data: mps }] = await Promise.all([
     loadWorld(),
-    supabaseAdmin().from("sets").select("id, stage, day, start_time, artists(name, image_url)"),
+    supabaseAdmin().from("sets").select("id, stage, day, start_time, end_time, artists(name, image_url)"),
     supabaseAdmin().from("meet_points").select("id, label"),
-    afterFestival(),
   ]);
   const setById = new Map((sets ?? []).map(s => [s.id, { ...s, artist: s.artists as unknown as { name: string; image_url: string | null } }]));
   const label = new Map((mps ?? []).map(m => [m.id, m.label]));
@@ -103,32 +102,34 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
     g.fans.add(uid); g.from.add(set.artist.name);
   }
   const going = [...byEvent].map(([event, g]) => ({ event, n: g.fans.size, from: [...g.from].join(", "), have: mine.has(event) })).sort((a, b) => b.n - a.n);
-  // After the festival the hub has two tabs: your past crews, and where they go next.
+  // Once a crew is past, the hub gets tabs: what's next, past crews, and where your crews go next.
+  const past = crews.filter(c => isPast(c.set)), upcoming = crews.filter(c => !isPast(c.set));
   const { vezi } = await searchParams;
-  const tab = after && crews.length > 0 ? (vezi === "unde" ? "unde" : "trecute") : null;
+  const tab = past.length ? (vezi === "trecute" || vezi === "unde" ? vezi : "acum") : null;
+  const shown = tab === "trecute" ? past : upcoming;
   const waiting = w.attendance.filter(a => a.user_id === me.id && !placed.has(a.set_id)).map(a => setById.get(a.set_id)!);
 
   return (
     <Screen title="Squad-urile tale" back="/app/index.html#home"
       action={<Link href="/crews/lineup" className="btn"><Icon name="plus" className="size-4" />Caută alt squad</Link>}>
-      {!crews.length && !waiting.length && (
+      {tab && (
+        <nav className="mb-4 grid grid-cols-3 gap-1 rounded-full bg-card p-1 text-[13px] font-bold">
+          {([["acum", "/crews", "Următoare"], ["trecute", "/crews?vezi=trecute", "Trecute"], ["unde", "/crews?vezi=unde", "Mai merg și la"]] as const).map(([key, href, text]) => (
+            <Link key={key} href={href} aria-current={tab === key ? "page" : undefined}
+              className={`flex min-h-10 items-center justify-center rounded-full px-1 text-center leading-tight transition ${tab === key ? "bg-pink text-black" : "text-muted hover:text-white"}`}>{text}</Link>
+          ))}
+        </nav>
+      )}
+      {tab !== "trecute" && tab !== "unde" && !upcoming.length && !waiting.length && (
         <div className="card text-center">
           <Icon name="users" className="mx-auto size-8 text-pink" />
           <p className="mt-2 font-bold">Încă nu ai cerut niciun squad</p>
           <p className="mt-1 text-[13px] text-muted">Alege un set din lineup. Te alocăm într-un squad în câteva secunde.</p>
         </div>
       )}
-      {tab && (
-        <nav className="mb-4 grid grid-cols-2 gap-1 rounded-full bg-card p-1 text-[14px] font-bold">
-          {([["trecute", "/crews", "Squad-uri trecute"], ["unde", "/crews?vezi=unde", "Mai merg și la"]] as const).map(([key, href, text]) => (
-            <Link key={key} href={href} aria-current={tab === key ? "page" : undefined}
-              className={`flex min-h-10 items-center justify-center rounded-full transition ${tab === key ? "bg-pink text-black" : "text-muted hover:text-white"}`}>{text}</Link>
-          ))}
-        </nav>
-      )}
       {tab !== "unde" && <>
       <ul className="stagger space-y-3">
-        {crews.map(({ set, crew }) => (
+        {shown.map(({ set, crew }) => { const after = isPast(set); return (
           <li key={crew.id}>
             <Link href={`/crews/set/${set.id}`} className={`lift block rounded-2xl bg-card p-4 ${after ? "opacity-80" : ""}`}>
               <div className="flex items-center gap-3">
@@ -161,7 +162,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
               })()}
             </Link>
           </li>
-        ))}
+        ); })}
       </ul>
       </>}
       {tab === "unde" && (
@@ -181,7 +182,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
                 </span>
                 {g.have
                   ? <span className="text-[13px] text-ok">Ai și tu bilet. Ne vedem acolo!</span>
-                  : <a href="/app/index.html#events" className="btn-outline">Ia bilet și vino cu ei</a>}
+                  : <a href="/app/index.html#events" className="btn"><Icon name="ticket" className="size-4" />Ia bilet și vino cu ei</a>}
               </li>
             ))}
             {/* Between festivals: NIBIRU's own small shows keep crews together. */}
@@ -193,7 +194,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
           </ul>
         </>
       )}
-      {tab !== "unde" && <>
+      {tab !== "unde" && tab !== "trecute" && <>
       <WaitForCrew setIds={waiting.map(s => s.id)} />
       {waiting.length > 0 && <h2 className="section-title">Căutăm squad la</h2>}
       <ul className="stagger space-y-3">

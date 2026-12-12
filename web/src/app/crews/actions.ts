@@ -4,7 +4,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { afterFestival, assignmentRound, claimTicketFor, getLineupIds, getMe, isMember, loadWorld, requireStep, runAssignment } from "@/lib/crews";
+import { assignmentRound, isPast, claimTicketFor, getLineupIds, getMe, isMember, loadWorld, requireStep, runAssignment } from "@/lib/crews";
 import { stays, validCrew } from "@/lib/matching";
 
 export type FormState = { error?: string; values?: Record<string, string> } | undefined;
@@ -111,8 +111,10 @@ export async function leaveCrew(crewId: string) {
 // "Aș mai merge cu ei" after the festival. The vote is never shown to anyone; only whether the crew stays.
 export async function voteAgain(crewId: string, again: boolean) {
   const me = await requireStep("crew");
-  if (!(await afterFestival()) || !(await isMember(crewId, me.id))) return;
+  if (!(await isMember(crewId, me.id))) return;
   const db = supabaseAdmin();
+  const { data: crew } = await db.from("crews").select("sets(day, end_time)").eq("id", crewId).single();
+  if (!isPast(crew!.sets as unknown as { day: string; end_time: string })) return;
   await db.from("crew_votes").upsert({ crew_id: crewId, user_id: me.id, again });
   const [{ data: members }, { data: votes }] = await Promise.all([
     db.from("crew_members").select("user_id, users(is_seed)").eq("crew_id", crewId),
