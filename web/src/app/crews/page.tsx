@@ -91,7 +91,9 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
   const placed = new Set(crews.map(c => c.set.id));
   // Crews that stayed together after the festival, and the other NIBIRU events their members hold tickets for.
   // Counts only, never who: "2 din squad au bilet la Galaxia Festival 2027".
-  const kept = crews.filter(c => c.crew.permanent);
+  // Crews you said "Nu" to: no more asking, and they don't count as yours to follow even if the others stay.
+  const saidNo = new Set((await supabaseAdmin().from("crew_votes").select("crew_id").eq("user_id", me.id).eq("again", false)).data?.map(v => v.crew_id));
+  const kept = crews.filter(c => c.crew.permanent && !saidNo.has(c.crew.id));
   const mates = [...new Set(kept.flatMap(c => w.crewMembers(c.crew.id)))];
   const tickets = mates.length ? await eventsOf(mates) : new Map<string, Set<string>>();
   const mine = tickets.get(me.id) ?? new Set<string>();
@@ -119,7 +121,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
           </div>
           {/* A past meeting is history: say whether the crew stays, or ask. */}
           {after ? (
-            crew.permanent
+            saidNo.has(crew.id) ? null : crew.permanent
               ? <p className="mt-3 flex items-center gap-2 text-[13px] font-bold text-ok"><Icon name="users" className="size-4" />Rămâneți împreună</p>
               : <p className="mt-3 flex items-center gap-2 text-[13px] font-bold text-pink"><Icon name="heart" className="size-4" />Ai mai merge cu ei? Spune-ne</p>
           ) : (

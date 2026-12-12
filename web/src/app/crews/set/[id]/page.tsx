@@ -88,6 +88,7 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
 
         {after && (
           <section className="card mt-8">
+            {vote?.again !== false && <>
             <b className="block text-[17px]">Ai mai merge cu ei?</b>
             <p className="mt-1 text-[13px] text-muted">Votul tău rămâne secret. Dacă destui zic da, squad-ul rămâne împreună și chatul rămâne deschis.</p>
             <div className="mt-3 grid grid-cols-2 gap-2">
@@ -98,6 +99,7 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
               ))}
             </div>
             {kept?.permanent && <p className="mt-3 rounded-xl bg-ok-bg p-3.5 text-[13px] leading-snug text-ok">Squad-ul rămâne împreună. Vă anunțăm când cineva din squad își ia bilet la alt festival.</p>}
+            </>}
             <Link href={`/crews/recap/${crew.id}`} className="btn-quiet mt-3"><Icon name="star" className="size-4" />Recap-ul squad-ului</Link>
           </section>
         )}
