@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The app is opened on 127.0.0.1 (Spotify loopback, cookie host); without this, dev blocks its own JS there: black screen.
+  allowedDevOrigins: ["127.0.0.1"],
   // Classic dynamic rendering: every Crews page reads the signed-in fan's cookies.
   turbopack: {
     rules: {
