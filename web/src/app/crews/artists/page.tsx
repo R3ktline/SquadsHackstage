@@ -39,7 +39,8 @@ export default async function ArtistsPage({ searchParams }: PageProps<"/crews/ar
     <Screen step={me.onboarded ? undefined : 4} title="Ce asculți?" back="/crews/profile">
       {/* target=_top: on desktop the page runs in the phone iframe, where the return from Spotify (cross-site) gets no Lax cookies, so no session. */}
       {note && <Toast><SpotifyLogo />{note}</Toast>}
-      {process.env.SPOTIFY_CLIENT_ID ? (
+      {/* Once Spotify brought artists in, the import button goes away. */}
+      {spotifyGenres.size > 0 ? null : process.env.SPOTIFY_CLIENT_ID ? (
         <a href="/api/spotify/login" target="_top" className="btn-outline mb-3"><SpotifyLogo />Importă din Spotify</a>
       ) : (
         <button type="button" disabled title="Spotify nu e configurat pe acest server" className="btn-outline mb-3 cursor-not-allowed opacity-50"><SpotifyLogo />Importă din Spotify (indisponibil)</button>
