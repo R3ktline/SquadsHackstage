@@ -20,7 +20,7 @@ export default async function SecurityInbox() {
     <>
       <AutoRefresh seconds={4} />
       <h2 className="mb-3 text-lg font-bold">Inbox securitate <span className="text-muted">· {reports.length}</span></h2>
-      {!reports.length && <p className="msg-info">Niciun raport. Rapoartele din chaturile crew-urilor apar aici în câteva secunde.</p>}
+      {!reports.length && <p className="msg-info">Niciun raport. Rapoartele din chaturile squad-urilor apar aici în câteva secunde.</p>}
       <ul className="space-y-3">
         {reports.map(r => (
           <li key={r.id} className="card">
@@ -29,9 +29,9 @@ export default async function SecurityInbox() {
               <time className="text-xs text-muted">{new Date(r.created_at).toLocaleString("ro-RO", { dateStyle: "short", timeStyle: "medium" })}</time>
             </div>
             <p className="mt-1 text-sm text-[#ccc]">
-              Crew {r.crews.id.slice(0, 8)} · {r.crews.sets.artists.name} · {r.crews.sets.stage} · {r.crews.sets.day} {r.crews.sets.start_time.slice(0, 5)}
+              Squad {r.crews.id.slice(0, 8)} · {r.crews.sets.artists.name} · {r.crews.sets.stage} · {r.crews.sets.day} {r.crews.sets.start_time.slice(0, 5)}
             </p>
-            <p className="mt-2 rounded-xl bg-black p-3 text-sm">{r.messages ? `„${r.messages.body}”` : "Raport pentru întregul crew (fără mesaj anume)"}</p>
+            <p className="mt-2 rounded-xl bg-black p-3 text-sm">{r.messages ? `„${r.messages.body}”` : "Raport pentru întregul squad (fără mesaj anume)"}</p>
           </li>
         ))}
       </ul>

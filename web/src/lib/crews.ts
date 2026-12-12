@@ -18,18 +18,27 @@ export const getAuthUserId = cache(async () => {
   return data.user?.id ?? null;
 });
 
+// Artists with a set this year. The rest of the artists table played at past Beach, Please! and NIBIRU events.
+export const getLineupIds = cache(async () =>
+  new Set(must(await supabaseAdmin().from("sets").select("artist_id")).map(s => s.artist_id)));
+
 export const getMe = cache(async () => {
   const id = await getAuthUserId();
   if (!id) return null;
   const db = supabaseAdmin();
-  const [user, picks, festival] = await Promise.all([
+  const [user, picks, festival, lineup, said] = await Promise.all([
     db.from("users").select("*").eq("id", id).maybeSingle().then(must),
     db.from("user_artists").select("artist_id, source").eq("user_id", id).then(must),
     getFestival(),
+    getLineupIds(),
+    db.from("messages").select("id").eq("user_id", id).limit(1).then(must),
   ]);
   if (!user) return null;
   const age = ageOn(user.birth_date, festival.start_date);
-  return { ...user, age, adult: age >= 18, picks: picks as { artist_id: string; source: string }[] };
+  // Only lineup artists (with a set this year) count towards the 3 picks; past artists are wider taste.
+  const lineupPicks = picks.filter(p => lineup.has(p.artist_id)).length;
+  // Onboarded once you've written in a crew chat (the last step): from then on the screens drop the step bars.
+  return { ...user, age, adult: age >= 18, lineupPicks, onboarded: said.length > 0, picks: picks as { artist_id: string; source: string }[] };
 });
 export type Me = NonNullable<Awaited<ReturnType<typeof getMe>>>;
 
@@ -48,7 +57,7 @@ export async function requireStep(step: "profile" | "artists" | "lineup" | "crew
   if (step === "profile") return me;
   if (!me.agreed_conduct || !profileDone(me)) redirect("/crews/profile");
   if (step === "artists") return me;
-  if (me.picks.length < 3) redirect("/crews/artists");
+  if (me.lineupPicks < 3) redirect("/crews/artists");
   return me;
 }
 
@@ -79,7 +88,7 @@ export async function claimTicketFor(code: string, firstName: string, email: str
 // shortcut: loads every fan of the festival per call; fine for a demo with a few hundred fans, query per set beyond that.
 export async function loadWorld() {
   const db = supabaseAdmin();
-  const [festival, users, picks, attendance, crews, members, sets] = await Promise.all([
+  const [festival, users, picks, attendance, crews, members, sets, catalog, spotify] = await Promise.all([
     getFestival(),
     db.from("users").select("id, first_name, birth_date, gender, women_only, party_style, fan_level, verified, agreed_conduct, is_seed").then(must),
     db.from("user_artists").select("user_id, artist_id").then(must),
@@ -87,13 +96,22 @@ export async function loadWorld() {
     db.from("crews").select("id, set_id, size_limit, meet_time, meet_point_id").then(must),
     db.from("crew_members").select("crew_id, user_id, set_id, joined_at").then(must),
     db.from("sets").select("id, artist_id").then(must),
+    db.from("artists").select("id, genre").then(must),
+    db.from("user_spotify_artists").select("user_id, spotify_id").then(must),
   ]);
   const artistOfSet = new Map(sets.map(s => [s.id, s.artist_id]));
-  const artistsOf = new Map<string, Set<string>>();
+  // artistsOf: lineup picks (full weight). tasteOf: past artists, their genres and Spotify artists outside the catalog
+  // (counts less, see TASTE_WEIGHT). Lineup picks add no genre, so cross-genre fans still stay under MIN_SCORE.
+  const inLineup = new Set(sets.map(s => s.artist_id));
+  const genreOf = new Map(catalog.map(a => [a.id, a.genre]));
+  const artistsOf = new Map<string, Set<string>>(), tasteOf = new Map<string, Set<string>>();
+  const add = (m: Map<string, Set<string>>, user: string, v: string) => (m.get(user) ?? m.set(user, new Set()).get(user)!).add(v);
   for (const p of picks) {
-    if (!artistsOf.has(p.user_id)) artistsOf.set(p.user_id, new Set());
-    artistsOf.get(p.user_id)!.add(p.artist_id);
+    if (inLineup.has(p.artist_id)) { add(artistsOf, p.user_id, p.artist_id); continue; }
+    add(tasteOf, p.user_id, p.artist_id);
+    add(tasteOf, p.user_id, `g:${genreOf.get(p.artist_id)}`);
   }
+  for (const s of spotify) add(tasteOf, s.user_id, `sp:${s.spotify_id}`);
   const userById = new Map(users.map(u => [u.id as string, u]));
   const goingAt = new Map(attendance.map(a => [`${a.user_id}:${a.set_id}`, Date.parse(a.created_at)]));
   const womenOnlyAt = new Map(attendance.map(a => [`${a.user_id}:${a.set_id}`, a.women_only]));
@@ -103,12 +121,12 @@ export async function loadWorld() {
   const fan = (id: string, setId = ""): Fan => {
     const u = userById.get(id)!;
     const f: Fan = {
-      id, artists: artistsOf.get(id) ?? new Set(), goingAt: goingAt.get(`${id}:${setId}`) ?? 0, age: age(id),
+      id, artists: artistsOf.get(id) ?? new Set(), taste: tasteOf.get(id), goingAt: goingAt.get(`${id}:${setId}`) ?? 0, age: age(id),
       gender: (u.gender ?? "x") as Gender, womenOnly: u.gender === "f" && (womenOnlyAt.get(`${id}:${setId}`) ?? u.women_only), party: (u.party_style ?? "chill") as Fan["party"], fanLevel: u.fan_level ?? 3,
     };
     return artistOfSet.has(setId) ? atEvent(f, artistOfSet.get(setId)!) : f;
   };
-  // Who may be matched: verified ticket, 18+, agreed to the code of conduct, profile and 3+ artists.
+  // Who may be matched: verified ticket, 18+, agreed to the code of conduct, profile and 3+ lineup artists.
   const eligible = (id: string) => {
     const u = userById.get(id);
     return Boolean(u?.verified && u.agreed_conduct && profileDone(u) && age(id) >= 18 && (artistsOf.get(id)?.size ?? 0) >= 3);

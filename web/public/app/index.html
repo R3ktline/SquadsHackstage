@@ -133,7 +133,7 @@ button.mrow{width:100%;background:none;border:0;border-bottom:1px solid var(--li
 .legal{border-bottom:1px solid var(--line);padding:22px 0 14px}
 .legal a{display:block;font-size:9.6px;font-weight:500;color:#aaa;margin-bottom:12px}
 
-/* Entry point for NIBIRU Crews (the real flow lives at /crews) */
+/* Entry point for NIBIRU Squad (the real flow lives at /crews) */
 .crew-cta{margin-top:14px;padding:18px;background:linear-gradient(135deg,#2c1428,#000 70%)}
 .crew-cta .new{display:inline-block;margin:0 0 8px;font-size:8.5px;font-weight:700;padding:3px 8px;vertical-align:0}
 .crew-cta h3{font-size:15px;line-height:1.25;padding:0}
@@ -223,15 +223,15 @@ nav::after{content:"";position:absolute;bottom:5px;left:50%;translate:-50%;width
         <a class="btn o" href="#events">Vezi evenimentele <svg class="i"><use href="#arrow"/></svg></a>
       </div>
 
-      <!-- NEW FEATURE: entry point for NIBIRU Crews (opens the real app at /crews) -->
+      <!-- NEW FEATURE: entry point for NIBIRU Squad (opens the real app at /crews) -->
       <div class="cta crew-cta" style="--c:var(--pink)">
-        <div class="t"><div><span class="new">NOU</span><h3>Vii singur?<br>Găsește-ți crew-ul</h3></div><span class="ib"><svg class="i"><use href="#users"/></svg></span></div>
+        <div class="t"><div><span class="new">NOU</span><h3>Vii singur?<br>Găsește-ți squad-ul</h3></div><span class="ib"><svg class="i"><use href="#users"/></svg></span></div>
         <ul>
           <li><svg class="i"><use href="#users"/></svg>Grupuri mici de fani cu același gust</li>
           <li><svg class="i"><use href="#pin"/></svg>Vă întâlniți într-un loc sigur</li>
         </ul>
         <!-- Signed in to the NIBIRU account: Crews skips the rules and login screens (demo stand-in for single sign-on). -->
-        <a class="btn" id="crewLink" href="/api/nibiru/login">Găsește-ți crew-ul <svg class="i"><use href="#arrow"/></svg></a>
+        <a class="btn" id="crewLink" href="/api/nibiru/login">Găsește-ți squad-ul <svg class="i"><use href="#arrow"/></svg></a>
       </div>
 
       <div class="sh"><h2>Program Nibiru</h2><a href="#calendar">Vezi tot programul →</a></div>
@@ -301,7 +301,7 @@ nav::after{content:"";position:absolute;bottom:5px;left:50%;translate:-50%;width
   <nav>
     <a href="#home"><svg class="i"><use href="#home"/></svg><span>Acasă</span></a>
     <!-- Crews: picks up where you left off (onboarding step or your crews); the href follows the demo preset. -->
-    <a id="crewTab" href="/api/nibiru/login" aria-label="Crew"><svg class="i"><use href="#users"/></svg><span>Crew</span></a>
+    <a id="crewTab" href="/api/nibiru/login" aria-label="Squad"><svg class="i"><use href="#users"/></svg><span>Squad</span></a>
     <a href="#events"><svg class="i"><use href="#ticket"/></svg><span>Evenimente</span></a>
     <a href="#map"><svg class="i"><use href="#pin"/></svg><span>Hartă</span></a>
     <a href="#calendar"><svg class="i"><use href="#cal"/></svg><span>Program</span></a>
@@ -310,6 +310,8 @@ nav::after{content:"";position:absolute;bottom:5px;left:50%;translate:-50%;width
 </div>
 
 <script>
+// Opened from inside the Crews phone frame: take over the whole tab, this page draws its own phone.
+if (self !== top) top.location.href = location.href;
 const ic = (n, c = '') => `<svg class="i ${c}"><use href="#${n}"/></svg>`;
 const $ = id => document.getElementById(id);
 

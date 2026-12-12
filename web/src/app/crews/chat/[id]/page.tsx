@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { isMember, requireStep } from "@/lib/crews";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { Screen, fmtTime } from "../../ui";
+import { Screen } from "../../ui";
 import Chat from "./Chat";
 import ReportButton from "./ReportButton";
 
@@ -11,7 +11,7 @@ export default async function ChatPage({ params }: PageProps<"/crews/chat/[id]">
   if (!(await isMember(id, me.id))) notFound();
   const db = supabaseAdmin();
   const [{ data: crew }, { data: members }, { data: messages }] = await Promise.all([
-    db.from("crews").select("meet_time, set_id, sets(stage, artists(name))").eq("id", id).single(),
+    db.from("crews").select("set_id, sets(stage, artists(name))").eq("id", id).single(),
     db.from("crew_members").select("user_id, users(first_name)").eq("crew_id", id),
     db.from("messages").select("id, user_id, body, created_at").eq("crew_id", id).order("created_at").limit(200),
   ]);
@@ -19,9 +19,8 @@ export default async function ChatPage({ params }: PageProps<"/crews/chat/[id]">
   // First names only; past members' messages show as "Fost membru".
   const names = Object.fromEntries((members ?? []).map(m => [m.user_id, (m.users as unknown as { first_name: string }).first_name]));
   return (
-    <Screen step={7} title={`Crew ${set.artists.name}`} back={`/crews/set/${crew!.set_id}`}
-      subtitle={`Vă vedeți la ${fmtTime(crew!.meet_time)}, ${set.stage}. Doar chat de grup.`}
-      headerExtra={<ReportButton crewId={id} messageId={null} label="Raportează crew-ul" big />}>
+    <Screen step={me.onboarded ? undefined : 7} title={`Squad ${set.artists.name}`} back={`/crews/set/${crew!.set_id}`}
+      headerExtra={<ReportButton crewId={id} messageId={null} label="Raportează squad-ul" big />}>
       <Chat crewId={id} meId={me.id} names={names} initial={messages ?? []} />
     </Screen>
   );

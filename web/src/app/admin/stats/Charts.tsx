@@ -30,7 +30,7 @@ export default function Charts({ topArtists, byDay, crewsByStage }: {
         </ResponsiveContainer>
       </Panel>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Panel title="Fani solo pe zile" note="% din fanii solo care cer un crew în ziua respectivă">
+        <Panel title="Fani solo pe zile" note="% din fanii solo care cer un squad în ziua respectivă">
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={byDay} margin={{ top: 20 }}>
               <CartesianGrid vertical={false} stroke={GRID} />
@@ -41,13 +41,13 @@ export default function Charts({ topArtists, byDay, crewsByStage }: {
             </BarChart>
           </ResponsiveContainer>
         </Panel>
-        <Panel title="Crew-uri pe scenă" note="Numărul de crew-uri formate la fiecare scenă">
+        <Panel title="Squad-uri pe scenă" note="Numărul de squad-uri formate la fiecare scenă">
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={crewsByStage} margin={{ top: 20 }}>
               <CartesianGrid vertical={false} stroke={GRID} />
               <XAxis dataKey="stage" tick={AXIS} axisLine={false} tickLine={false} />
               <YAxis hide />
-              <Tooltip {...tooltip} formatter={v => [`${v} crew-uri`, ""]} />
+              <Tooltip {...tooltip} formatter={v => [`${v} squad-uri`, ""]} />
               <Bar dataKey="crews" fill="#bfe0fa" radius={[6, 6, 0, 0]}><LabelList dataKey="crews" position="top" fill="#ddd" fontSize={12} /></Bar>
             </BarChart>
           </ResponsiveContainer>

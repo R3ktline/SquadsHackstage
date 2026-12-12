@@ -7,6 +7,7 @@ import { requestCrew } from "../actions";
 import { Avatar, Icon, Screen, StatusPill, fans, fmtDay, fmtTime } from "../ui";
 import SubmitButton from "../SubmitButton";
 import WaitForCrew from "../set/[id]/WaitForCrew";
+import SetSearch from "./SetSearch";
 
 export default async function LineupPage() {
   const me = await requireStep("lineup");
@@ -27,7 +28,7 @@ export default async function LineupPage() {
   const rest = rows.filter(r => !top.includes(r));
 
   const row = (s: (typeof rows)[number], featured = false) => (
-    <li key={s.id} className={`flex items-center gap-3 rounded-2xl p-3 ${featured ? "border-[1.5px] border-pink/50 bg-[#1d1219]" : "bg-card"}`}>
+    <li key={s.id} data-search={`${s.artist.name} ${s.stage}`.toLowerCase()} className={`flex items-center gap-3 rounded-2xl p-3 ${featured ? "border-[1.5px] border-pink/50 bg-[#1d1219]" : "bg-card"}`}>
       <Avatar name={s.artist.name} image={s.artist.image_url} size={featured ? "size-14" : "size-12"} />
       <div className="min-w-0 flex-1">
         <b className="flex items-center gap-1.5 text-[14px]">
@@ -46,22 +47,22 @@ export default async function LineupPage() {
         <Link href={`/crews/set/${s.id}`} className="flex min-h-11 items-center"><StatusPill status={s.status as "crew" | "waiting"} /></Link>
       ) : (
         <form action={requestCrew.bind(null, s.id)}>
-          <SubmitButton pendingLabel="" className="flex min-h-11 items-center gap-2 rounded-full bg-pink px-4 text-xs font-bold text-black transition active:scale-95 disabled:opacity-60">Vreau crew</SubmitButton>
+          <SubmitButton pendingLabel="" className="flex min-h-11 items-center gap-2 rounded-full bg-pink px-4 text-xs font-bold text-black transition active:scale-95 disabled:opacity-60">Vreau squad</SubmitButton>
         </form>
       )}
     </li>
   );
 
   return (
-    <Screen step={me.adult ? 5 : undefined} title="Alege seturile" back="/crews"
-      subtitle={me.adult ? "Apasă „Vreau crew” la concertele unde vrei companie. Te alocăm într-un crew în câteva secunde." : undefined}>
+    <Screen step={me.adult && !me.onboarded ? 5 : undefined} title="Alege seturile" back="/crews">
+      <SetSearch />
       <WaitForCrew setIds={rows.filter(r => r.status === "waiting").map(r => r.id)} />
-      {!me.adult && <p className="msg-bad mb-4">Ai sub 18 ani: poți vedea lineup-ul, dar nu poți intra într-un crew.</p>}
+      {!me.adult && <p className="msg-bad mb-4">Ai sub 18 ani: poți vedea lineup-ul, dar nu poți intra într-un squad.</p>}
       {me.adult && top.length > 0 && (
         <>
-          <h2 className="section-title mt-0">Recomandate pentru tine</h2>
+          <h2 data-hide-on-search className="section-title mt-0">Recomandate pentru tine</h2>
           <ul className="space-y-2.5">{top.map(s => row(s, true))}</ul>
-          <h2 className="section-title">Tot lineup-ul</h2>
+          <h2 data-hide-on-search className="section-title">Tot lineup-ul</h2>
         </>
       )}
       <ul className="space-y-2.5">{rest.map(s => row(s))}</ul>

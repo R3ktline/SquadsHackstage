@@ -32,7 +32,7 @@ export default async function Stats() {
   for (const c of w.crews) { const stage = setById.get(c.set_id)?.stage ?? "?"; stageCounts.set(stage, (stageCounts.get(stage) ?? 0) + 1); }
   const crewsByStage = [...stageCounts].map(([stage, crews]) => ({ stage, crews }));
 
-  const kpis = [["Fani solo verificați", fans.length], ["Crew-uri formate", w.crews.length], ["În crew-uri", new Set(w.members.map(m => m.user_id)).size], ["Rapoarte", reports ?? 0]];
+  const kpis = [["Fani solo verificați", fans.length], ["Squad-uri formate", w.crews.length], ["În squad-uri", new Set(w.members.map(m => m.user_id)).size], ["Rapoarte", reports ?? 0]];
   return (
     <>
       <h2 className="mb-3 text-lg font-bold">Audiența solo</h2>

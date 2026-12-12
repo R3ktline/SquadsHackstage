@@ -1,6 +1,6 @@
 // Waiting for a crew, drawn as a radar: a sweeping beam and sonar rings from "Tu", the closest matches on a near,
 // glowing orbit with their % in common, everyone else drifting the other way on the outer orbit.
-import { Avatar } from "../../ui";
+import { Avatar, userAvatar } from "../../ui";
 
 type Dot = { id: string; name: string; pct?: number };
 
@@ -16,8 +16,8 @@ function Ring({ dots, radius, seconds, reverse, near }: { dots: Dot[]; radius: n
             <span className="block -translate-x-1/2 -translate-y-1/2">
               <span className="block animate-orbit" style={keep}>
                 <span className="relative block animate-pop" style={{ animationDelay: `${i * 140}ms` }}>
-                  <Avatar name={d.name} size={near ? "size-12" : "size-9"}
-                    className={near ? "shadow-[0_0_24px_4px_#f2a7d866] ring-2 ring-pink" : "opacity-60 grayscale-[40%]"} />
+                  <Avatar name={d.name} image={userAvatar(d.id)} size={near ? "size-12" : "size-9"}
+                    className={near ? "shadow-[0_0_24px_4px_#f2a7d866] ring-2 ring-white" : "opacity-60 grayscale-[40%] ring-2 ring-white"} />
                   {d.pct !== undefined && (
                     <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-black px-1.5 text-[11px] font-bold text-pink ring-1 ring-pink/60">{d.pct}%</span>
                   )}
@@ -39,8 +39,9 @@ export default function MatchRadar({ near, far }: { near: Dot[]; far: Dot[] }) {
       <span className="absolute inset-0 animate-orbit rounded-full [background:conic-gradient(from_0deg,transparent_0deg,transparent_290deg,#9b85e655_345deg,#f2a7d8aa_360deg)] [mask:radial-gradient(circle,#000_0,#000_70%,transparent_71%)]"
         style={{ animationDuration: "3.2s" }} />
       {[0, 1, 2].map(i => <span key={i} className="absolute size-24 animate-ripple rounded-full border-2 border-pink/70" style={{ animationDelay: `${i * 0.9}s` }} />)}
-      <Ring dots={far} radius={128} seconds={40} reverse />
-      <Ring dots={near} radius={76} seconds={16} near />
+      {/* keyed on who's in it: a newcomer's counter-spin must restart together with its ring, or the faces tilt */}
+      <Ring key={far.map(d => d.id).join()} dots={far} radius={128} seconds={40} reverse />
+      <Ring key={near.map(d => d.id).join()} dots={near} radius={76} seconds={16} near />
       <span className="relative z-10 grid size-20 animate-glow place-items-center rounded-full bg-pink text-lg font-bold text-black">Tu</span>
     </div>
   );

@@ -24,7 +24,7 @@ export default function WaitForCrew({ setIds, seconds = 4, bar = false }: { setI
   if (!bar) return null;
   return (
     <div className="mt-5" aria-live="polite">
-      <p className="mb-1.5 text-center text-xs text-muted">{slow ? "Așteptăm să mai vină fani potriviți cu tine…" : "Te potrivim cu cineva…"}</p>
+      <p className="mb-2 text-center text-[13px] text-[#c8c8c8]">{slow ? "Așteptăm să mai vină fani potriviți cu tine…" : "Te potrivim cu cineva…"}</p>
       <div className="h-1 overflow-hidden rounded-full bg-line">
         <div key={round} className="h-full origin-left animate-[fill_linear_both] rounded-full bg-lilac" style={{ animationDuration: `${seconds}s` }} />
       </div>

@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "artists": {
                   Row: {
-                    "genre": string,"id": string,"image_url": string | null,"name": string,"spotify_id": string | null
+                    "event": string | null,"genre": string,"id": string,"image_url": string | null,"name": string,"spotify_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "genre": string,"id"?: string,"image_url"?: string | null,"name": string,"spotify_id"?: string | null
+                    "event"?: string | null,"genre": string,"id"?: string,"image_url"?: string | null,"name": string,"spotify_id"?: string | null
                   }
                   Update: {
-                    "genre"?: string,"id"?: string,"image_url"?: string | null,"name"?: string,"spotify_id"?: string | null
+                    "event"?: string | null,"genre"?: string,"id"?: string,"image_url"?: string | null,"name"?: string,"spotify_id"?: string | null
                   }
                   Relationships: [
                     
@@ -285,6 +285,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "user_artists_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"user_spotify_artists": {
+                  Row: {
+                    "name": string,"spotify_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "name": string,"spotify_id": string,"user_id": string
+                  }
+                  Update: {
+                    "name"?: string,"spotify_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "user_spotify_artists_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "users"

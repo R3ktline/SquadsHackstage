@@ -4,7 +4,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { assignmentRound, claimTicketFor, getMe, isMember, loadWorld, requireStep, runAssignment } from "@/lib/crews";
+import { assignmentRound, claimTicketFor, getLineupIds, getMe, isMember, loadWorld, requireStep, runAssignment } from "@/lib/crews";
 import { validCrew } from "@/lib/matching";
 
 export type FormState = { error?: string; values?: Record<string, string> } | undefined;
@@ -34,26 +34,26 @@ export async function saveProfile(_: FormState, form: FormData): Promise<FormSta
   if (!["f", "m", "x"].includes(gender)) return { error: "Alege o opțiune la gen." };
   if (!["chill", "activ"].includes(party)) return { error: "Alege ce fel de petrecăreț ești." };
   if (!Number.isInteger(fanLevel) || fanLevel < 1 || fanLevel > 5) return { error: "Alege cât de mare fan ești (1–5)." };
-  if (womenOnly && gender !== "f") return { error: "Crew-urile doar cu femei sunt disponibile doar pentru femei." };
-  if (!me.agreed_conduct && form.get("agree") !== "on") return { error: "Bifează că accepți regulile crew-urilor." };
+  if (womenOnly && gender !== "f") return { error: "Squad-urile doar cu femei sunt disponibile doar pentru femei." };
+  if (!me.agreed_conduct && form.get("agree") !== "on") return { error: "Bifează că accepți regulile squad-urilor." };
   await supabaseAdmin().from("users").update({ gender, party_style: party, fan_level: fanLevel, women_only: womenOnly, agreed_conduct: true }).eq("id", me.id);
-  redirect(me.picks.length >= 3 ? "/crews/lineup" : "/crews/artists");
+  redirect(me.lineupPicks >= 3 ? "/crews/lineup" : "/crews/artists");
 }
 
 export async function saveArtists(_: FormState, form: FormData): Promise<FormState> {
   const me = await requireStep("artists");
   const ids = [...new Set(form.getAll("artist").map(String))];
-  if (ids.length < 3) return { error: "Alege cel puțin 3 artiști." };
   const db = supabaseAdmin();
-  const { data: known } = await db.from("artists").select("id").in("id", ids);
+  const [{ data: known }, lineup] = await Promise.all([db.from("artists").select("id").in("id", ids), getLineupIds()]);
   if ((known?.length ?? 0) !== ids.length) return { error: "Unul dintre artiști nu mai există. Reîncarcă pagina." };
+  if (ids.filter(id => lineup.has(id)).length < 3) return { error: "Alege cel puțin 3 artiști din lineup-ul de anul acesta." };
   const fromSpotify = new Set(me.picks.filter(p => p.source === "spotify").map(p => p.artist_id));
   await db.from("user_artists").delete().eq("user_id", me.id);
   await db.from("user_artists").insert(ids.map(artist_id => ({ user_id: me.id, artist_id, source: fromSpotify.has(artist_id) ? "spotify" : "picked" })));
   redirect("/crews/lineup");
 }
 
-// "Vreau crew" for a set: the fan joins the waiting list; the waiting screen then runs assignment rounds.
+// "Vreau squad" for a set: the fan joins the waiting list; the waiting screen then runs assignment rounds.
 export async function requestCrew(setId: string) {
   const me = await requireStep("crew");
   if (!me.adult) return;

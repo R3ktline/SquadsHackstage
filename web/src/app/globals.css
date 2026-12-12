@@ -58,3 +58,5 @@ body { background: #000; color: #fff; -webkit-font-smoothing: antialiased; }
 }
 
 @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.framed .crews-app { display: none; }
+.in-phone { scrollbar-width: none; }

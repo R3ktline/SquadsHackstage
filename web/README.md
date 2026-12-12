@@ -81,6 +81,13 @@ Each phone shows "Te căutăm un crew…" for a few seconds, then "Ți-am găsit
   their own crews; everything that decides trust runs on the server with the secret key.
 - Seed: edit `seed/*.csv` (swap the placeholder artists for the real lineup), then
   `npm run seed:build && npm run db:reset`. Seed crews keep one seat free for live demo users.
+- `seed/artists.csv` also holds past Beach, Please! (2022–2026) and NIBIRU 2026 artists; `event` is the festival
+  (this year's, or the most recent past one) and groups the artist picker. An artist without a row in
+  `sets.csv` does not play this year: pickable and matched from Spotify as wider taste, but not one of the 3 required picks.
+- Artist photos and Spotify IDs: `node --env-file=.env.local scripts/fetch-artist-images.ts` fills rows without a photo
+  (exact name match, saved to `public/artists/`), then `npm run seed:build`. Check the photos: a same-name artist can slip in.
+- Spotify artists outside the catalog go to `user_spotify_artists` and count, at lower weight, in matching
+  (`TASTE_WEIGHT` in `src/lib/matching.ts`). Development Mode apps get no genres from Spotify, so genres come from the catalog.
 - After a schema change: `npm run db:types` regenerates `src/lib/supabase/types.ts`.
 
 ## Cloud / Vercel
@@ -100,6 +107,6 @@ Each phone shows "Te căutăm un crew…" for a few seconds, then "Ți-am găsit
 ## What is faked (say it in the pitch)
 
 - Tickets are a table of demo codes; in production this connects to the ticketing system.
-- Artists marked "(placeholder)", set times and stages are demo data.
+- The 2027 lineup, set times and stages are demo data (real artists, not an announced lineup).
 - Spotify apps in Development Mode allow 5 test users.
 - The service worker (production builds only) keeps the last crew page and meet point available offline.

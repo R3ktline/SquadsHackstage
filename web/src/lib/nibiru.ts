@@ -5,11 +5,11 @@ type Account = { first_name: string; email: string; gender: "f" | "m"; code?: st
 // Keys match the presets in the NIBIRU app mock (Profil > Demo prezentare). No code: takes a free NIB-10xx ticket.
 export const ACCOUNTS: Record<string, Account> = {
   andrei: { first_name: "Andrei", email: "andrei.popescu@example.com", gender: "m", tickets: [
-    { event: "K-Pop Days 2027", artists: ["Taemin", "K-pop A (placeholder)", "K-pop B (placeholder)"] },
+    { event: "K-Pop Days 2027", artists: ["Taemin", "JEON SOMI", "EVERGLOW"] },
     { event: "Galaxia Festival 2027", artists: ["DJ Snake", "Black Coffee"] },
   ] },
   maria: { first_name: "Maria", email: "maria.ionescu@example.com", gender: "f", tickets: [
-    { event: "STARDUST 2027", artists: ["Becky G", "Ozuna", "Latin A (placeholder)"] },
+    { event: "STARDUST 2027", artists: ["Becky G", "Ozuna", "Anitta"] },
   ] },
   ioana: { first_name: "Ioana", email: "ioana.dumitru@example.com", gender: "f", code: "NIB-17", tickets: [] },
 };

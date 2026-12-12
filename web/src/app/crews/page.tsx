@@ -6,13 +6,13 @@ import { Avatar, Icon, RuleList, Screen, StatusPill, fmtDay, fmtTime } from "./u
 import TicketForm from "./TicketForm";
 import WaitForCrew from "./set/[id]/WaitForCrew";
 
-const nextStep = (me: Me) => (!me.agreed_conduct || !me.gender ? 3 : me.picks.length < 3 ? 4 : 5);
+const nextStep = (me: Me) => (!me.agreed_conduct || !me.gender ? 3 : me.lineupPicks < 3 ? 4 : 5);
 const STEP_URL = ["", "/crews", "/crews?pas=bilet", "/crews/profile", "/crews/artists", "/crews/lineup"];
 
 const HOW = [
   ["ticket", "Te conectezi cu biletul", "Doar deținătorii de bilet, 18+."],
-  ["music", "Alegi ce asculți și seturile", "Spui la ce concerte vrei crew."],
-  ["users", "Primești crew-ul în câteva secunde", "3–5 fani cu gusturi apropiate, un loc de întâlnire public și un chat de grup."],
+  ["music", "Alegi ce asculți și seturile", "Spui la ce concerte vrei squad."],
+  ["users", "Primești squad-ul în câteva secunde", "3–5 fani cu gusturi apropiate, un loc de întâlnire public și un chat de grup."],
 ] as const;
 
 export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
@@ -29,7 +29,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
       );
     }
     return (
-      <Screen step={1} title="Găsește-ți crew-ul" back="/app/index.html#home"
+      <Screen step={1} title="Găsește-ți squad-ul" back="/app/index.html#home"
         subtitle="Vii singur la festival? Te punem într-un grup mic de fani care ascultă aceeași muzică."
         action={<Link href="/crews?pas=bilet" className="btn"><Icon name="check" className="size-4" />Accept regulile, continuă</Link>}
         actionHint="Urmează: te conectezi cu biletul.">
@@ -48,7 +48,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
             </li>
           ))}
         </ol>
-        <h2 className="section-title">Regulile crew-urilor</h2>
+        <h2 className="section-title">Regulile squad-urilor</h2>
         <RuleList />
       </Screen>
     );
@@ -56,9 +56,9 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
 
   if (!me.adult) {
     return (
-      <Screen step={1} title="Crew-urile sunt doar pentru 18+" back="/app/index.html#home"
+      <Screen step={1} title="Squad-urile sunt doar pentru 18+" back="/app/index.html#home"
         action={<Link href="/crews/lineup" className="btn">Vezi lineup-ul</Link>}>
-        <p className="msg-bad">Biletul tău arată că ai sub 18 ani. Poți vedea lineup-ul, dar nu poți intra într-un crew.</p>
+        <p className="msg-bad">Biletul tău arată că ai sub 18 ani. Poți vedea lineup-ul, dar nu poți intra într-un squad.</p>
       </Screen>
     );
   }
@@ -81,16 +81,15 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
   const waiting = w.attendance.filter(a => a.user_id === me.id && !placed.has(a.set_id)).map(a => setById.get(a.set_id)!);
 
   return (
-    <Screen title="Crew-urile tale" back="/app/index.html#home" subtitle={`Salut, ${me.first_name}! Aici vezi tot ce ai cerut.`}
-      action={<Link href="/crews/lineup" className="btn"><Icon name="plus" className="size-4" />Cere crew la alt set</Link>}>
+    <Screen title="Squad-urile tale" back="/app/index.html#home"
+      action={<Link href="/crews/lineup" className="btn"><Icon name="plus" className="size-4" />Caută alt squad</Link>}>
       {!crews.length && !waiting.length && (
         <div className="card text-center">
           <Icon name="users" className="mx-auto size-8 text-pink" />
-          <p className="mt-2 font-bold">Încă nu ai cerut niciun crew</p>
-          <p className="mt-1 text-[13px] text-muted">Alege un set din lineup. Te alocăm într-un crew în câteva secunde.</p>
+          <p className="mt-2 font-bold">Încă nu ai cerut niciun squad</p>
+          <p className="mt-1 text-[13px] text-muted">Alege un set din lineup. Te alocăm într-un squad în câteva secunde.</p>
         </div>
       )}
-      {crews.length > 0 && <h2 className="section-title mt-0">Ai crew la</h2>}
       <ul className="space-y-3">
         {crews.map(({ set, crew }) => (
           <li key={crew.id}>
@@ -98,15 +97,31 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
               <div className="flex items-center gap-3">
                 <Avatar name={set.artist.name} image={set.artist.image_url} size="size-11" />
                 <div className="min-w-0 flex-1"><b className="block truncate">{set.artist.name}</b><span className="text-xs text-muted">{fmtDay(set.day)}, {fmtTime(set.start_time)}</span></div>
-                <StatusPill status="crew" />
               </div>
-              <p className="mt-3 flex items-start gap-2 text-[13px] text-sky"><Icon name="pin" className="mt-0.5 size-4" />Întâlnire la {fmtTime(crew.meet_time)}: {label.get(crew.meet_point_id)}</p>
+              {(() => {
+                const [place, ...near] = (label.get(crew.meet_point_id) ?? "").split(", ");
+                return (
+                  <div className="mt-4 flex items-stretch gap-4 rounded-xl bg-raised p-3">
+                    <div className="shrink-0 text-center">
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted">Ne vedem la</span>
+                      <b className="block text-[28px] leading-tight tabular-nums">{fmtTime(crew.meet_time)}</b>
+                    </div>
+                    <div className="flex min-w-0 items-center gap-2 border-l border-line pl-4">
+                      <Icon name="pin" className="size-5 shrink-0" />
+                      <div className="min-w-0">
+                        <b className="block text-[16px] leading-snug">{place}</b>
+                        {near.length > 0 && <span className="block text-[13px] text-muted">{near.join(", ")}</span>}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
             </Link>
           </li>
         ))}
       </ul>
       <WaitForCrew setIds={waiting.map(s => s.id)} />
-      {waiting.length > 0 && <h2 className="section-title">Căutăm crew la</h2>}
+      {waiting.length > 0 && <h2 className="section-title">Căutăm squad la</h2>}
       <ul className="space-y-3">
         {waiting.map(set => (
           <li key={set.id}>
@@ -118,10 +133,13 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
           </li>
         ))}
       </ul>
-      <p className="mt-6 flex flex-wrap gap-x-4 text-sm">
-        <Link href="/crews/artists" className="btn-quiet px-0">Schimbă artiștii</Link>
-        <Link href="/crews/profile" className="btn-quiet px-0">Schimbă profilul</Link>
-      </p>
+      <nav className="mt-6 grid grid-cols-2 gap-3">
+        {([["/crews/artists", "music", "Schimbă artiștii"], ["/crews/profile", "user", "Schimbă profilul"]] as const).map(([href, icon, text]) => (
+          <Link key={href} href={href} className="flex min-h-12 items-center gap-2.5 rounded-xl bg-card px-4 text-[15px] font-medium transition hover:bg-raised active:scale-[.98]">
+            <Icon name={icon} className="size-5 shrink-0 text-pink" />{text}
+          </Link>
+        ))}
+      </nav>
     </Screen>
   );
 }

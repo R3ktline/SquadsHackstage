@@ -48,14 +48,14 @@ export const STEPS = [
   { name: "Bilet", what: "Te conectezi cu biletul; vârsta (18+) o luăm de pe el." },
   { name: "Despre tine", what: "Gen, stil de petrecere și cât de fan ești." },
   { name: "Artiști", what: "Cel puțin 3 artiști pe care îi asculți." },
-  { name: "Lineup", what: "Alegi la ce seturi vrei crew." },
-  { name: "Crew", what: "Te alocăm într-un grup de 3–5 fani, cu loc de întâlnire." },
+  { name: "Lineup", what: "Alegi la ce seturi vrei squad." },
+  { name: "Squad", what: "Te alocăm într-un grup de 3–5 fani, cu loc de întâlnire." },
   { name: "Chat", what: "Vă salutați și vă vedeți la punctul de întâlnire." },
 ];
 
 // The code of conduct, shown in full before anyone can be matched.
 const RULES = [
-  ["users", "Respect pentru toți membrii crew-ului, indiferent de gusturi."],
+  ["users", "Respect pentru toți membrii squad-ului, indiferent de gusturi."],
   ["pin", "Ne întâlnim doar la punctele publice de întâlnire din festival."],
   ["chat", "Totul rămâne în grup: nu există mesaje private."],
   ["shield", "Zero toleranță pentru hărțuire, amenințări sau discriminare."],
@@ -85,7 +85,6 @@ export function RuleList({ compact = false }: { compact?: boolean }) {
 }
 
 function ProgressBar({ step }: { step: number }) {
-  const next = STEPS[step];
   return (
     <div className="pt-3 lg:hidden" aria-label={`Pasul ${step} din ${STEPS.length}: ${STEPS[step - 1].name}`}>
       <div className="flex gap-1">
@@ -93,10 +92,6 @@ function ProgressBar({ step }: { step: number }) {
           <span key={s.name} className={`h-1 flex-1 rounded-full transition-colors duration-500 ${i < step ? "bg-pink" : "bg-line"}`} />
         ))}
       </div>
-      <p className="mt-2 flex justify-between text-xs text-muted">
-        <span><b className="font-medium text-white">Pasul {step}</b> din {STEPS.length}: {STEPS[step - 1].name}</span>
-        {next && <span>Urmează: {next.name}</span>}
-      </p>
     </div>
   );
 }
@@ -106,7 +101,7 @@ function Rail({ step, aside }: { step?: number; aside?: React.ReactNode }) {
     <aside className="sticky top-0 hidden h-dvh flex-col gap-8 py-10 lg:flex">
       <a href="/app/index.html#home" className="flex items-center gap-3">
         <img src="/app/assets/logo.png" alt="" className="size-9" />
-        <span className="text-lg font-bold">NIBIRU Crews</span>
+        <span className="text-lg font-bold">NIBIRU Squad</span>
       </a>
       {step && (
         <ol className="space-y-1">
@@ -152,7 +147,8 @@ export function Screen({ step, title, subtitle, back, action, actionHint, aside,
           </div>
           {subtitle && <div className="mt-2 text-[13px] leading-snug text-muted">{subtitle}</div>}
         </header>
-        <main className="flex-1">{children}</main>
+        {/* A child marked data-fill (the chat) stretches to the bottom, so its input sits right above the bottom bar. */}
+        <main className="flex-1 has-[>[data-fill]]:flex has-[>[data-fill]]:flex-col">{children}</main>
         {action && <ActionBar hint={actionHint}>{action}</ActionBar>}
       </div>
     </div>
@@ -169,6 +165,9 @@ export function ActionBar({ hint, children }: { hint?: React.ReactNode; children
   );
 }
 
+// Stable "random" mascot per user: same user, same face everywhere.
+export const userAvatar = (id: string) => `/avatars/${[...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 10 + 1}.webp`;
+
 export function Avatar({ name, image, size = "size-12", className = "" }: { name: string; image?: string | null; size?: string; className?: string }) {
   if (image) return <img src={image} alt="" className={`${size} shrink-0 rounded-full object-cover ${className}`} />;
   const initials = name.replace(/\(.*\)/, "").trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2);
@@ -182,7 +181,7 @@ export function Avatar({ name, image, size = "size-12", className = "" }: { name
 // Crew states keep the same colour everywhere: lilac while searching, green once you're in.
 export function StatusPill({ status }: { status: "crew" | "waiting" }) {
   return status === "crew" ? (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-ok-bg px-2.5 py-1 text-xs font-bold text-ok"><Icon name="users" className="size-3.5" />Ai crew</span>
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-ok-bg px-2.5 py-1 text-xs font-bold text-ok"><Icon name="users" className="size-3.5" />Ai squad</span>
   ) : (
     <span className="inline-flex items-center gap-1.5 rounded-full bg-lilac/15 px-2.5 py-1 text-xs font-bold text-lilac"><span className="size-1.5 animate-pulse rounded-full bg-lilac" />Căutăm</span>
   );
@@ -196,7 +195,7 @@ export function BottomNav() {
       <div className="mx-auto flex h-16 max-w-[600px] items-center justify-around px-2">
         <a href="/app/index.html#home" className="grid size-11 place-items-center" aria-label="Acasă"><Icon name="home" /></a>
         <Link href="/crews" className="flex h-10 items-center gap-2.5 rounded-full bg-pink px-5 text-black" aria-current="page">
-          <Icon name="users" /> <span className="text-xs font-bold">CREW</span>
+          <Icon name="users" /> <span className="text-xs font-bold">SQUAD</span>
         </Link>
         {tabs.map(([icon, hash, label]) => (
           <a key={hash} href={`/app/index.html${hash}`} className="grid size-11 place-items-center" aria-label={label}>

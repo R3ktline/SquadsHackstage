@@ -1,12 +1,14 @@
 // Crew matching. Crews are per set (one artist's performance), 3–5 people, ties go to the earliest request.
-// Score between two fans: shared artists (Jaccard), scaled by how close their age, party style and fan level are.
+// Score between two fans: shared lineup artists (Jaccard) plus a smaller share of wider taste (past artists, Spotify
+// artists outside the catalog, genres), scaled by how close their age, party style and fan level are.
 // Hard rules: 18+ is filtered before matching; women-only fans are only placed with women; a mixed crew never
 // has exactly one woman. Location is never used. Pure functions: the server, seed builder and tests share them.
 
 export type Gender = 'f' | 'm' | 'x';
 export type Fan = {
   id: string;
-  artists: Set<string>;
+  artists: Set<string>; // lineup artists (have a set this year)
+  taste?: Set<string>; // wider taste: past artists, "sp:<spotify id>", "g:<genre>"; counts TASTE_WEIGHT as much
   goingAt: number; // when they asked for a crew; earlier wins ties
   age: number;
   gender: Gender;
@@ -20,6 +22,8 @@ export type Fan = {
 export const VIBE_WEIGHTS = { age: 0.45, party: 0.35, fanLevel: 0.2 };
 // Below this average a fan is not added to a crew; one shared artist from another genre stays under it.
 export const MIN_SCORE = 0.15;
+// Wider taste only nudges: alone it stays under MIN_SCORE, so a crew still needs a shared lineup artist or set.
+export const TASTE_WEIGHT = 0.14;
 
 export function jaccard(a: Set<string>, b: Set<string>): number {
   let shared = 0;
@@ -32,7 +36,8 @@ export function score(a: Fan, b: Fan): number {
   const vibe = VIBE_WEIGHTS.age * Math.max(0, 1 - Math.abs(a.age - b.age) / 10)
     + VIBE_WEIGHTS.party * (a.party === b.party ? 1 : 0)
     + VIBE_WEIGHTS.fanLevel * (1 - Math.abs(a.fanLevel - b.fanLevel) / 4);
-  return jaccard(a.artists, b.artists) * (0.5 + 0.5 * vibe);
+  const taste = Math.min(1, jaccard(a.artists, b.artists) + TASTE_WEIGHT * jaccard(a.taste ?? new Set(), b.taste ?? new Set()));
+  return taste * (0.5 + 0.5 * vibe);
 }
 
 const avg = (fan: Fan, group: Fan[]) => group.reduce((s, m) => s + score(fan, m), 0) / group.length;

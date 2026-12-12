@@ -4,7 +4,7 @@ import { loadWorld, requireStep } from "@/lib/crews";
 import { ageRange, closestMatches, jaccard } from "@/lib/matching";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { cancelRequest, leaveCrew, requestCrew } from "../../actions";
-import { Avatar, FAN_LEVELS, Icon, Screen, fans, fmtDay, fmtTime } from "../../ui";
+import { Avatar, FAN_LEVELS, userAvatar, Icon, Screen, fmtDay, fmtTime } from "../../ui";
 import SubmitButton from "../../SubmitButton";
 import WaitForCrew from "./WaitForCrew";
 import MatchRadar, { Burst } from "./MatchRadar";
@@ -36,14 +36,14 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
       ["music", `${artist} începe la ${fmtTime(set.start_time)}`, set.stage],
     ] as const;
     return (
-      <Screen step={6} title={justFound ? "Ai un crew!" : "Crew-ul tău"} back="/crews" subtitle={<>{artist}, {when}</>}>
+      <Screen title={justFound ? "Ai un squad!" : "Squad-ul tău"} back="/crews" subtitle={<>{artist}, {when}</>}>
         <div className="flex items-center">
           <span className="relative flex">
           {[...members, me.id].map((uid, i) => (
             <span key={uid} className={`-ml-3 first:ml-0 ${justFound ? "animate-rise" : ""}`} style={{ animationDelay: `${i * 120}ms` }}>
               {uid === me.id
                 ? <span className="grid size-14 place-items-center rounded-full bg-pink-deep text-sm font-bold ring-4 ring-black">Tu</span>
-                : <Avatar name={w.userById.get(uid)!.first_name} size="size-14" className="ring-4 ring-black" />}
+                : <Avatar name={w.userById.get(uid)!.first_name} image={userAvatar(uid)} size="size-14" className="shadow-[0_0_0_5px_#000] ring-2 ring-white" />}
             </span>
           ))}
           {justFound && <Burst />}
@@ -58,7 +58,7 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
             const shared = [...f.artists].filter(a => meFan.artists.has(a)).map(a => artistName.get(a)).filter(Boolean);
             return (
               <li key={uid} className="flex items-center gap-3 py-3">
-                <Avatar name={u.first_name} size="size-11" />
+                <Avatar name={u.first_name} image={userAvatar(uid)} size="size-11" className="ring-2 ring-white" />
                 <div className="min-w-0">
                   <b className="text-[15px]">{u.first_name}</b> <small className="ml-1 text-xs text-[#aaa]">{ageRange(f.age)} ani, {f.party}, {FAN_LEVELS[f.fanLevel - 1]?.[1]}</small>
                   <div className="mt-1 flex flex-wrap gap-1">{shared.map(a => <span key={a} className="chip">{a}</span>)}</div>
@@ -82,10 +82,10 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
 
         <form action={leaveCrew.bind(null, crew.id)} className="mt-8 border-t border-line pt-6">
           <SubmitButton pendingLabel="Ieșim…" className="btn-outline border-bad/60 text-bad hover:border-bad"
-            confirm="Sigur ieși din crew? Locul tău se eliberează și nu mai vezi chatul.">
-            <Icon name="x" className="size-4" />Ieși din crew
+            confirm="Sigur ieși din squad? Locul tău se eliberează și nu mai vezi chatul.">
+            <Icon name="x" className="size-4" />Ieși din squad
           </SubmitButton>
-          <p className="mt-2 text-center text-xs text-muted">Locul tău trece la alt fan. Poți cere din nou crew la acest set din lineup.</p>
+          <p className="mt-2 text-center text-xs text-muted">Locul tău trece la alt fan. Poți cere din nou squad la acest set din lineup.</p>
         </form>
       </Screen>
     );
@@ -95,13 +95,16 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
     const others = w.attendance.filter(a => a.set_id === id && a.user_id !== me.id && w.eligible(a.user_id)).map(a => w.fan(a.user_id, id));
     const closest = closestMatches(meFan, others).filter(c => c.score > 0);
     return (
-      <Screen step={6} title="Îți căutăm crew-ul" back="/crews" subtitle={<>{artist}, {when}</>}
-        action={<form action={cancelRequest.bind(null, id)}><SubmitButton pendingLabel="Anulăm…" className="btn-outline">Nu mai vreau crew la acest set</SubmitButton></form>}>
+      <Screen step={me.onboarded ? undefined : 6} title="Îți căutăm squad-ul" back="/crews" subtitle={<>{artist}, {when}</>}
+        action={<form action={cancelRequest.bind(null, id)}><SubmitButton pendingLabel="Anulăm…" className="btn-outline border-bad/60 text-bad hover:border-bad">Nu mai vreau squad</SubmitButton></form>}>
         <MatchRadar
           near={closest.slice(0, 3).map(c => ({ id: c.fan.id, name: w.userById.get(c.fan.id)!.first_name, pct: Math.round(100 * jaccard(meFan.artists, c.fan.artists)) }))}
           far={others.filter(o => !closest.slice(0, 3).some(c => c.fan.id === o.id)).slice(0, 8).map(f => ({ id: f.id, name: w.userById.get(f.id)!.first_name }))} />
-        <p className="text-center text-[15px] font-bold">{fans(others.length + 1, "fan a cerut", "fani au cerut")} crew la acest set</p>
-        <p className="mx-auto mt-1 max-w-sm text-center text-[13px] text-muted">Te punem cu cei care ascultă ce asculți tu. Rămâi pe pagină: când crew-ul e gata, apare aici.</p>
+        <p className="text-center text-lg font-bold">{others.length + 1 === 1 ? "1 fan caută" : `${others.length + 1}${(others.length + 1) % 100 >= 20 ? " de" : ""} fani caută`} squad la acest set</p>
+        <ul className="mt-4 space-y-3 rounded-2xl bg-white/5 p-4 text-[15px] leading-snug text-[#e6e6e6]">
+          <li className="flex items-center gap-3"><Icon name="headphones" className="size-5 text-pink" />Te punem cu fani care ascultă ce asculți tu.</li>
+          <li className="flex items-center gap-3"><Icon name="clock" className="size-5 text-pink" />Poate dura. Îți trimitem o notificare când ți-am găsit squad-ul.</li>
+        </ul>
         <WaitForCrew setIds={[id]} bar />
         {me.gender === "f" && (
           <WomenOnlyToggle setId={id} initial={w.attendance.find(a => a.set_id === id && a.user_id === me.id)?.women_only ?? me.women_only} />
@@ -112,8 +115,9 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
             <ul className="divide-y divide-line">
               {closest.map(c => (
                 <li key={c.fan.id} className="flex items-center gap-3 py-3">
-                  <Avatar name={w.userById.get(c.fan.id)!.first_name} size="size-10" />
-                  <span className="text-sm"><b>{w.userById.get(c.fan.id)!.first_name}</b> <span className="text-xs text-[#aaa]">{ageRange(c.fan.age)} ani, {Math.round(100 * jaccard(meFan.artists, c.fan.artists))}% gust comun</span></span>
+                  <Avatar name={w.userById.get(c.fan.id)!.first_name} image={userAvatar(c.fan.id)} size="size-10" className="ring-2 ring-white" />
+                  <span className="min-w-0 flex-1"><b className="block text-[15px]">{w.userById.get(c.fan.id)!.first_name}</b><span className="text-[13px] text-[#c8c8c8]">{ageRange(c.fan.age)} ani</span></span>
+                  <span className="text-right text-xs text-[#c8c8c8]"><b className="block text-base text-pink">{Math.round(100 * jaccard(meFan.artists, c.fan.artists))}%</b>gust comun</span>
                 </li>
               ))}
             </ul>
@@ -124,10 +128,10 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
   }
 
   return (
-    <Screen step={6} title={artist} back="/crews/lineup" subtitle={when}
-      action={<form action={requestCrew.bind(null, id)}><SubmitButton pendingLabel="Trimitem cererea…">Vreau crew la acest set</SubmitButton></form>}
+    <Screen step={me.onboarded ? undefined : 6} title={artist} back="/crews/lineup" subtitle={when}
+      action={<form action={requestCrew.bind(null, id)}><SubmitButton pendingLabel="Trimitem cererea…">Vreau squad la acest set</SubmitButton></form>}
       actionHint="Te alocăm într-un grup de 3–5 fani cu gusturi apropiate, de obicei în câteva secunde.">
-      <p className="text-[15px] text-[#ccc]">Încă nu ai cerut crew la acest concert.</p>
+      <p className="text-[15px] text-[#ccc]">Încă nu ai cerut squad la acest concert.</p>
     </Screen>
   );
 }

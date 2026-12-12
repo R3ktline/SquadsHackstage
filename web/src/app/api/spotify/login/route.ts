@@ -1,11 +1,13 @@
+import { redirect } from "next/navigation";
 import { NextResponse, type NextRequest } from "next/server";
 import { getMe } from "@/lib/crews";
 
 // Starts Spotify sign-in to read the fan's top artists (scope user-top-read only).
+// redirect() keeps the host the fan opened (request.url can say localhost), so the session cookie still applies.
 export async function GET(request: NextRequest) {
   const { SPOTIFY_CLIENT_ID, SPOTIFY_REDIRECT_URI } = process.env;
-  if (!SPOTIFY_CLIENT_ID || !SPOTIFY_REDIRECT_URI) return NextResponse.redirect(new URL("/crews/artists", request.url));
-  if (!(await getMe())) return NextResponse.redirect(new URL("/crews", request.url));
+  if (!SPOTIFY_CLIENT_ID || !SPOTIFY_REDIRECT_URI) redirect("/crews/artists");
+  if (!(await getMe())) redirect("/crews");
   const state = crypto.randomUUID();
   const url = new URL("https://accounts.spotify.com/authorize");
   url.search = new URLSearchParams({ response_type: "code", client_id: SPOTIFY_CLIENT_ID, scope: "user-top-read", redirect_uri: SPOTIFY_REDIRECT_URI, state }).toString();

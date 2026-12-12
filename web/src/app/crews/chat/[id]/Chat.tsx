@@ -46,7 +46,7 @@ export default function Chat({ crewId, meId, names, initial }: { crewId: string;
   }
 
   return (
-    <div className="flex min-h-[calc(100dvh-15rem)] flex-col lg:min-h-[calc(100dvh-12rem)]">
+    <div data-fill className="flex flex-1 flex-col">
       <div className="flex flex-1 flex-col justify-end gap-3 pb-3">
         {!msgs.length && (
           <p className="mb-auto pt-[20dvh] text-center text-[13px] text-muted">Niciun mesaj încă. Spune salut și cum te recunosc la punctul de întâlnire.</p>
@@ -74,7 +74,7 @@ export default function Chat({ crewId, meId, names, initial }: { crewId: string;
         </div>
       )}
       <form onSubmit={send} className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] flex gap-2 bg-black py-2.5 lg:bottom-0">
-        <input value={text} onChange={e => setText(e.target.value)} maxLength={500} placeholder="Scrie un mesaj crew-ului…" aria-label="Mesaj"
+        <input value={text} onChange={e => setText(e.target.value)} maxLength={500} placeholder="Scrie un mesaj squad-ului…" aria-label="Mesaj"
           className="h-12 min-w-0 flex-1 rounded-full border-[1.5px] border-[#333] bg-card px-4 text-sm outline-none focus:border-pink" />
         <button aria-label="Trimite" disabled={!text.trim()} className="grid size-12 shrink-0 place-items-center rounded-full bg-pink text-black transition active:scale-90 disabled:opacity-40"><Icon name="send" /></button>
       </form>

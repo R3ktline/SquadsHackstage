@@ -5,7 +5,7 @@ self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   const cacheable = e.request.method === "GET" && url.origin === location.origin &&
-    (url.pathname.startsWith("/crews") || url.pathname.startsWith("/_next/static") || url.pathname.startsWith("/app/assets"));
+    (url.pathname.startsWith("/crews") || url.pathname.startsWith("/_next/static") || url.pathname.startsWith("/app/assets") || url.pathname.startsWith("/artists/"));
   if (!cacheable) return;
   e.respondWith(
     fetch(e.request)

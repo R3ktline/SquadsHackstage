@@ -1,7 +1,7 @@
 // Acceptance tests for the matching rules (spec + team suggestions). Run: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCrews, assign, atEvent, pickArrivals, closestMatches, jaccard, score, ageOn, ageRange, meetTime, setMatch, validCrew, type Fan } from '../src/lib/matching.ts';
+import { buildCrews, assign, atEvent, pickArrivals, closestMatches, jaccard, score, MIN_SCORE, ageOn, ageRange, meetTime, setMatch, validCrew, type Fan } from '../src/lib/matching.ts';
 
 let t = 0;
 const fan = (id: string, artists: string[], o: Partial<Fan> = {}): Fan =>
@@ -98,4 +98,22 @@ test('demo arrivals respect the gender rules', () => {
   assert.deepEqual(pickArrivals(fan('wo', roRap, { gender: 'f', womenOnly: true }), pool, 4).map(f => f.id).sort(), ['w1', 'w2']);
   assert.deepEqual(pickArrivals(fan('him', roRap), pool).map(f => f.id), ['m1', 'm2']);
   assert.ok(!pickArrivals(fan('m3', roRap), [fan('wo2', roRap, { gender: 'f', womenOnly: true })]).length, 'never a man with a women-only fan');
+});
+
+test('wider taste (past artists, Spotify, genres) nudges the score but counts less than lineup artists', () => {
+  const a = fan('a', ['x'], { taste: new Set(['g:Rock', 'past1']) });
+  assert.equal(score(a, fan('b', ['y'])), 0, 'no shared taste at all');
+  const sameTaste = score(a, fan('c', ['y'], { taste: new Set(['g:Rock', 'past1']) }));
+  assert.ok(sameTaste > 0 && sameTaste < MIN_SCORE, 'identical wider taste alone stays under the threshold');
+  const b = fan('b2', ['x', 'z'], { taste: new Set(['g:Rock']) });
+  assert.ok(score(b, fan('d', ['x'], { taste: new Set(['g:Rock']) })) > score(b, fan('e', ['x'])), 'shared genre ranks higher');
+});
+
+test('wider taste from another genre does not pull a fan over the threshold', () => {
+  // As loadWorld builds it: lineup picks in artists, past artists and their genres in taste.
+  const ro = fan('ro', ['ro1', 'ro2', 'ro3', 'us1'], { taste: new Set(['past-ro', 'g:Romanian rap']) });
+  const us = fan('us', ['us1', 'us2', 'us3', 'us4'], { taste: new Set(['past-us', 'g:US rap']) });
+  assert.ok(score(ro, us) < MIN_SCORE, 'one shared artist from another genre stays under');
+  const usToo = fan('ro2', ['ro1', 'ro2', 'ro3', 'us1'], { taste: new Set(['past-us2', 'g:US rap']) });
+  assert.ok(score(usToo, us) > score(ro, us), 'a RO fan who also likes past US rap artists ranks closer');
 });
