@@ -1,12 +1,14 @@
 @import "tailwindcss";
 
-/* NIBIRU app tokens, taken from the app screenshots */
+/* NIBIRU app tokens, taken from the app screenshots. In Crews each accent means a state:
+   pink = something you can do, lilac = searching, sky = the meet point, ok = you're in a crew. */
 @theme {
   --color-pink: #f2a7d8;
   --color-pink-deep: #e07cc0;
   --color-sky: #bfe0fa;
   --color-lilac: #9b85e6;
   --color-card: #141414;
+  --color-raised: #1c1c1c;
   --color-line: #2a2a2a;
   --color-muted: #9a9a9a;
   --color-ok: #8bc34a;
@@ -14,16 +16,38 @@
   --color-bad: #f3a0a0;
   --color-bad-bg: #2a1717;
   --font-sans: var(--font-roboto), system-ui, sans-serif;
+
+  --animate-pop: pop 260ms cubic-bezier(.3, 1.6, .5, 1);
+  --animate-rise: rise 420ms cubic-bezier(.2, .8, .2, 1) both;
+  --animate-orbit: orbit 18s linear infinite;
+  --animate-orbit-rev: orbit 18s linear infinite reverse;
+  --animate-glow: glow 2.4s ease-in-out infinite;
+  --animate-msg: msg 240ms ease-out;
 }
 
+@keyframes pop { 0% { transform: scale(.86); } 100% { transform: scale(1); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes orbit { to { transform: rotate(360deg); } }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 40px 6px #f2a7d855; } 50% { box-shadow: 0 0 70px 16px #f2a7d888; } }
+@keyframes msg { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
 body { background: #000; color: #fff; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--color-pink); outline-offset: 3px; border-radius: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
 
 @layer components {
-  .btn { @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-pink px-5 text-sm font-bold text-black disabled:opacity-40; }
-  .btn-outline { @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-[#555] px-5 text-sm font-bold text-white; }
-  .field { @apply mt-1.5 block h-12 w-full rounded-xl border-[1.5px] border-[#333] bg-card px-4 text-sm font-medium text-white outline-none focus:border-pink; }
+  .btn { @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-pink px-5 text-[15px] font-bold text-black transition active:scale-[.97] disabled:opacity-40 disabled:active:scale-100; }
+  .btn-outline { @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-[#555] px-5 text-[15px] font-bold text-white transition hover:border-white active:scale-[.97]; }
+  .btn-quiet { @apply inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium text-muted transition hover:text-white; }
+  .field { @apply mt-1.5 block h-12 w-full rounded-xl border-[1.5px] border-[#333] bg-card px-4 text-[15px] font-medium text-white outline-none transition focus:border-pink; }
   .card { @apply rounded-2xl bg-card p-4; }
   .msg-bad { @apply rounded-xl bg-bad-bg p-3.5 text-[13px] leading-snug text-bad; }
   .msg-info { @apply rounded-xl border-l-2 border-pink bg-card p-3.5 text-[13px] leading-snug text-[#ccc]; }
   .chip { @apply rounded-full border border-[#555] px-2 py-0.5 text-[11px] text-[#ddd]; }
+  .section-title { @apply mt-7 mb-3 text-[15px] font-bold; }
 }
+
+@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }

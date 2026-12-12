@@ -3,7 +3,8 @@ import { loadWorld, requireStep } from "@/lib/crews";
 import { MIN_SCORE, score, setMatch } from "@/lib/matching";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { requestCrew } from "../actions";
-import { Avatar, Header, Icon, fmtDay, fmtTime, step } from "../ui";
+import { Avatar, Screen, StatusPill, fans, fmtDay, fmtTime } from "../ui";
+import SubmitButton from "../SubmitButton";
 
 export default async function LineupPage() {
   const me = await requireStep("lineup");
@@ -19,35 +20,44 @@ export default async function LineupPage() {
     return { ...s, artist: s.artists as unknown as { name: string; image_url: string | null }, status,
       match: setMatch(meFan, s.artist_id, others), similar: others.filter(o => score(meFan, o) >= MIN_SCORE).length };
   }).sort((a, b) => b.match - a.match || a.day.localeCompare(b.day));
+  const top = rows.filter(r => r.match > 0 && r.status === "none").slice(0, 3);
+  const rest = rows.filter(r => !top.includes(r));
+
+  const row = (s: (typeof rows)[number], featured = false) => (
+    <li key={s.id} className={`flex items-center gap-3 rounded-2xl p-3 ${featured ? "border-[1.5px] border-pink/50 bg-[#1d1219]" : "bg-card"}`}>
+      <Avatar name={s.artist.name} image={s.artist.image_url} size={featured ? "size-14" : "size-12"} />
+      <div className="min-w-0 flex-1">
+        <b className="block truncate text-[14px]">{s.artist.name}</b>
+        <small className="block text-xs text-[#aaa]">{fmtDay(s.day)}, {fmtTime(s.start_time)}</small>
+        <small className="block text-xs text-[#aaa]">{s.stage}</small>
+        {me.adult && s.status === "none" && (
+          <small className="mt-0.5 block text-xs text-[#aaa]"><b className="text-pink">{s.match}% potrivire</b>{s.similar > 0 && `, ${fans(s.similar, "fan similar așteaptă", "fani similari așteaptă")}`}</small>
+        )}
+      </div>
+      {!me.adult ? (
+        <span className="rounded-full bg-line px-4 py-3 text-xs font-bold text-muted">18+</span>
+      ) : s.status !== "none" ? (
+        <Link href={`/crews/set/${s.id}`} className="flex min-h-11 items-center"><StatusPill status={s.status as "crew" | "waiting"} /></Link>
+      ) : (
+        <form action={requestCrew.bind(null, s.id)}>
+          <SubmitButton pendingLabel="" className="flex min-h-11 items-center gap-2 rounded-full bg-pink px-4 text-xs font-bold text-black transition active:scale-95 disabled:opacity-60">Vreau crew</SubmitButton>
+        </form>
+      )}
+    </li>
+  );
 
   return (
-    <>
-      <Header title="Lineup-ul tău" back={me.adult ? "/crews/artists" : "/crews"} step={step(5, "Alege la ce artiști vrei un crew")} />
+    <Screen step={me.adult ? 5 : undefined} title="Alege seturile" back="/crews"
+      subtitle={me.adult ? "Apasă „Vreau crew” la concertele unde vrei companie. Te alocăm într-un crew în câteva secunde." : undefined}>
       {!me.adult && <p className="msg-bad mb-4">Ai sub 18 ani: poți vedea lineup-ul, dar nu poți intra într-un crew.</p>}
-      <ul className="space-y-2.5">
-        {rows.map(s => (
-          <li key={s.id} className="flex items-center gap-3 rounded-2xl bg-card p-3">
-            <Avatar name={s.artist.name} image={s.artist.image_url} />
-            <div className="min-w-0 flex-1">
-              <b className="block truncate text-[13px]">{s.artist.name}</b>
-              <small className="block text-[11px] capitalize text-[#aaa]">{fmtDay(s.day)} · {fmtTime(s.start_time)}</small>
-              <small className="block text-[11px] text-[#aaa]">{s.stage}</small>
-              {me.adult && <small className="block text-[11px] text-[#aaa]"><b className="text-pink">{s.match}% potrivire</b> · {s.similar} cu gust similar vor crew</small>}
-            </div>
-            {!me.adult ? (
-              <span className="rounded-full bg-line px-4 py-3 text-xs font-bold text-muted">18+</span>
-            ) : s.status === "crew" ? (
-              <Link href={`/crews/set/${s.id}`} className="flex min-h-11 items-center gap-1 rounded-full bg-ok-bg px-3 text-xs font-bold text-ok"><Icon name="users" className="size-4" />Crew</Link>
-            ) : s.status === "waiting" ? (
-              <Link href={`/crews/set/${s.id}`} className="flex min-h-11 items-center gap-1 rounded-full border border-pink px-3 text-xs font-bold text-pink"><Icon name="clock" className="size-4" />Aștepți</Link>
-            ) : (
-              <form action={requestCrew.bind(null, s.id)}>
-                <button className="min-h-11 rounded-full bg-pink px-4 text-xs font-bold text-black">Vreau crew</button>
-              </form>
-            )}
-          </li>
-        ))}
-      </ul>
-    </>
+      {me.adult && top.length > 0 && (
+        <>
+          <h2 className="section-title mt-0">Recomandate pentru tine</h2>
+          <ul className="space-y-2.5">{top.map(s => row(s, true))}</ul>
+          <h2 className="section-title">Tot lineup-ul</h2>
+        </>
+      )}
+      <ul className="space-y-2.5">{rest.map(s => row(s))}</ul>
+    </Screen>
   );
 }

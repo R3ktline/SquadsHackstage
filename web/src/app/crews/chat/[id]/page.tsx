@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { isMember, requireStep } from "@/lib/crews";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { Header, fmtTime, step } from "../../ui";
+import { Screen, fmtTime } from "../../ui";
 import Chat from "./Chat";
 import ReportButton from "./ReportButton";
 
@@ -19,11 +19,10 @@ export default async function ChatPage({ params }: PageProps<"/crews/chat/[id]">
   // First names only; past members' messages show as "Fost membru".
   const names = Object.fromEntries((members ?? []).map(m => [m.user_id, (m.users as unknown as { first_name: string }).first_name]));
   return (
-    <div className="flex min-h-[calc(100dvh-7rem)] flex-col">
-      <Header title={`Crew · ${set.artists.name}`} back={`/crews/set/${crew!.set_id}`} step={step(7, `${set.stage} · întâlnire la ${fmtTime(crew!.meet_time)} · doar chat de grup`)}>
-        <ReportButton crewId={id} messageId={null} label="Raportează crew-ul" big />
-      </Header>
+    <Screen step={7} title={`Crew ${set.artists.name}`} back={`/crews/set/${crew!.set_id}`}
+      subtitle={`Vă vedeți la ${fmtTime(crew!.meet_time)}, ${set.stage}. Doar chat de grup.`}
+      headerExtra={<ReportButton crewId={id} messageId={null} label="Raportează crew-ul" big />}>
       <Chat crewId={id} meId={me.id} names={names} initial={messages ?? []} />
-    </div>
+    </Screen>
   );
 }

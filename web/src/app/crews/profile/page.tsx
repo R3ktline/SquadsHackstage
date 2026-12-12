@@ -1,13 +1,12 @@
 import { requireStep } from "@/lib/crews";
-import { Header, step } from "../ui";
+import { Screen } from "../ui";
 import ProfileForm from "./ProfileForm";
 
 export default async function ProfilePage() {
   const me = await requireStep("profile");
   return (
-    <>
-      <Header title="Despre tine" back="/crews/conduct" step={step(3, "Ne ajută să-ți găsim oamenii potriviți")} />
+    <Screen step={3} title="Despre tine" back="/crews/conduct" subtitle="Trei întrebări. Te potrivim cu oameni care petrec în același stil.">
       <ProfileForm initial={{ gender: me.gender, women_only: me.women_only, party_style: me.party_style, fan_level: me.fan_level }} />
-    </>
+    </Screen>
   );
 }

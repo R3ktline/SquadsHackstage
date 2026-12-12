@@ -1,4 +1,4 @@
-// Shared bits of the Crews screens, styled like the NIBIRU app.
+// Shared structure of the Crews screens, styled like the NIBIRU app. No hooks here: used by server and client files.
 import Link from "next/link";
 
 const paths = {
@@ -15,6 +15,10 @@ const paths = {
   user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0",
   chat: "M4 5h16v11H9l-5 4z",
   clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2",
+  shield: "M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z",
+  music: "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+  plus: "M12 5v14M5 12h14",
+  x: "M6 6l12 12M18 6 6 18",
 };
 
 export function Icon({ name, className = "size-5" }: { name: keyof typeof paths; className?: string }) {
@@ -25,45 +29,132 @@ export function Icon({ name, className = "size-5" }: { name: keyof typeof paths;
   );
 }
 
-export function Header({ title, back, step, children }: { title: string; back: string; step?: string; children?: React.ReactNode }) {
+// The onboarding is a real sequence, so it is numbered. Each step says what it asks for.
+export const STEPS = [
+  { name: "Bilet", what: "Verificăm biletul și vârsta (18+)." },
+  { name: "Reguli", what: "Cinci reguli scurte, pentru siguranța tuturor." },
+  { name: "Despre tine", what: "Gen, stil de petrecere și cât de fan ești." },
+  { name: "Artiști", what: "Cel puțin 3 artiști pe care îi asculți." },
+  { name: "Lineup", what: "Alegi la ce seturi vrei crew." },
+  { name: "Crew", what: "Te alocăm într-un grup de 3–5 fani, cu loc de întâlnire." },
+  { name: "Chat", what: "Vă salutați și vă vedeți la punctul de întâlnire." },
+];
+
+function ProgressBar({ step }: { step: number }) {
+  const next = STEPS[step];
   return (
-    <header className="pt-4">
-      <div className="flex min-h-11 items-center gap-3">
-        <Link href={back} aria-label="Înapoi" className="grid size-10 shrink-0 place-items-center rounded-full bg-pink text-black">
-          <Icon name="back" />
-        </Link>
-        <h1 className="min-w-0 flex-1 text-xl font-bold">{title}</h1>
-        {children}
+    <div className="pt-3 lg:hidden" aria-label={`Pasul ${step} din ${STEPS.length}: ${STEPS[step - 1].name}`}>
+      <div className="flex gap-1">
+        {STEPS.map((s, i) => (
+          <span key={s.name} className={`h-1 flex-1 rounded-full transition-colors duration-500 ${i < step ? "bg-pink" : "bg-line"}`} />
+        ))}
       </div>
-      {step && <p className="mt-1 mb-5 text-xs text-muted">{step}</p>}
-    </header>
+      <p className="mt-2 flex justify-between text-xs text-muted">
+        <span><b className="font-medium text-white">Pasul {step}</b> din {STEPS.length}: {STEPS[step - 1].name}</span>
+        {next && <span>Urmează: {next.name}</span>}
+      </p>
+    </div>
   );
 }
 
-export const STEPS = 7;
-export const step = (n: number, label: string) => `Pasul ${n} din ${STEPS} · ${label}`;
+function Rail({ step, aside }: { step?: number; aside?: React.ReactNode }) {
+  return (
+    <aside className="sticky top-0 hidden h-dvh flex-col gap-8 py-10 lg:flex">
+      <a href="/app/index.html#home" className="flex items-center gap-3">
+        <img src="/app/assets/logo.png" alt="" className="size-9" />
+        <span className="text-lg font-bold">NIBIRU Crews</span>
+      </a>
+      {step && (
+        <ol className="space-y-1">
+          {STEPS.map((s, i) => {
+            const n = i + 1, state = n < step ? "done" : n === step ? "now" : "later";
+            return (
+              <li key={s.name} className={`flex gap-3 rounded-2xl p-2.5 ${state === "now" ? "bg-card" : ""}`} aria-current={state === "now" ? "step" : undefined}>
+                <span className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold ${state === "done" ? "bg-pink/20 text-pink" : state === "now" ? "bg-pink text-black" : "border border-line text-muted"}`}>
+                  {state === "done" ? <Icon name="check" className="size-3.5" /> : n}
+                </span>
+                <span className="pt-1">
+                  <span className={`block text-sm font-medium ${state === "later" ? "text-muted" : ""}`}>{s.name}</span>
+                  {state === "now" && <span className="mt-1 block text-xs leading-snug text-muted">{s.what}</span>}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      {aside}
+      <a href="/app/index.html#home" className="btn-quiet mt-auto self-start"><Icon name="back" className="size-4" />Înapoi în aplicația NIBIRU</a>
+    </aside>
+  );
+}
 
-export function Avatar({ name, image, size = "size-12" }: { name: string; image?: string | null; size?: string }) {
-  if (image) return <img src={image} alt="" className={`${size} shrink-0 rounded-full object-cover`} />;
+// One screen: progress, title, content and one primary action fixed at the bottom.
+export function Screen({ step, title, subtitle, back, action, actionHint, aside, headerExtra, children }: {
+  step?: number; title: string; subtitle?: React.ReactNode; back: string;
+  action?: React.ReactNode; actionHint?: React.ReactNode; aside?: React.ReactNode; headerExtra?: React.ReactNode; children: React.ReactNode;
+}) {
+  return (
+    <div className="lg:grid lg:grid-cols-[260px_minmax(0,600px)] lg:justify-center lg:gap-14">
+      <Rail step={step} aside={aside} />
+      <div className="flex min-h-dvh flex-col pb-20 lg:pb-8">
+        {step && <ProgressBar step={step} />}
+        <header className="pt-4 pb-5 lg:pt-10">
+          <div className="flex min-h-11 items-center gap-3">
+            <Link href={back} aria-label="Înapoi" className="grid size-10 shrink-0 place-items-center rounded-full bg-pink text-black transition active:scale-90">
+              <Icon name="back" />
+            </Link>
+            <h1 className="min-w-0 flex-1 text-[22px] leading-tight font-bold lg:text-[28px]">{title}</h1>
+            {headerExtra}
+          </div>
+          {subtitle && <div className="mt-2 text-[13px] leading-snug text-muted">{subtitle}</div>}
+        </header>
+        <main className="flex-1">{children}</main>
+        {action && <ActionBar hint={actionHint}>{action}</ActionBar>}
+      </div>
+    </div>
+  );
+}
+
+// The screen's main action, fixed above the bottom bar; the hint says what happens when you press it.
+export function ActionBar({ hint, children }: { hint?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-4 mt-6 bg-linear-to-b from-transparent via-black/95 to-black px-4 pt-6 pb-3 lg:bottom-0 lg:mx-0 lg:px-0">
+      {hint && <p className="mb-2 text-center text-xs text-muted">{hint}</p>}
+      <div className="space-y-2">{children}</div>
+    </div>
+  );
+}
+
+export function Avatar({ name, image, size = "size-12", className = "" }: { name: string; image?: string | null; size?: string; className?: string }) {
+  if (image) return <img src={image} alt="" className={`${size} shrink-0 rounded-full object-cover ${className}`} />;
   const initials = name.replace(/\(.*\)/, "").trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2);
   return (
-    <span className={`${size} grid shrink-0 place-items-center rounded-full bg-[radial-gradient(circle_at_50%_35%,#c69bd0,#e5a3dc_60%,#d78fd0)] text-sm font-bold text-[#3a2440]`}>
+    <span className={`${size} grid shrink-0 place-items-center rounded-full bg-[radial-gradient(circle_at_50%_35%,#c69bd0,#e5a3dc_60%,#d78fd0)] text-sm font-bold text-[#3a2440] ${className}`}>
       {initials}
     </span>
   );
 }
 
-// The NIBIRU app's bottom bar: Crews lives under Acasă; other tabs go back to the app.
+// Crew states keep the same colour everywhere: lilac while searching, green once you're in.
+export function StatusPill({ status }: { status: "crew" | "waiting" }) {
+  return status === "crew" ? (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-ok-bg px-2.5 py-1 text-xs font-bold text-ok"><Icon name="users" className="size-3.5" />Ai crew</span>
+  ) : (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-lilac/15 px-2.5 py-1 text-xs font-bold text-lilac"><span className="size-1.5 animate-pulse rounded-full bg-lilac" />Căutăm</span>
+  );
+}
+
+// The NIBIRU app's bottom bar on phones and tablets: Crews lives under Acasă; other tabs go back to the app.
 export function BottomNav() {
-  const tabs = [["ticket", "#events"], ["pin", "#map"], ["cal", "#calendar"], ["user", "#profile"]] as const;
+  const tabs = [["ticket", "#events", "Evenimente"], ["pin", "#map", "Hartă"], ["cal", "#calendar", "Program"], ["user", "#profile", "Profil"]] as const;
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-[#222] bg-black pb-[env(safe-area-inset-bottom)]">
-      <div className="mx-auto flex h-16 max-w-[430px] items-center justify-around px-2">
+    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-[#222] bg-black pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <div className="mx-auto flex h-16 max-w-[600px] items-center justify-around px-2">
         <a href="/app/index.html#home" className="flex h-10 items-center gap-3 rounded-full bg-pink px-5 text-black">
-          <Icon name="home" /> <span className="text-xs font-bold uppercase">Acasă</span>
+          <Icon name="home" /> <span className="text-xs font-bold">ACASĂ</span>
         </a>
-        {tabs.map(([icon, hash]) => (
-          <a key={hash} href={`/app/index.html${hash}`} className="grid size-11 place-items-center" aria-label={hash.slice(1)}>
+        {tabs.map(([icon, hash, label]) => (
+          <a key={hash} href={`/app/index.html${hash}`} className="grid size-11 place-items-center" aria-label={label}>
             <Icon name={icon} />
           </a>
         ))}
@@ -72,10 +163,14 @@ export function BottomNav() {
   );
 }
 
-export const fmtDay = (day: string) =>
-  new Date(`${day}T12:00:00`).toLocaleDateString("ro-RO", { weekday: "long", day: "numeric", month: "short" });
+export const fmtDay = (day: string) => {
+  const d = new Date(`${day}T12:00:00`).toLocaleDateString("ro-RO", { weekday: "long", day: "numeric", month: "long" });
+  return d[0].toUpperCase() + d.slice(1);
+};
+// "1 fan", "11 fani"
+export const fans = (n: number, one = "fan", many = "fani") => `${n} ${n === 1 ? one : many}`;
 export const fmtTime = (t: string) => t.slice(0, 5);
 
 export function FormError({ state }: { state?: { error?: string } }) {
-  return state?.error ? <p role="alert" className="msg-bad mt-4">{state.error}</p> : null;
+  return state?.error ? <p role="alert" className="msg-bad mt-3 animate-rise">{state.error}</p> : null;
 }

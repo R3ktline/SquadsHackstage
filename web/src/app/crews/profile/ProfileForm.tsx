@@ -1,13 +1,14 @@
 "use client";
 import { useActionState, useState } from "react";
 import { saveProfile } from "../actions";
-import { FormError } from "../ui";
+import { ActionBar, FormError, Icon } from "../ui";
+import SubmitButton from "../SubmitButton";
 
 type Initial = { gender: string | null; women_only: boolean; party_style: string | null; fan_level: number | null };
 
 function Choice({ name, value, label, checked, onChange }: { name: string; value: string; label: string; checked: boolean; onChange?: () => void }) {
   return (
-    <label className="flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-[#333] px-3 text-center text-[13px] font-medium has-checked:border-pink has-checked:bg-[#2a1726]">
+    <label className="flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-[#333] px-3 text-center text-[13px] font-medium transition has-checked:animate-pop has-checked:border-pink has-checked:bg-[#2a1726] has-focus-visible:outline-2 has-focus-visible:outline-pink active:scale-95">
       <input type="radio" name={name} value={value} defaultChecked={checked} onChange={onChange} className="sr-only" required />
       {label}
     </label>
@@ -15,7 +16,7 @@ function Choice({ name, value, label, checked, onChange }: { name: string; value
 }
 
 export default function ProfileForm({ initial }: { initial: Initial }) {
-  const [state, action, pending] = useActionState(saveProfile, undefined);
+  const [state, action] = useActionState(saveProfile, undefined);
   const [gender, setGender] = useState(initial.gender);
   return (
     <form action={action} className="space-y-6">
@@ -27,7 +28,7 @@ export default function ProfileForm({ initial }: { initial: Initial }) {
           ))}
         </div>
         {gender === "f" && (
-          <label className="mt-3 flex min-h-12 items-center gap-3 rounded-xl bg-card px-4 text-[13px]">
+          <label className="mt-3 flex min-h-12 animate-rise items-center gap-3 rounded-xl bg-card px-4 text-[13px]">
             <input type="checkbox" name="women_only" defaultChecked={initial.women_only} className="size-5 accent-pink" />
             Vreau doar crew-uri cu femei
           </label>
@@ -51,9 +52,11 @@ export default function ProfileForm({ initial }: { initial: Initial }) {
         <p className="mt-2 flex justify-between text-[11px] text-muted"><span>Ascult ocazional</span><span>Știu toate versurile</span></p>
       </fieldset>
 
-      <p className="msg-info">Nu folosim locația ta și nici orașul din care vii. Potrivirea ține cont doar de muzică, vârstă și aceste răspunsuri.</p>
-      <button className="btn" disabled={pending}>Continuă</button>
+      <p className="flex items-start gap-2 text-[13px] leading-snug text-muted"><Icon name="shield" className="mt-0.5 size-4 text-sky" />Nu folosim locația ta și nici orașul din care vii. Potrivirea ține cont doar de muzică, vârstă și aceste răspunsuri.</p>
       <FormError state={state} />
+      <ActionBar hint="Urmează: artiștii pe care îi asculți.">
+        <SubmitButton pendingLabel="Salvăm…">Continuă</SubmitButton>
+      </ActionBar>
     </form>
   );
 }

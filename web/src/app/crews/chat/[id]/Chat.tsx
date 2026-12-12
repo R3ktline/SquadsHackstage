@@ -4,6 +4,8 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import { Icon } from "../../ui";
 import ReportButton from "./ReportButton";
 
+const QUICK = ["Salut! Abia aștept concertul", "Port un tricou negru", "Ne vedem la punctul de întâlnire"];
+
 type Msg = { id: string; user_id: string; body: string; created_at: string };
 
 // Group chat over Supabase Realtime. Row-level security only lets crew members read and post here.
@@ -13,6 +15,7 @@ export default function Chat({ crewId, meId, names, initial }: { crewId: string;
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const end = useRef<HTMLDivElement>(null);
+  const seen = useRef(new Set(initial.map(m => m.id))); // only messages that arrive now animate in
   const add = (m: Msg) => setMsgs(list => (list.some(x => x.id === m.id) ? list : [...list, m]));
 
   useEffect(() => {
@@ -24,9 +27,9 @@ export default function Chat({ crewId, meId, names, initial }: { crewId: string;
   }, [supabase, crewId]);
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [msgs.length]);
 
-  async function send(e: React.FormEvent) {
+  async function send(e: React.FormEvent, quick?: string) {
     e.preventDefault();
-    const body = text.trim();
+    const body = (quick ?? text).trim();
     if (!body) return;
     setText("");
     setError("");
@@ -35,14 +38,17 @@ export default function Chat({ crewId, meId, names, initial }: { crewId: string;
   }
 
   return (
-    <>
-      <div className="flex flex-1 flex-col gap-3 pb-3">
+    <div className="flex min-h-[calc(100dvh-15rem)] flex-col lg:min-h-[calc(100dvh-12rem)]">
+      <div className="flex flex-1 flex-col justify-end gap-3 pb-3">
+        {!msgs.length && (
+          <p className="mb-auto pt-[20dvh] text-center text-[13px] text-muted">Niciun mesaj încă. Spune salut și cum te recunosc la punctul de întâlnire.</p>
+        )}
         {msgs.map(m => m.user_id === meId ? (
-          <div key={m.id} className="flex justify-end">
+          <div key={m.id} className={`flex justify-end ${seen.current.has(m.id) ? "" : "animate-msg"}`}>
             <p className="max-w-[78%] rounded-2xl rounded-br-sm bg-pink px-3 py-2 text-[13px] leading-snug text-black">{m.body}</p>
           </div>
         ) : (
-          <div key={m.id} className="flex items-end gap-1">
+          <div key={m.id} className={`flex items-end gap-1 ${seen.current.has(m.id) ? "" : "animate-msg"}`}>
             <p className="max-w-[78%] rounded-2xl rounded-bl-sm bg-[#1c1c1c] px-3 py-2 text-[13px] leading-snug">
               <b className="mb-0.5 block text-[11px] text-pink">{names[m.user_id] ?? "Fost membru"}</b>{m.body}
             </p>
@@ -52,11 +58,18 @@ export default function Chat({ crewId, meId, names, initial }: { crewId: string;
         <div ref={end} />
       </div>
       {error && <p className="msg-bad mb-2">{error}</p>}
-      <form onSubmit={send} className="sticky bottom-16 flex gap-2 bg-black py-2.5">
+      {!msgs.some(m => m.user_id === meId) && (
+        <div className="flex flex-wrap gap-2 pb-1">
+          {QUICK.map(q => (
+            <button key={q} type="button" onClick={e => send(e, q)} className="min-h-10 rounded-full border border-pink/50 px-3.5 text-[13px] text-pink transition active:scale-95">{q}</button>
+          ))}
+        </div>
+      )}
+      <form onSubmit={send} className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] flex gap-2 bg-black py-2.5 lg:bottom-0">
         <input value={text} onChange={e => setText(e.target.value)} maxLength={500} placeholder="Scrie un mesaj crew-ului…" aria-label="Mesaj"
           className="h-12 min-w-0 flex-1 rounded-full border-[1.5px] border-[#333] bg-card px-4 text-sm outline-none focus:border-pink" />
-        <button aria-label="Trimite" className="grid size-12 shrink-0 place-items-center rounded-full bg-pink text-black"><Icon name="send" /></button>
+        <button aria-label="Trimite" disabled={!text.trim()} className="grid size-12 shrink-0 place-items-center rounded-full bg-pink text-black transition active:scale-90 disabled:opacity-40"><Icon name="send" /></button>
       </form>
-    </>
+    </div>
   );
 }
