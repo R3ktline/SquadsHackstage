@@ -152,7 +152,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
       {past.length > 0 && (
         <nav className="sticky top-0 z-10 -mx-4 mb-4 bg-black/95 px-4 py-2 lg:mx-0 lg:px-0">
           <div className="grid grid-cols-3 gap-1 rounded-full bg-card p-1 text-[13px] font-bold">
-            {([["#urmatoare", "Următoare"], ["#trecute", "Trecute"], ["#unde", "Mai merg și la"]] as const).map(([href, text]) => (
+            {([["#urmatoare", "Următoare"], ["#trecute", "Trecute"], ["#unde", "Reîntâlniri"]] as const).map(([href, text]) => (
               <a key={href} href={href} className="flex min-h-10 items-center justify-center rounded-full px-1 text-center leading-tight text-muted transition hover:bg-pink hover:text-black">{text}</a>
             ))}
           </div>
@@ -197,7 +197,8 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
         </section>
 
         <section id="unde" className="scroll-mt-20">
-          <h2 className="section-title">Squad-urile tale mai merg și la</h2>
+          <h2 className="section-title">Reîntâlniri</h2>
+          <p className="-mt-2 mb-3 text-[13px] text-muted">Festivalurile la care merg squad-urile tale.</p>
           {!kept.length && (
             <div className="card text-center">
               <Icon name="heart" className="mx-auto size-8 text-pink" />
