@@ -1,3 +1,4 @@
+import Toast from "../Toast";
 import { getLineupIds, requireStep } from "@/lib/crews";
 import { ticketedArtists } from "@/lib/nibiru";
 import { supabaseAdmin } from "@/lib/supabase/server";
@@ -37,12 +38,8 @@ export default async function ArtistsPage({ searchParams }: PageProps<"/crews/ar
   return (
     <Screen step={me.onboarded ? undefined : 4} title="Ce asculți?" back="/crews/profile">
       {/* target=_top: on desktop the page runs in the phone iframe, where the return from Spotify (cross-site) gets no Lax cookies, so no session. */}
-      {/* After an import: one line with the result and a small re-import link, instead of the big button. */}
-      {note ? (
-        <p className="msg-info mb-3 flex items-center justify-between gap-3 animate-rise">
-          {note}<a href="/api/spotify/login" target="_top" className="shrink-0 font-bold text-white underline">Din nou</a>
-        </p>
-      ) : process.env.SPOTIFY_CLIENT_ID ? (
+      {note && <Toast><SpotifyLogo />{note}</Toast>}
+      {process.env.SPOTIFY_CLIENT_ID ? (
         <a href="/api/spotify/login" target="_top" className="btn-outline mb-3"><SpotifyLogo />Importă din Spotify</a>
       ) : (
         <button type="button" disabled title="Spotify nu e configurat pe acest server" className="btn-outline mb-3 cursor-not-allowed opacity-50"><SpotifyLogo />Importă din Spotify (indisponibil)</button>
