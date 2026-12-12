@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { eventsOf, genresByFan, isPast, getMe, loadWorld, type Me } from "@/lib/crews";
-import { beenTo, MIN_SCORE, score, setMatch } from "@/lib/matching";
-import { ticketedArtists, ticketedEvents } from "@/lib/nibiru";
-import SetRow from "./SetRow";
+import { beenTo } from "@/lib/matching";
 import SwipeTabs from "./SwipeTabs";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { Avatar, Icon, RuleList, Screen, StatusPill, fmtDay, fmtTime, userAvatar } from "./ui";
@@ -138,12 +136,6 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
   const past = crews.filter(c => isPast(c.set)).reverse(), upcoming = crews.filter(c => !isPast(c.set));
   const waiting = w.attendance.filter(a => a.user_id === me.id && !placed.has(a.set_id)).map(a => setById.get(a.set_id)!);
   const [hero, ...laterCrews] = upcoming;
-  // Nothing coming up: suggest the best-matching sets right here instead of an empty card (same ranking as the lineup).
-  const meFan = w.fan(me.id), asked = new Set(w.attendance.filter(a => a.user_id === me.id).map(a => a.set_id));
-  const suggested = hero || waiting.length ? [] : [...setById.values()].filter(s => !isPast(s) && !asked.has(s.id)).map(s => {
-    const others = w.attendance.filter(a => a.set_id === s.id && a.user_id !== me.id && w.eligible(a.user_id)).map(a => w.fan(a.user_id, s.id));
-    return { ...s, status: "none", match: setMatch(meFan, s.artist_id, others), similar: others.filter(o => score(meFan, o) >= MIN_SCORE).length };
-  }).filter(s => s.match > 0).sort((a, b) => b.match - a.match).slice(0, 3);
   const crewCard = ({ set, crew }: (typeof crews)[number]) => {
     const after = isPast(set);
     const [place, ...near] = (label.get(crew.meet_point_id) ?? "").split(", ");
@@ -200,19 +192,17 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
 
   return (
     <Screen title="Squad-urile tale" back="/app/index.html#home"
-      action={<Link href="/crews/lineup" className="btn"><Icon name="plus" className="size-4" />Caută alt squad</Link>}>
+      action={(hero || waiting.length > 0) && <Link href="/crews/lineup" className="btn"><Icon name="plus" className="size-4" />Caută alt squad</Link>}>
       <SwipeTabs tabs={["Următoare", "Trecute", "Reîntâlniri"]}>
       <section id="urmatoare">
         {hero && <Hero {...hero} place={label.get(hero.crew.meet_point_id) ?? ""} mates={w.crewMembers(hero.crew.id).filter(uid => uid !== me.id).map(uid => ({ id: uid, name: w.userById.get(uid)!.first_name }))} />}
-        {suggested.length > 0 && <>
-          <h2 className="section-title mt-0">{past.length ? "Niciun squad în perioada următoare" : "Începe cu unul din astea"}</h2>
-          <p className="-mt-2 mb-3 text-[13px] text-muted">Seturile unde găsești cei mai mulți fani cu gustul tău.</p>
-          <ul className="stagger space-y-2.5">
-            {suggested.map(s => <SetRow key={s.id} s={s} featured adult={me.adult} tickets={ticketedEvents(me.email)} headliners={ticketedArtists(me.email)} />)}
-          </ul>
-        </>}
-        {!hero && !waiting.length && !suggested.length && (
-          <p className="card text-[13px] text-muted">Niciun squad în perioada următoare. Caută unul în lineup.</p>
+        {/* Nothing coming up: one big way into the lineup (the lineup itself shows what matches you). */}
+        {!hero && !waiting.length && (
+          <Link href="/crews/lineup" className="lift flex flex-col items-center gap-3 rounded-3xl border-[1.5px] border-pink/50 bg-[#1d1219] px-5 py-8 text-center">
+            <span className="grid size-14 place-items-center rounded-full bg-pink text-black"><Icon name="users" className="size-7" /></span>
+            <b className="text-xl">Caută squad</b>
+            <span className="text-[13px] text-muted">{past.length ? "Niciun squad în perioada următoare." : "Încă nu ai niciun squad."} Alege un set și te alocăm în câteva secunde.</span>
+          </Link>
         )}
         {laterCrews.length > 0 && <h2 className="section-title">Mai târziu</h2>}
         <ul className="stagger space-y-3">{laterCrews.map(crewCard)}</ul>
