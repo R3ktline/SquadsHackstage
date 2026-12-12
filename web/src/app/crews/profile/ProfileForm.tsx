@@ -102,7 +102,7 @@ export default function ProfileForm({ initial, needsRules, genderFromAccount }: 
       </div>
 
       <FormError state={state} />
-      <ActionBar hint={last ? "Urmează: artiștii pe care îi asculți." : undefined}>
+      <ActionBar>
         {last ? (
           <SubmitButton pendingLabel="Salvăm…" disabled={!answered}>Continuă</SubmitButton>
         ) : (

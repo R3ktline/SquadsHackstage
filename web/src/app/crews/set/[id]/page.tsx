@@ -127,8 +127,7 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
 
   return (
     <Screen step={me.onboarded ? undefined : 6} title={artist} back="/crews/lineup"
-      action={<form action={requestCrew.bind(null, id)}><SubmitButton pendingLabel="Trimitem cererea…">Vreau squad la acest set</SubmitButton></form>}
-      actionHint="Te alocăm într-un grup de 3–5 fani cu gusturi apropiate, de obicei în câteva secunde.">
+      action={<form action={requestCrew.bind(null, id)}><SubmitButton pendingLabel="Trimitem cererea…">Vreau squad la acest set</SubmitButton></form>}>
       <p className="text-[15px] text-[#fff2fb]/80">Încă nu ai cerut squad la acest concert.</p>
     </Screen>
   );
