@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { eventsOf, genresByFan, isPast, getMe, loadWorld, type Me } from "@/lib/crews";
 import { beenTo } from "@/lib/matching";
 import SwipeTabs from "./SwipeTabs";
+import LeftOnboarding from "./LeftOnboarding";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { Avatar, Icon, RuleList, Screen, StatusPill, fmtDay, fmtTime, userAvatar } from "./ui";
 import TicketForm from "./TicketForm";
@@ -193,16 +194,19 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
   return (
     <Screen title="Squad-urile tale" back="/app/index.html#home"
       action={(hero || waiting.length > 0) && <Link href="/crews/lineup" className="btn"><Icon name="plus" className="size-4" />Caută alt squad</Link>}>
+      <LeftOnboarding userId={me.id} />
       <SwipeTabs tabs={["Următoare", "Trecute", "Reîntâlniri"]}>
       <section id="urmatoare">
         {hero && <Hero {...hero} place={label.get(hero.crew.meet_point_id) ?? ""} mates={w.crewMembers(hero.crew.id).filter(uid => uid !== me.id).map(uid => ({ id: uid, name: w.userById.get(uid)!.first_name }))} />}
         {/* Nothing coming up: one big way into the lineup (the lineup itself shows what matches you). */}
         {!hero && !waiting.length && (
-          <Link href="/crews/lineup" className="lift flex flex-col items-center gap-3 rounded-3xl border-[1.5px] border-pink/50 bg-[#1d1219] px-5 py-8 text-center">
-            <span className="grid size-14 place-items-center rounded-full bg-pink text-black"><Icon name="users" className="size-7" /></span>
-            <b className="text-xl">Caută squad</b>
-            <span className="text-[13px] text-muted">{past.length ? "Niciun squad în perioada următoare." : "Încă nu ai niciun squad."} Alege un set și te alocăm în câteva secunde.</span>
-          </Link>
+          // Centred in the free space; no card or hover lift, so nothing pokes out of the swipe panel's edges.
+          <div className="flex min-h-[calc(100dvh-20rem)] flex-col items-center justify-center px-6 text-center">
+            <span className="grid size-20 place-items-center rounded-full bg-pink/15 text-pink shadow-[0_0_60px_-10px_#ff93d9aa]"><Icon name="users" className="size-9" /></span>
+            <b className="mt-5 text-xl">{past.length ? "Niciun squad în perioada următoare" : "Încă nu ai niciun squad"}</b>
+            <span className="mt-1.5 max-w-64 text-[13px] text-muted">Alege un set din lineup. Te alocăm într-un squad în câteva secunde.</span>
+            <Link href="/crews/lineup" className="btn mt-6 w-auto px-8"><Icon name="plus" className="size-4" />Caută squad</Link>
+          </div>
         )}
         {laterCrews.length > 0 && <h2 className="section-title">Mai târziu</h2>}
         <ul className="stagger space-y-3">{laterCrews.map(crewCard)}</ul>

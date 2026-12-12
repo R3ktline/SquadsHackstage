@@ -34,7 +34,7 @@ export default function SwipeTabs({ tabs, children }: { tabs: string[]; children
         </div>
       </nav>
       <div ref={box} onScroll={e => setActive(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
-        className="flex snap-x snap-mandatory items-start min-h-[calc(100dvh-10rem)] overflow-x-auto overflow-y-hidden overscroll-x-contain transition-[height] duration-300 [scrollbar-width:none]"
+        className="flex snap-x snap-mandatory items-start min-h-[calc(100dvh-20rem)] overflow-x-auto overflow-y-hidden overscroll-x-contain transition-[height] duration-300 [scrollbar-width:none]"
         style={{ height }}>
         {panels.map((p, i) => <div key={i} role="tabpanel" className="w-full shrink-0 snap-start snap-always">{p}</div>)}
       </div>

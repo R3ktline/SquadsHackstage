@@ -1,5 +1,6 @@
 // Server-only data access for NIBIRU Crews. Every function checks who the fan is from the session cookie,
 // then reads or writes with the service-role client.
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { supabaseAdmin, supabaseServer } from "./supabase/server";
@@ -38,8 +39,10 @@ export const getMe = cache(async () => {
   const age = ageOn(user.birth_date, festival.start_date);
   // Only lineup artists (with a set this year) count towards the 3 picks; past artists are wider taste.
   const lineupPicks = picks.filter(p => lineup.has(p.artist_id)).length;
-  // Onboarded once you've written in a crew chat (the last step): from then on the screens drop the step bars.
-  return { ...user, age, adult: age >= 18, lineupPicks, onboarded: said.length > 0, picks: picks as { artist_id: string; source: string }[] };
+  // Onboarded once you've written in a crew chat (the last step), or once you've left the flow for the hub (see
+  // LeftOnboarding): from then on the screens drop the step bars.
+  const leftFlow = (await cookies()).get("crews_hub")?.value === id;
+  return { ...user, age, adult: age >= 18, lineupPicks, onboarded: said.length > 0 || leftFlow, picks: picks as { artist_id: string; source: string }[] };
 });
 export type Me = NonNullable<Awaited<ReturnType<typeof getMe>>>;
 
