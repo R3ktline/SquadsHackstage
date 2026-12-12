@@ -70,6 +70,8 @@ Each phone shows "Te căutăm un crew…" for a few seconds, then "Ți-am găsit
   A mixed crew never has exactly one woman. **Location is never used, not even a home city.**
 - New requests fill the best crew with room first (nobody is reshuffled), then form new crews.
   Fans with no fit keep waiting and see their closest matches.
+- A fan who left a crew and asks again at that set goes back to it last: only if no other crew (existing or new)
+  takes them after `LEFT_CREW_WAIT_MS` (12 s) of waiting. Leaving is stored in `crew_leaves`.
 - **Demo arrivals** (`DEMO_ARRIVALS=1`): a festival has thousands of fans, the seed has 80. While someone waits,
   each round the two most compatible seed fans also ask for a crew at that set (women first for a woman), so a
   crew forms within seconds even for unusual tastes (99% of random tastes within 4 rounds in a simulation).

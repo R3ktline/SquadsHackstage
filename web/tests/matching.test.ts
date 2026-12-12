@@ -1,7 +1,7 @@
 // Acceptance tests for the matching rules (spec + team suggestions). Run: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCrews, assign, atEvent, pickArrivals, closestMatches, jaccard, score, MIN_SCORE, ageOn, ageRange, meetTime, setMatch, validCrew, stays, beenTo, festivalName, catalogGenre, type Fan } from '../src/lib/matching.ts';
+import { buildCrews, assign, atEvent, pickArrivals, closestMatches, jaccard, score, MIN_SCORE, ageOn, ageRange, meetTime, setMatch, validCrew, stays, beenTo, festivalName, catalogGenre, LEFT_CREW_WAIT_MS, type Fan } from '../src/lib/matching.ts';
 
 let t = 0;
 const fan = (id: string, artists: string[], o: Partial<Fan> = {}): Fan =>
@@ -64,6 +64,17 @@ test('full crews are skipped; waiting fans form a new crew', () => {
   assert.equal(joins.size, 0);
   assert.deepEqual(ids(created), ['me,x1,x2']);
   assert.deepEqual(stillWaiting.map(f => f.id), ['lonely']);
+});
+
+test('a crew the fan left comes last', () => {
+  const crew = (id: string, artists: string[]) => ({ id, members: [1, 2, 3].map(i => fan(`${id}${i}`, artists)), limit: 5 });
+  const me = () => fan('me', roRap, { left: new Set(['old']) });
+  // another crew fits, even a weaker one: that one, not the crew they left (a perfect fit)
+  assert.equal(assign([me()], [crew('old', roRap), crew('other', roRap.slice(0, 3))]).joins.get('me'), 'other');
+  // nothing else: back to the crew they left, but only after waiting a few rounds
+  const m = me();
+  assert.equal(assign([m], [crew('old', roRap)], 5, m.goingAt).joins.size, 0, 'just asked: keeps waiting');
+  assert.equal(assign([m], [crew('old', roRap)], 5, m.goingAt + LEFT_CREW_WAIT_MS).joins.get('me'), 'old');
 });
 
 test('a fan with only niche artists waits and sees closest matches', () => {

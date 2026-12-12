@@ -15,6 +15,7 @@ export type Fan = {
   womenOnly: boolean;
   party: 'chill' | 'activ';
   fanLevel: number; // 1–5, self-assessed
+  left?: Set<string>; // crews they left: lowest priority when placed again
 };
 
 // Vibe = how close age, party style and fan level are (0–1). It scales taste between 50% and 100%,
@@ -83,22 +84,36 @@ export type Crew = { id: string; members: Fan[]; limit: number };
 
 // Waiting fans join the best existing crew with room (people already in crews are never reshuffled),
 // then the rest form new crews among themselves. Whoever is left keeps waiting.
-export function assign(waiting: Fan[], crews: Crew[], limit = 5): { joins: Map<string, string>; created: Fan[][]; stillWaiting: Fan[] } {
+// A crew the fan left comes last: they go back there only if no other crew, old or new, takes them, and only after
+// waiting LEFT_CREW_WAIT_MS (a few rounds), so new fans asking at the set get the chance to form another crew first.
+export const LEFT_CREW_WAIT_MS = 12_000;
+export function assign(waiting: Fan[], crews: Crew[], limit = 5, now = Date.now()): { joins: Map<string, string>; created: Fan[][]; stillWaiting: Fan[] } {
   const joins = new Map<string, string>();
   const rest: Fan[] = [];
   const live = crews.map(c => ({ ...c, members: [...c.members] }));
+  type Live = (typeof live)[number];
+  const fits = (fan: Fan, c: Live) => c.members.length < c.limit && compatible(fan, c.members) && validCrew([...c.members, fan], 0);
+  const fallback = new Map<string, Live>();
   for (const fan of [...waiting].sort((a, b) => a.goingAt - b.goingAt)) {
-    let best: (typeof live)[number] | null = null, bestScore = MIN_SCORE - 1e-9;
+    let best: Live | null = null, bestScore = MIN_SCORE - 1e-9, back: Live | null = null, backScore = bestScore;
     for (const c of live) {
-      if (c.members.length >= c.limit || !compatible(fan, c.members) || !validCrew([...c.members, fan], 0)) continue;
+      if (!fits(fan, c)) continue;
       const s = avg(fan, c.members);
-      if (s > bestScore) { best = c; bestScore = s; }
+      if (fan.left?.has(c.id)) { if (s > backScore) { back = c; backScore = s; } }
+      else if (s > bestScore) { best = c; bestScore = s; }
     }
-    if (best) { best.members.push(fan); joins.set(fan.id, best.id); } else rest.push(fan);
+    if (best) { best.members.push(fan); joins.set(fan.id, best.id); continue; }
+    rest.push(fan);
+    if (back) fallback.set(fan.id, back);
   }
   const created = buildCrews(rest, limit);
   const placed = new Set(created.flat().map(f => f.id));
-  return { joins, created, stillWaiting: rest.filter(f => !placed.has(f.id)) };
+  const stillWaiting: Fan[] = [];
+  for (const fan of rest.filter(f => !placed.has(f.id))) {
+    const c = fallback.get(fan.id);
+    if (c && now - fan.goingAt >= LEFT_CREW_WAIT_MS && fits(fan, c)) { c.members.push(fan); joins.set(fan.id, c.id); } else stillWaiting.push(fan);
+  }
+  return { joins, created, stillWaiting };
 }
 
 // Everyone asking for a crew at a set is going to that same concert: the set's artist counts as shared taste.

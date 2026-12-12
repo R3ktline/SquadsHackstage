@@ -37,6 +37,32 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"crew_leaves": {
+                  Row: {
+                    "crew_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "crew_id": string,"user_id": string
+                  }
+                  Update: {
+                    "crew_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "crew_leaves_crew_id_fkey"
+      columns: ["crew_id"]
+isOneToOne: false
+      referencedRelation: "crews"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "crew_leaves_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"crew_members": {
                   Row: {
                     "crew_id": string,"is_seed": boolean,"joined_at": string,"set_id": string,"user_id": string
@@ -81,7 +107,19 @@ isOneToOne: false
                     "again"?: boolean,"crew_id"?: string,"user_id"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "crew_votes_crew_id_fkey"
+      columns: ["crew_id"]
+isOneToOne: false
+      referencedRelation: "crews"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "crew_votes_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"crews": {
                   Row: {
@@ -121,7 +159,13 @@ isOneToOne: false
                     "event"?: string,"user_id"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "event_tickets_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"festivals": {
                   Row: {

@@ -92,7 +92,7 @@ export async function claimTicketFor(code: string, firstName: string, email: str
 // shortcut: loads every fan of the festival per call; fine for a demo with a few hundred fans, query per set beyond that.
 export async function loadWorld() {
   const db = supabaseAdmin();
-  const [festival, users, picks, attendance, crews, members, sets, catalog, spotify, eventTickets] = await Promise.all([
+  const [festival, users, picks, attendance, crews, members, sets, catalog, spotify, eventTickets, leaves] = await Promise.all([
     getFestival(),
     db.from("users").select("id, first_name, birth_date, gender, women_only, party_style, fan_level, verified, agreed_conduct, is_seed").then(must),
     db.from("user_artists").select("user_id, artist_id").then(must),
@@ -103,6 +103,7 @@ export async function loadWorld() {
     db.from("artists").select("id, genre").then(must),
     db.from("user_spotify_artists").select("user_id, spotify_id, genre").then(must),
     db.from("event_tickets").select("user_id, event").then(must),
+    db.from("crew_leaves").select("user_id, crew_id").then(must),
   ]);
   const artistOfSet = new Map(sets.map(s => [s.id, s.artist_id]));
   // artistsOf: lineup picks (full weight). tasteOf: past artists, their genres and Spotify artists outside the catalog
@@ -124,6 +125,8 @@ export async function loadWorld() {
     add(beenOf, t.user_id, festivalName(t.event));
     add(tasteOf, t.user_id, `ev:${festivalName(t.event)}`);
   }
+  const leftOf = new Map<string, Set<string>>();
+  for (const l of leaves) add(leftOf, l.user_id, l.crew_id);
   const userById = new Map(users.map(u => [u.id as string, u]));
   const goingAt = new Map(attendance.map(a => [`${a.user_id}:${a.set_id}`, Date.parse(a.created_at)]));
   const womenOnlyAt = new Map(attendance.map(a => [`${a.user_id}:${a.set_id}`, a.women_only]));
@@ -135,6 +138,7 @@ export async function loadWorld() {
     const f: Fan = {
       id, artists: artistsOf.get(id) ?? new Set(), taste: tasteOf.get(id), goingAt: goingAt.get(`${id}:${setId}`) ?? 0, age: age(id),
       gender: (u.gender ?? "x") as Gender, womenOnly: u.gender === "f" && (womenOnlyAt.get(`${id}:${setId}`) ?? u.women_only), party: (u.party_style ?? "chill") as Fan["party"], fanLevel: u.fan_level ?? 3,
+      left: leftOf.get(id),
     };
     return artistOfSet.has(setId) ? atEvent(f, artistOfSet.get(setId)!) : f;
   };

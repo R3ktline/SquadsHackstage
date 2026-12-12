@@ -96,6 +96,7 @@ export async function leaveCrew(crewId: string) {
   const db = supabaseAdmin();
   const { data: crew } = await db.from("crews").select("set_id").eq("id", crewId).single();
   await db.from("crew_members").delete().eq("crew_id", crewId).eq("user_id", me.id);
+  await db.from("crew_leaves").upsert({ user_id: me.id, crew_id: crewId }, { ignoreDuplicates: true }); // asking again: this crew comes last
   await db.from("set_attendance").delete().eq("user_id", me.id).eq("set_id", crew!.set_id);
 
   const w = await loadWorld();
