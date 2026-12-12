@@ -178,6 +178,25 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
       </li>
     );
   };
+  // Other NIBIRU events for your taste: in the Reîntâlniri panel when there is one, else under the upcoming crews.
+  const forYouSection = forYou.length > 0 && (
+    <section>
+      <h2 className="section-title">Pentru gustul tău</h2>
+      <ul className="stagger space-y-3">
+        {forYou.map(e => (
+          <li key={e.event} className="card flex flex-col gap-3">
+            <span className="flex gap-3"><Icon name="music" className="size-5 shrink-0 text-pink" />
+              <span><b className="block text-[15px]">{e.event}</b>
+                <span className="block text-[13px] text-muted">Asculți {e.genre}: {e.artists.join(", ")}.</span>
+                {e.fans > 0 && <span className="block text-[13px] text-sky">{e.fans === 1 ? "1 fan" : `${e.fans} fani`} cu gustul tău {e.fans === 1 ? "are" : "au"} deja bilet.</span>}
+              </span>
+            </span>
+            <a href={`/app/index.html#event/${eventSlug(e.event)}`} className="btn-outline"><Icon name="ticket" className="size-4" />Vezi biletele</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 
   return (
     <Screen title="Squad-urile tale" back="/app/index.html#home"
@@ -266,26 +285,10 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
                 <a href="/app/index.html#events" className="mt-1 block text-[13px] font-bold text-pink">Vezi show-urile</a></span>
             </li>}
           </ul>
+          {forYouSection}
         </section>}
       </SwipeTabs>
-      {forYou.length > 0 && (
-        <section>
-          <h2 className="section-title">Pentru gustul tău</h2>
-          <ul className="stagger space-y-3">
-            {forYou.map(e => (
-              <li key={e.event} className="card flex flex-col gap-3">
-                <span className="flex gap-3"><Icon name="music" className="size-5 shrink-0 text-pink" />
-                  <span><b className="block text-[15px]">{e.event}</b>
-                    <span className="block text-[13px] text-muted">Asculți {e.genre}: {e.artists.join(", ")}.</span>
-                    {e.fans > 0 && <span className="block text-[13px] text-sky">{e.fans === 1 ? "1 fan" : `${e.fans} fani`} cu gustul tău {e.fans === 1 ? "are" : "au"} deja bilet.</span>}
-                  </span>
-                </span>
-                <a href={`/app/index.html#event/${eventSlug(e.event)}`} className="btn-outline"><Icon name="ticket" className="size-4" />Vezi biletele</a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {!past.length && forYouSection}
       <nav className="mt-6 grid grid-cols-2 gap-3">
         {([["/crews/artists", "music", "Schimbă artiștii"], ["/crews/profile", "user", "Schimbă profilul"]] as const).map(([href, icon, text]) => (
           <Link key={href} href={href} className="flex min-h-12 items-center justify-center gap-2.5 lift rounded-xl bg-card px-4 text-[15px] font-medium hover:bg-raised">
