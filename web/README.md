@@ -1,7 +1,7 @@
 # NIBIRU Crews
 
 Fans who would otherwise go alone get matched into small, safe crews (3–5 people) for a set,
-with a public meet point and a group chat. Built from the hackathon spec plus the team's matching rules.
+with a public meet point and a group chat.
 
 Stack: Next.js 16 (App Router) + Tailwind 4, Supabase (Postgres, anonymous auth, row-level security,
 Realtime chat), Recharts for the organizer stats, optional Spotify import.
