@@ -2,11 +2,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { eventsOf, genresByFan, isPast, getMe, loadWorld, type Me } from "@/lib/crews";
 import { beenTo, MIN_SCORE, score, setMatch } from "@/lib/matching";
-import { requestCrew } from "./actions";
-import SubmitButton from "./SubmitButton";
+import { ticketedArtists, ticketedEvents } from "@/lib/nibiru";
+import SetRow from "./SetRow";
 import SwipeTabs from "./SwipeTabs";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { Avatar, Icon, RuleList, Screen, StatusPill, fans, fmtDay, fmtTime, userAvatar } from "./ui";
+import { Avatar, Icon, RuleList, Screen, StatusPill, fmtDay, fmtTime, userAvatar } from "./ui";
 import TicketForm from "./TicketForm";
 import WaitForCrew from "./set/[id]/WaitForCrew";
 
@@ -88,10 +88,10 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
   // Set up: the hub with every crew and request.
   const [w, { data: sets }, { data: mps }] = await Promise.all([
     loadWorld(),
-    supabaseAdmin().from("sets").select("id, stage, day, start_time, end_time, artist_id, artists(name, image_url)"),
+    supabaseAdmin().from("sets").select("id, stage, day, start_time, end_time, artist_id, artists(name, image_url, event)"),
     supabaseAdmin().from("meet_points").select("id, label"),
   ]);
-  const setById = new Map((sets ?? []).map(s => [s.id, { ...s, artist: s.artists as unknown as { name: string; image_url: string | null } }]));
+  const setById = new Map((sets ?? []).map(s => [s.id, { ...s, artist: s.artists as unknown as { name: string; image_url: string | null; event: string | null } }]));
   const label = new Map((mps ?? []).map(m => [m.id, m.label]));
   const crews = w.members.filter(m => m.user_id === me.id).map(m => ({ set: setById.get(m.set_id)!, crew: w.crews.find(c => c.id === m.crew_id)! }))
     .sort((a, b) => (a.set.day + a.set.start_time).localeCompare(b.set.day + b.set.start_time));
@@ -142,8 +142,8 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
   const meFan = w.fan(me.id), asked = new Set(w.attendance.filter(a => a.user_id === me.id).map(a => a.set_id));
   const suggested = hero || waiting.length ? [] : [...setById.values()].filter(s => !isPast(s) && !asked.has(s.id)).map(s => {
     const others = w.attendance.filter(a => a.set_id === s.id && a.user_id !== me.id && w.eligible(a.user_id)).map(a => w.fan(a.user_id, s.id));
-    return { ...s, match: setMatch(meFan, s.artist_id, others), similar: others.filter(o => score(meFan, o) >= MIN_SCORE).length };
-  }).filter(s => s.match > 0).sort((a, b) => b.match - a.match).slice(0, 4);
+    return { ...s, status: "none", match: setMatch(meFan, s.artist_id, others), similar: others.filter(o => score(meFan, o) >= MIN_SCORE).length };
+  }).filter(s => s.match > 0).sort((a, b) => b.match - a.match).slice(0, 3);
   const crewCard = ({ set, crew }: (typeof crews)[number]) => {
     const after = isPast(set);
     const [place, ...near] = (label.get(crew.meet_point_id) ?? "").split(", ");
@@ -207,23 +207,8 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
         {suggested.length > 0 && <>
           <h2 className="section-title mt-0">{past.length ? "Niciun squad în perioada următoare" : "Începe cu unul din astea"}</h2>
           <p className="-mt-2 mb-3 text-[13px] text-muted">Seturile unde găsești cei mai mulți fani cu gustul tău.</p>
-          <ul className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2">
-            {suggested.map(s => (
-              <li key={s.id} className="flex w-44 shrink-0 snap-start flex-col overflow-hidden rounded-2xl bg-card">
-                <Link href={`/crews/set/${s.id}`} className="relative block aspect-square bg-raised">
-                  {s.artist.image_url ? <img src={s.artist.image_url} alt="" className="size-full object-cover" /> : <Avatar name={s.artist.name} size="size-full" className="rounded-none text-3xl" />}
-                  <span className="absolute top-2 left-2 rounded-full bg-black/75 px-2 py-0.5 text-[11px] font-bold text-pink">{s.match}% potrivire</span>
-                </Link>
-                <div className="flex flex-1 flex-col gap-0.5 p-3">
-                  <b className="truncate text-[14px]">{s.artist.name}</b>
-                  <span className="meta">{fmtDay(s.day)} · {fmtTime(s.start_time)}</span>
-                  {s.similar > 0 && <span className="text-xs text-sky">{fans(s.similar, "fan similar așteaptă", "fani similari așteaptă")}</span>}
-                  <form action={requestCrew.bind(null, s.id)} className="mt-auto pt-2">
-                    <SubmitButton pendingLabel="" className="flex min-h-10 w-full items-center justify-center rounded-full bg-pink text-xs font-bold text-black transition active:scale-95 disabled:opacity-60">Vreau squad</SubmitButton>
-                  </form>
-                </div>
-              </li>
-            ))}
+          <ul className="stagger space-y-2.5">
+            {suggested.map(s => <SetRow key={s.id} s={s} featured adult={me.adult} tickets={ticketedEvents(me.email)} headliners={ticketedArtists(me.email)} />)}
           </ul>
         </>}
         {!hero && !waiting.length && !suggested.length && (
