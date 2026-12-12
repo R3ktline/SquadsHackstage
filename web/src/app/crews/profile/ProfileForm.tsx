@@ -59,7 +59,7 @@ export default function ProfileForm({ initial, needsRules, genderFromAccount }: 
         {step === "rules" && (
           <>
             <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-ok-bg px-3 py-1.5 text-[13px] font-bold text-ok"><Icon name="check" className="size-4" /> Bilet verificat</p>
-            <Ask>Înainte de squad, 5 reguli pentru toți:</Ask>
+            <Ask>Înainte de squad, regulile pe care le respectăm toți:</Ask>
             <RuleList compact />
           </>
         )}

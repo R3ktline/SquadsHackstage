@@ -44,7 +44,7 @@ export function Icon({ name, className = "size-5" }: { name: IconName; className
 
 // The onboarding is a real sequence, so it is numbered. Each step says what it asks for.
 export const STEPS = [
-  { name: "Reguli", what: "Cum funcționează și cinci reguli, pentru siguranța tuturor." },
+  { name: "Reguli", what: "Cum funcționează și regulile de urmat, pentru siguranța tuturor." },
   { name: "Bilet", what: "Te conectezi cu biletul; vârsta (18+) o luăm de pe el." },
   { name: "Despre tine", what: "Gen, stil de petrecere și cât de fan ești." },
   { name: "Artiști", what: "Cel puțin 3 artiști pe care îi asculți." },
