@@ -14,10 +14,6 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/", destination: "/app/index.html", permanent: false }];
   },
-  // Phone testing over https (Spotify needs https off loopback): the browser reaches the local Supabase through this origin.
-  async rewrites() {
-    return process.env.SUPABASE_PROXY ? [{ source: "/supabase/:path*", destination: `${process.env.SUPABASE_PROXY}/:path*` }] : [];
-  },
 };
 
 export default nextConfig;
