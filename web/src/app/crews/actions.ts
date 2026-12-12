@@ -7,7 +7,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { assignmentRound, claimTicketFor, getMe, isMember, loadWorld, requireStep, runAssignment } from "@/lib/crews";
 import { validCrew } from "@/lib/matching";
 
-export type FormState = { error?: string } | undefined;
+export type FormState = { error?: string; values?: Record<string, string> } | undefined;
 
 // Login after the rules screen: the form carries the fan's "I accept the rules".
 export async function claimTicket(_: FormState, form: FormData): Promise<FormState> {
@@ -15,11 +15,13 @@ export async function claimTicket(_: FormState, form: FormData): Promise<FormSta
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const code = String(form.get("code") ?? "").trim().toUpperCase();
   if (form.get("agree") !== "on") redirect("/crews");
-  if (firstName.length < 1 || firstName.length > 40) return { error: "Scrie-ți prenumele (maximum 40 de caractere)." };
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) return { error: "Adresa de email nu pare corectă." };
-  if (!/^[A-Z0-9-]{3,20}$/.test(code)) return { error: "Nu am găsit acest bilet. Verifică codul și încearcă din nou." };
+  // Sent back with every error, so the form keeps what the fan typed.
+  const fail = (error: string) => ({ error, values: { first_name: firstName, email, code } });
+  if (firstName.length < 1 || firstName.length > 40) return fail("Scrie-ți prenumele (maximum 40 de caractere).");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) return fail("Adresa de email nu pare corectă.");
+  if (!/^[A-Z0-9-]{3,20}$/.test(code)) return fail("Nu am găsit acest bilet. Verifică codul și încearcă din nou.");
   const error = await claimTicketFor(code, firstName, email, { agreed_conduct: true });
-  if (error) return { error };
+  if (error) return fail(error);
   redirect("/crews/profile");
 }
 

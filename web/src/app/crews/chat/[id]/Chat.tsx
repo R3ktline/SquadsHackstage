@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { Icon } from "../../ui";
 import ReportButton from "./ReportButton";
@@ -16,7 +17,14 @@ export default function Chat({ crewId, meId, names, initial }: { crewId: string;
   const [error, setError] = useState("");
   const end = useRef<HTMLDivElement>(null);
   const seen = useRef(new Set(initial.map(m => m.id))); // only messages that arrive now animate in
-  const add = (m: Msg) => setMsgs(list => (list.some(x => x.id === m.id) ? list : [...list, m]));
+  const router = useRouter();
+  const known = useRef(names);
+  known.current = names;
+  // Someone who joined after this page loaded: reload the member names from the server (browsers can't read users).
+  const add = (m: Msg) => {
+    if (!known.current[m.user_id]) router.refresh();
+    setMsgs(list => (list.some(x => x.id === m.id) ? list : [...list, m]));
+  };
 
   useEffect(() => {
     const channel = supabase
@@ -24,7 +32,7 @@ export default function Chat({ crewId, meId, names, initial }: { crewId: string;
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `crew_id=eq.${crewId}` }, p => add(p.new as Msg))
       .subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, [supabase, crewId]);
+  }, [supabase, crewId, router]);
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [msgs.length]);
 
   async function send(e: React.FormEvent, quick?: string) {

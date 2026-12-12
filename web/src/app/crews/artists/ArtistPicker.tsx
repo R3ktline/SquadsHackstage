@@ -38,7 +38,7 @@ export default function ArtistPicker({ artists, picked, tickets }: { artists: Ar
               if (e.key === "Enter") { e.preventDefault(); if (matches[0]) pick(matches[0].id); }
               if (e.key === "Escape") setQuery("");
             }}
-            className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none" />
+            className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none focus-visible:outline-none" />
           {query && <button type="button" onClick={() => setQuery("")} aria-label="Șterge căutarea" className="grid size-8 place-items-center text-muted"><Icon name="x" className="size-4" /></button>}
         </label>
         {q && (
