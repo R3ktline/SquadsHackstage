@@ -1,7 +1,7 @@
 // Acceptance tests for the matching rules (spec + team suggestions). Run: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCrews, assign, atEvent, pickArrivals, closestMatches, jaccard, score, MIN_SCORE, ageOn, ageRange, meetTime, setMatch, validCrew, stays, beenTo, festivalName, catalogGenre, LEFT_CREW_WAIT_MS, fanRating, type Fan } from '../src/lib/matching.ts';
+import { buildCrews, assign, atEvent, pickArrivals, closestMatches, jaccard, score, MIN_SCORE, ageOn, ageRange, meetTime, setMatch, validCrew, stays, beenTo, festivalName, catalogGenre, LEFT_CREW_WAIT_MS, type Fan } from '../src/lib/matching.ts';
 
 let t = 0;
 const fan = (id: string, artists: string[], o: Partial<Fan> = {}): Fan =>
@@ -155,11 +155,4 @@ test('Spotify genres map to catalog genres', () => {
   assert.equal(catalogGenre(['uk drill']), 'UK & European rap');
   assert.equal(catalogGenre(['melodic techno']), 'Electronic');
   assert.equal(catalogGenre([]), null, 'Development Mode: no genres, nothing kept');
-});
-
-test('hidden fan rating', () => {
-  assert.equal(fanRating(0, 0, 0), 50);
-  assert.equal(fanRating(3, 1, 0), 60);
-  assert.equal(fanRating(0, 0, 4), 0, 'never below 0');
-  assert.equal(fanRating(20, 0, 0), 100, 'never above 100');
 });

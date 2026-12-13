@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "artists": {
                   Row: {
-                    "event": string | null,"genre": string,"id": string,"image_url": string | null,"name": string,"spotify_id": string | null,"playlist_url": string | null
+                    "event": string | null,"genre": string,"id": string,"image_url": string | null,"name": string,"playlist_url": string | null,"spotify_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "event"?: string | null,"genre": string,"id"?: string,"image_url"?: string | null,"name": string,"spotify_id"?: string | null,"playlist_url"?: string | null
+                    "event"?: string | null,"genre": string,"id"?: string,"image_url"?: string | null,"name": string,"playlist_url"?: string | null,"spotify_id"?: string | null
                   }
                   Update: {
-                    "event"?: string | null,"genre"?: string,"id"?: string,"image_url"?: string | null,"name"?: string,"spotify_id"?: string | null,"playlist_url"?: string | null
+                    "event"?: string | null,"genre"?: string,"id"?: string,"image_url"?: string | null,"name"?: string,"playlist_url"?: string | null,"spotify_id"?: string | null
                   }
                   Relationships: [
                     
@@ -403,7 +403,15 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "is_crew_member":
+            "fan_ratings":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "blocked": boolean,"no": number,"rating": number,"reports": number,"user_id": string,"yes": number
+            }[]
+                           },
+"i_am_blocked":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_crew_member":
 { Args: { "c": string }; Returns: boolean
                            },
 "reset_demo":

@@ -92,7 +92,7 @@ export async function claimTicketFor(code: string, firstName: string, email: str
 // shortcut: loads every fan of the festival per call; fine for a demo with a few hundred fans, query per set beyond that.
 export async function loadWorld() {
   const db = supabaseAdmin();
-  const [festival, users, picks, attendance, crews, members, sets, catalog, spotify, eventTickets, leaves] = await Promise.all([
+  const [festival, users, picks, attendance, crews, members, sets, catalog, spotify, eventTickets, leaves, ratings] = await Promise.all([
     getFestival(),
     db.from("users").select("id, first_name, birth_date, gender, women_only, party_style, fan_level, verified, agreed_conduct, is_seed").then(must),
     db.from("user_artists").select("user_id, artist_id").then(must),
@@ -104,7 +104,11 @@ export async function loadWorld() {
     db.from("user_spotify_artists").select("user_id, spotify_id, genre").then(must),
     db.from("event_tickets").select("user_id, event").then(must),
     db.from("crew_leaves").select("user_id, crew_id").then(must),
+    db.rpc("fan_ratings").then(must),
   ]);
+  // Hidden rating below 15 (confirmed reports, "nu" votes): no new squads. See fan_ratings() in the migrations.
+  const blockedIds = new Set(ratings.filter(r => r.blocked).map(r => r.user_id));
+  const blocked = (id: string) => blockedIds.has(id);
   const artistOfSet = new Map(sets.map(s => [s.id, s.artist_id]));
   // artistsOf: lineup picks (full weight). tasteOf: past artists, their genres and Spotify artists outside the catalog
   // (counts less, see TASTE_WEIGHT). Lineup picks add no genre, so cross-genre fans still stay under MIN_SCORE.
@@ -145,10 +149,10 @@ export async function loadWorld() {
   // Who may be matched: verified ticket, 18+, agreed to the code of conduct, profile and 3+ lineup artists.
   const eligible = (id: string) => {
     const u = userById.get(id);
-    return Boolean(u?.verified && u.agreed_conduct && profileDone(u) && age(id) >= 18 && (artistsOf.get(id)?.size ?? 0) >= 3);
+    return Boolean(u?.verified && !blocked(id) && u.agreed_conduct && profileDone(u) && age(id) >= 18 && (artistsOf.get(id)?.size ?? 0) >= 3);
   };
   const crewMembers = (crewId: string) => members.filter(m => m.crew_id === crewId).map(m => m.user_id as string);
-  return { festival, users, userById, attendance, crews, members, artistsOf, beenOf, fan, eligible, crewMembers, age };
+  return { festival, users, userById, attendance, crews, members, artistsOf, beenOf, fan, eligible, blocked, crewMembers, age };
 }
 
 // Places everyone waiting for a crew at this set: into crews with room first, then into new crews.

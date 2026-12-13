@@ -1,7 +1,7 @@
 import { supabaseAdmin } from "@/lib/supabase/server";
 import AutoRefresh from "@/app/crews/AutoRefresh";
 import { confirmReport } from "../actions";
-import { fanRatings } from "../ratings";
+import { fanRatings, tier } from "../ratings";
 
 // Live data on every request (never prerendered at build time).
 export const dynamic = "force-dynamic";
@@ -47,10 +47,10 @@ export default async function SecurityInbox() {
                   <span>
                     {r.messages ? "Autor" : "Membri"}:{" "}
                     {targets.map((t, i) => {
-                      const rating = ratingOf(t.user_id).rating;
+                      const fr = ratingOf(t.user_id);
                       return (
                         <span key={t.user_id}>
-                          {i > 0 && ", "}<b>{t.users?.first_name ?? "?"}</b> <b className={rating < 35 ? "text-bad" : "text-muted"}>({rating})</b>
+                          {i > 0 && ", "}<b>{t.users?.first_name ?? "?"}</b> <b className={tier(fr).cls}>({fr.rating}{fr.blocked && " · blocat"})</b>
                         </span>
                       );
                     })}

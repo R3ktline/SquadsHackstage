@@ -158,6 +158,12 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
     );
   }
 
+  if (w.blocked(me.id)) return (
+    <Screen title={artist} back="/crews/lineup">
+      <p className="msg-bad">Contul tău a fost restricționat după rapoarte confirmate de organizatori: nu mai poți cere squad-uri noi și nu mai poți scrie în chat.</p>
+    </Screen>
+  );
+
   if (waiting) {
     const others = w.attendance.filter(a => a.set_id === id && a.user_id !== me.id && w.eligible(a.user_id)).map(a => w.fan(a.user_id, id));
     const closest = closestMatches(meFan, others).filter(c => c.score > 0);

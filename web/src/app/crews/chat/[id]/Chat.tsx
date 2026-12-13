@@ -42,7 +42,8 @@ export default function Chat({ crewId, meId, names, initial, prompts }: { crewId
     setText("");
     setError("");
     const { data, error } = await supabase.from("messages").insert({ crew_id: crewId, user_id: meId, body: body.slice(0, 500) }).select().single();
-    if (error) { setError("Mesajul nu a fost trimis. Verifică conexiunea."); setText(body); } else add(data as Msg);
+    // 42501: the "post in own crew" policy refused it, here only because the fan is blocked (hidden rating below 15).
+    if (error) { setError(error.code === "42501" ? "Nu mai poți scrie în chat: contul tău a fost restricționat după rapoarte confirmate de organizatori." : "Mesajul nu a fost trimis. Verifică conexiunea."); setText(body); } else add(data as Msg);
   }
 
   return (
