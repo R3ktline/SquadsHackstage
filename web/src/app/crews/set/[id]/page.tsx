@@ -35,6 +35,9 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
       db.from("crews").select("permanent").eq("id", crew.id).single(),
     ]);
     const members = w.crewMembers(crew.id).filter(uid => uid !== me.id);
+    // Spotify's public oEmbed gives the playlist (or artist) cover without auth; no cover just keeps the equalizer.
+    const cover: string | null = !after && warmUp ? await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(warmUp)}`, { next: { revalidate: 86400 } })
+      .then(r => r.ok ? r.json() : null).then(j => j?.thumbnail_url ?? null).catch(() => null) : null;
     const justFound = Date.now() - Date.parse(mine.joined_at) < 90_000;
     // Who you go with first, the chat right under them, then the meeting in order.
     const next = after ? [
@@ -101,8 +104,12 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
           <a href={warmUp} target="_blank" rel="noopener noreferrer"
             className="lift group relative mt-8 flex items-center gap-4 overflow-hidden rounded-2xl bg-gradient-to-br from-pink-deep/90 via-lilac/70 to-card p-4">
             {/* "Cover": equalizer bars bouncing like a track that's playing. */}
-            <span aria-hidden className="flex size-20 shrink-0 items-end justify-center gap-1 rounded-xl bg-black/40 p-3 shadow-lg backdrop-blur">
-              {[0, 200, 400, 100, 300].map(d => <span key={d} className="h-full w-1.5 origin-bottom animate-eq rounded-full bg-pink" style={{ animationDelay: `-${d}ms` }} />)}
+            <span aria-hidden className={`relative flex size-20 shrink-0 items-end justify-center gap-1 overflow-hidden rounded-xl bg-black/40 shadow-lg backdrop-blur ${cover ? "p-2" : "p-3"}`}>
+              {cover && <img src={cover} alt="" className="absolute inset-0 size-full object-cover" />}
+              {/* Over a cover the bars shrink to a corner badge so the art stays visible. */}
+              <span className={`relative flex items-end justify-center gap-1 ${cover ? "h-5 rounded-md bg-black/60 p-1" : "h-full"}`}>
+                {(cover ? [0, 200, 400] : [0, 200, 400, 100, 300]).map(d => <span key={d} className={`h-full origin-bottom animate-eq rounded-full bg-pink ${cover ? "w-1" : "w-1.5"}`} style={{ animationDelay: `-${d}ms` }} />)}
+              </span>
             </span>
             <span className="min-w-0 flex-1">
               <span className="meta block text-white/80">Playlist de încălzire</span>
