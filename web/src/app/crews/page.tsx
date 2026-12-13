@@ -115,7 +115,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
     const g = byEvent.get(e) ?? byEvent.set(e, { fans: new Set(), from: new Set() }).get(e)!;
     g.fans.add(uid); g.from.add(set.artist.name);
   }
-  const going = [...byEvent].map(([event, g]) => ({ event, n: g.fans.size, from: [...g.from].join(", "), have: mine.has(event) })).sort((a, b) => b.n - a.n);
+  const going = [...byEvent].map(([event, g]) => ({ event, n: g.fans.size, from: [...g.from].join(", "), have: mine.has(event) })).sort((a, b) => Number(a.have) - Number(b.have) || b.n - a.n);
   const reunions = going.length > 0 || kept.length > 0;
   // Announcements by taste: other NIBIRU events this year with artists in genres you listen to, and how many fans with
   // your taste already hold a ticket. Anonymous counts only. Events you hold a ticket for are left out.
