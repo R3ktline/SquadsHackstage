@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "artists": {
                   Row: {
-                    "event": string | null,"genre": string,"id": string,"image_url": string | null,"name": string,"spotify_id": string | null
+                    "event": string | null,"genre": string,"id": string,"image_url": string | null,"name": string,"spotify_id": string | null,"playlist_url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "event"?: string | null,"genre": string,"id"?: string,"image_url"?: string | null,"name": string,"spotify_id"?: string | null
+                    "event"?: string | null,"genre": string,"id"?: string,"image_url"?: string | null,"name": string,"spotify_id"?: string | null,"playlist_url"?: string | null
                   }
                   Update: {
-                    "event"?: string | null,"genre"?: string,"id"?: string,"image_url"?: string | null,"name"?: string,"spotify_id"?: string | null
+                    "event"?: string | null,"genre"?: string,"id"?: string,"image_url"?: string | null,"name"?: string,"spotify_id"?: string | null,"playlist_url"?: string | null
                   }
                   Relationships: [
                     

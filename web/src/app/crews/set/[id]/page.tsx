@@ -15,11 +15,13 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
   const { id } = await params;
   const me = await requireStep("crew");
   const db = supabaseAdmin();
-  const { data: set } = await db.from("sets").select("id, stage, day, start_time, end_time, artist_id, artists(name, event)").eq("id", id).maybeSingle();
+  const { data: set } = await db.from("sets").select("id, stage, day, start_time, end_time, artist_id, artists(name, event, spotify_id, playlist_url)").eq("id", id).maybeSingle();
   if (!set) notFound();
   const w = await loadWorld();
   const artistName = new Map(((await db.from("artists").select("id, name")).data ?? []).map(a => [a.id, a.name]));
-  const { name: artist, event } = set.artists as unknown as { name: string; event: string | null };
+  const { name: artist, event, spotify_id, playlist_url } = set.artists as unknown as { name: string; event: string | null; spotify_id: string | null; playlist_url: string | null };
+  // Curated playlist when organizers set one, else the artist's Spotify page.
+  const warmUp = playlist_url ?? (spotify_id && `https://open.spotify.com/artist/${spotify_id}`);
   const mine = w.members.find(m => m.set_id === id && m.user_id === me.id);
   const waiting = !mine && w.attendance.some(a => a.set_id === id && a.user_id === me.id);
   const meFan = w.fan(me.id, id);
@@ -94,6 +96,17 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
             </li>
           ))}
         </ol>
+
+        {!after && warmUp && (
+          <a href={warmUp} target="_blank" rel="noopener noreferrer" className="lift mt-8 flex items-center gap-3.5 rounded-2xl bg-card p-4 hover:bg-raised">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-pink-deep"><Icon name="headphones" className="size-[18px]" /></span>
+            <span className="min-w-0">
+              <b className="block text-[15px]">Playlist de încălzire · {artist}</b>
+              <span className="text-[13px] text-muted">{playlist_url ? "Ascultați-l cu squad-ul înainte de set" : "Ascultă-l pe Spotify înainte de set"}</span>
+            </span>
+            <Icon name="arrow" className="ml-auto size-4 shrink-0 text-muted" />
+          </a>
+        )}
 
         {after && (
           <section className="card mt-8">
