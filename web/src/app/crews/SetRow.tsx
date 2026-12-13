@@ -4,7 +4,7 @@ import { Avatar, Icon, StatusPill, fans, fmtDay, fmtTime, plain, ticketUrl } fro
 import SubmitButton from "./SubmitButton";
 
 export type SetRowData = {
-  id: string; day: string; start_time: string; stage: string; status: string; match: number; similar: number; ticket: boolean; past?: boolean;
+  id: string; day: string; start_time: string; stage: string; event?: string | null; status: string; match: number; similar: number; ticket: boolean; past?: boolean;
   artist: { name: string; image_url: string | null; event: string | null };
 };
 
@@ -13,7 +13,7 @@ export default function SetRow({ s, featured = false, adult, tickets, headliners
   s: SetRowData; featured?: boolean; adult: boolean; tickets: Set<string>; headliners: Map<string, string>;
 }) {
   return (
-    <li data-search={plain(`${s.artist.name} ${s.stage} ${fmtDay(s.day)} ${s.artist.event ?? ""}`)} className={`lift flex items-center gap-3 rounded-2xl p-3 ${featured ? "border-[1.5px] border-pink/50 bg-[#1d1219]" : "bg-card"}`}>
+    <li data-search={plain(`${s.artist.name} ${s.stage} ${fmtDay(s.day)} ${s.event ?? s.artist.event ?? ""}`)} className={`lift flex items-center gap-3 rounded-2xl p-3 ${featured ? "border-[1.5px] border-pink/50 bg-[#1d1219]" : "bg-card"}`}>
       <Avatar name={s.artist.name} image={s.artist.image_url} size={featured ? "size-14" : "size-12"} />
       <div className="min-w-0 flex-1">
         <b className="flex items-center gap-1.5 text-[14px]">
@@ -22,7 +22,8 @@ export default function SetRow({ s, featured = false, adult, tickets, headliners
           {headliners.has(s.artist.name) && <span title="Headliner" className="text-[#ffd268]"><Icon name="star" className="size-4 fill-current" /><span className="sr-only">Headliner</span></span>}
         </b>
         <small className="meta block">{fmtDay(s.day)}, {fmtTime(s.start_time)}</small>
-        <small className="meta block">{s.stage}</small>
+        {/* A set's own event (Squads: "Club Night") goes before the venue. */}
+        <small className="meta block">{s.event ? `${s.event} · ${s.stage}` : s.stage}</small>
         {adult && s.status === "none" && s.ticket && !s.past && (
           <small className="mt-0.5 block text-xs text-muted"><b className="text-pink">{s.match}% potrivire</b>{s.similar > 0 && `, ${fans(s.similar, "fan similar așteaptă", "fani similari așteaptă")}`}</small>
         )}

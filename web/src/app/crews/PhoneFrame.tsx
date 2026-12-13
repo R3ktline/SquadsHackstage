@@ -19,7 +19,7 @@ export default function PhoneFrame({ children }: { children: React.ReactNode }) 
           </span>
         </div>
         {/* shortcut: the address bar keeps the first URL; navigation inside the phone is not mirrored, so a reload starts over */}
-        <iframe src={src} title="NIBIRU Squad" className="w-full flex-1 border-0" />
+        <iframe src={src} title="Squad" className="w-full flex-1 border-0" />
         <span className="pointer-events-none absolute bottom-[5px] left-1/2 h-[3px] w-[90px] -translate-x-1/2 rounded-[3px] bg-white" />
       </div>
     </div>

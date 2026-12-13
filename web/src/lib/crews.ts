@@ -6,14 +6,20 @@ import { cache } from "react";
 import { supabaseAdmin, supabaseServer } from "./supabase/server";
 import { ageOn, assign, atEvent, beenTo, festivalName, meetTime, pickArrivals, type Fan, type Gender } from "./matching";
 import { ticketedEvents } from "./nibiru";
+import { getBrand } from "./brand";
 
 const must = <R extends { data: unknown; error: unknown }>(r: R): NonNullable<R["data"]> => {
   if (r.error) throw r.error;
   return r.data as NonNullable<R["data"]>;
 };
 
+// The festival of the app the fan opened (see brand.ts): every lineup, crew and stat below is scoped to its sets.
 export const getFestival = cache(async () =>
-  must(await supabaseAdmin().from("festivals").select("*").order("start_date").limit(1).single()));
+  must(await supabaseAdmin().from("festivals").select("*").eq("brand", (await getBrand()).key).order("start_date").limit(1).single()));
+
+// This festival's sets with their artist; event: the set's own event (Squads), else the artist's (NIBIRU).
+export const getSets = cache(async () =>
+  must(await supabaseAdmin().from("sets").select("id, stage, day, start_time, end_time, artist_id, event, artists(name, image_url, event)").eq("festival_id", (await getFestival()).id)));
 
 export const getAuthUserId = cache(async () => {
   const { data } = await (await supabaseServer()).auth.getUser();
@@ -22,7 +28,7 @@ export const getAuthUserId = cache(async () => {
 
 // Artists with a set this year. The rest of the artists table played at past Beach, Please! and NIBIRU events.
 export const getLineupIds = cache(async () =>
-  new Set(must(await supabaseAdmin().from("sets").select("artist_id")).map(s => s.artist_id)));
+  new Set((await getSets()).map(s => s.artist_id)));
 
 export const getMe = cache(async () => {
   const id = await getAuthUserId();
@@ -68,8 +74,9 @@ export async function requireStep(step: "profile" | "artists" | "lineup" | "crew
 // Claims a ticket for the signed-in fan (signing in anonymously if needed). Returns an error message, or null.
 export async function claimTicketFor(code: string, firstName: string, email: string | null, extra: { agreed_conduct?: true; gender?: string }) {
   const db = supabaseAdmin();
-  const { data: ticket } = await db.from("tickets").select("code, birth_date, used_by").eq("code", code).maybeSingle();
-  if (!ticket) return "Nu am găsit acest bilet. Verifică codul și încearcă din nou.";
+  const { data: ticket } = await db.from("tickets").select("code, birth_date, used_by, festival_id").eq("code", code).maybeSingle();
+  // A ticket only opens the app it was sold for (a NIBIRU code doesn't sign you into Squads, and back).
+  if (!ticket || ticket.festival_id !== (await getFestival()).id) return "Nu am găsit acest bilet. Verifică codul și încearcă din nou.";
 
   let userId = await getAuthUserId();
   if (!userId) {
@@ -99,7 +106,7 @@ export async function loadWorld() {
     db.from("set_attendance").select("user_id, set_id, created_at, simulated, women_only").then(must),
     db.from("crews").select("id, set_id, size_limit, meet_time, meet_point_id, permanent").then(must),
     db.from("crew_members").select("crew_id, user_id, set_id, joined_at").then(must),
-    db.from("sets").select("id, artist_id").then(must),
+    getSets(),
     db.from("artists").select("id, genre").then(must),
     db.from("user_spotify_artists").select("user_id, spotify_id, genre").then(must),
     db.from("event_tickets").select("user_id, event").then(must),

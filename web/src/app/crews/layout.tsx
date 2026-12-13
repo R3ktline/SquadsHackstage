@@ -1,4 +1,4 @@
-import { BottomNav } from "./ui";
+import { BottomNav } from "./shell";
 import OfflineSupport from "./OfflineSupport";
 import PhoneFrame from "./PhoneFrame";
 

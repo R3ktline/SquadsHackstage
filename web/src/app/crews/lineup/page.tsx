@@ -1,24 +1,23 @@
 import Link from "next/link";
-import { eventsOf, isPast, loadWorld, requireStep } from "@/lib/crews";
+import { eventsOf, getSets, isPast, loadWorld, requireStep } from "@/lib/crews";
 import { hasTicketFor, ticketedArtists } from "@/lib/nibiru";
 import { MIN_SCORE, score, setMatch } from "@/lib/matching";
-import { supabaseAdmin } from "@/lib/supabase/server";
-import { Screen } from "../ui";
+import { Screen } from "../shell";
 import SetRow from "../SetRow";
 import WaitForCrew from "../set/[id]/WaitForCrew";
 import SetSearch from "./SetSearch";
 
 export default async function LineupPage() {
   const me = await requireStep("lineup");
-  const [w, { data: sets }, events] = await Promise.all([
+  const [w, sets, events] = await Promise.all([
     loadWorld(),
-    supabaseAdmin().from("sets").select("id, stage, day, start_time, end_time, artist_id, artists(name, image_url, event)"),
+    getSets(),
     eventsOf([me.id]).then(m => m.get(me.id)!),
   ]);
   const meFan = w.fan(me.id);
   const headliners = ticketedArtists(me.email);
   // Sets that already ended go last, under "Au cântat deja": their squads live under Trecute on the hub.
-  const all = (sets ?? []).map(s => {
+  const all = sets.map(s => {
     const others = w.attendance.filter(a => a.set_id === s.id && a.user_id !== me.id && w.eligible(a.user_id)).map(a => w.fan(a.user_id, s.id));
     const status = w.members.some(m => m.set_id === s.id && m.user_id === me.id) ? "crew"
       : w.attendance.some(a => a.set_id === s.id && a.user_id === me.id) ? "waiting" : "none";

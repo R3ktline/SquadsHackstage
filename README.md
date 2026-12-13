@@ -29,10 +29,15 @@ Primul `npm run setup` descarcă imaginile Docker pentru Supabase și durează c
 
 ## Ce poți încerca
 
-- `/`: macheta aplicației NIBIRU. Apasă **„Găsește-ți squad-ul”** ca să intri în Squad ca fan logat.
-  Din **Profil > Demo prezentare** poți schimba situația (cont cu bilet, fără cont, 17 ani…).
+- `/`: ecranul de start, unde alegi una dintre cele două aplicații construite pe același motor (potrivire, siguranță, chat, organizatori):
+  - **NIBIRU Squad**: macheta aplicației NIBIRU. Apasă **„Găsește-ți squad-ul”** ca să intri în Squad ca fan logat.
+    Din **Profil > Demo prezentare** poți schimba situația (cont cu bilet, fără cont, 17 ani…).
+  - **Squads**: aceeași aplicație, de sine stătătoare, pentru orice petrecere sau eveniment live (concert acustic,
+    rooftop party, concert INNA, club night). Intri cu un cod de bilet: `SQD-1001`…`SQD-1010`, `SQD-17` (sub 18 ani).
+    Diferă doar ce e în `src/lib/brand.ts` și `src/app/crews/shell.tsx`, plus festivalul din baza de date.
 - `/crews`: parcursul fără cont. Coduri de bilet: `NIB-RAP`, `NIB-TRAP`, `NIB-1001`…`NIB-1010`, `NIB-17` (sub 18 ani).
 - `/admin`: ecranele organizatorilor (rapoarte de securitate, statistici). Orice nume de utilizator, parola **`demo`** local.
+  Statisticile sunt ale aplicației deschise ultima dată în acel browser.
   **Resetează demo** șterge pe toți cei înscriși live.
 
 Ca să vezi doi fani potriviți în același squad, deschide o fereastră normală și una privată (sau două browsere),

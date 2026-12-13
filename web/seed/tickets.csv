@@ -1,4 +1,4 @@
-code,holder_name,birth_date,user_key
+code,holder_name,birth_date,user_key,festival
 SEED-001,Andrei,2005-11-26,u001
 SEED-002,Maria,1995-11-22,u002
 SEED-003,Ioana,2000-03-24,u003
@@ -92,3 +92,44 @@ NIB-1010,Fan demo 10,1999-01-15,
 NIB-RAP,Andrei,2001-05-12,
 NIB-TRAP,Maria,1999-11-03,
 NIB-17,Ioana,2010-03-20,
+SQD-001,Bianca,1999-04-12,s01,squads
+SQD-002,Vlad,1997-09-03,s02,squads
+SQD-003,Ioana,2001-01-22,s03,squads
+SQD-004,Radu,1995-06-30,s04,squads
+SQD-005,Teodora,2000-11-11,s05,squads
+SQD-006,Mihai,1998-02-17,s06,squads
+SQD-007,Larisa,2002-07-08,s07,squads
+SQD-008,Andrei,1996-12-01,s08,squads
+SQD-009,Diana,1999-03-27,s09,squads
+SQD-010,Cristian,1994-08-14,s10,squads
+SQD-011,Ana,2003-05-05,s11,squads
+SQD-012,Sebastian,2000-10-19,s12,squads
+SQD-013,Elena,1997-01-09,s13,squads
+SQD-014,Paul,2001-04-25,s14,squads
+SQD-015,Alexia,1998-09-30,s15,squads
+SQD-016,Tudor,1999-12-12,s16,squads
+SQD-017,Roxana,1996-06-06,s17,squads
+SQD-018,Matei,2002-02-02,s18,squads
+SQD-019,Carina,2000-08-21,s19,squads
+SQD-020,Stefan,1995-03-15,s20,squads
+SQD-021,Irina,2001-11-29,s21,squads
+SQD-022,Victor,1998-05-18,s22,squads
+SQD-023,Daria,2004-01-14,s23,squads
+SQD-024,George,1993-10-07,s24,squads
+SQD-025,Maria,1999-07-23,s25,squads
+SQD-026,Bogdan,1997-04-04,s26,squads
+SQD-027,Sara,2002-09-09,s27,squads
+SQD-028,Alex,1996-02-28,s28,squads
+SQD-029,Medeea,2000-06-16,s29,squads
+SQD-030,Dragos,1995-12-20,s30,squads
+SQD-1001,Fan demo 1,1990-01-15,,squads
+SQD-1002,Fan demo 2,1991-02-15,,squads
+SQD-1003,Fan demo 3,1992-03-15,,squads
+SQD-1004,Fan demo 4,1993-04-15,,squads
+SQD-1005,Fan demo 5,1994-05-15,,squads
+SQD-1006,Fan demo 6,1995-06-15,,squads
+SQD-1007,Fan demo 7,1996-07-15,,squads
+SQD-1008,Fan demo 8,1997-08-15,,squads
+SQD-1009,Fan demo 9,1998-09-15,,squads
+SQD-1010,Fan demo 10,1999-01-15,,squads
+SQD-17,Ioana,2010-03-20,,squads

@@ -95,7 +95,7 @@ export default function ArtistPicker({ artists, picked, tickets, headliners, lin
       <div className="relative mb-2">
         <label className="flex h-12 items-center gap-2 rounded-full border-[1.5px] border-[#333] bg-card px-4 focus-within:border-pink">
           <Icon name="search" className="size-5 text-muted" />
-          <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Caută artist, gen sau festival…" aria-label="Caută artist"
+          <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Caută artist, gen sau eveniment…" aria-label="Caută artist"
             role="combobox" aria-expanded={matches.length > 0} aria-controls="artist-results" aria-autocomplete="list"
             onKeyDown={e => {
               if (e.key === "Enter") { e.preventDefault(); if (matches[0]) pick(matches[0].id); }
@@ -127,7 +127,7 @@ export default function ArtistPicker({ artists, picked, tickets, headliners, lin
       {shown ? (
         <section className="mt-3 animate-rise">
           <button type="button" onClick={() => setOpen(null)} className="mb-3 flex min-h-11 items-center gap-2 text-sm font-bold text-muted">
-            <Icon name="arrow" className="size-4 rotate-180" /> Toate festivalurile
+            <Icon name="arrow" className="size-4 rotate-180" /> Toate evenimentele
           </button>
           {bannerOf(shown[0]) ? <img src={bannerOf(shown[0])!} alt={shown[0]} className="mb-3 w-full rounded-2xl" />
             : posterOf(shown[0]) ? <img src={posterOf(shown[0])!} alt={shown[0]} className="mx-auto mb-3 w-1/2 rounded-3xl" />

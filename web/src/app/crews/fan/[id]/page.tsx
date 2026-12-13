@@ -3,7 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import { loadWorld, requireStep } from "@/lib/crews";
 import { ageRange, jaccard } from "@/lib/matching";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { Avatar, Icon, ProfileHead, Screen, fmtDay } from "../../ui";
+import { Avatar, Icon, ProfileHead, fmtDay } from "../../ui";
+import { Screen } from "../../shell";
 
 // A squad mate's profile, laid out like your own, plus what makes it worth opening: how alike you are, what you share,
 // what they'd put you onto, where they've been. Only for people you've been in a squad with (no browsing strangers).

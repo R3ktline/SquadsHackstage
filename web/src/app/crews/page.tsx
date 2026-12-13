@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { eventsOf, genresByFan, isPast, getMe, loadWorld, type Me } from "@/lib/crews";
+import { eventsOf, genresByFan, getSets, isPast, getMe, loadWorld, type Me } from "@/lib/crews";
+import { getBrand } from "@/lib/brand";
 import { beenTo } from "@/lib/matching";
 import SwipeTabs from "./SwipeTabs";
 import LeftOnboarding from "./LeftOnboarding";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { Avatar, Icon, RuleList, Screen, StatusPill, fmtDay, fmtTime, ticketUrl, untilMeet, userAvatar } from "./ui";
+import { Avatar, Icon, RuleList, StatusPill, fmtDay, fmtTime, ticketUrl, untilMeet, userAvatar } from "./ui";
+import { Screen } from "./shell";
 import TicketForm from "./TicketForm";
 import WaitForCrew from "./set/[id]/WaitForCrew";
 
@@ -29,7 +31,7 @@ function BuyTicket({ text = "Squad-urile sunt pentru fanii cu bilet. Îl cumperi
 }
 
 export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
-  const me = await getMe();
+  const [me, brand] = await Promise.all([getMe(), getBrand()]);
   if (!me?.verified) {
     // How it works, then the rules (both step 1); accepting the rules opens the login with the ticket.
     const { pas, cont } = await searchParams;
@@ -42,7 +44,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
       const free = demo && (await supabaseAdmin().from("tickets").select("code").like("code", "NIB-10%").is("used_by", null).order("code").limit(1).maybeSingle()).data?.code;
       return (
         <Screen step={2} title="Conectează-te cu biletul" back={`/crews?pas=reguli${q}`}>
-          <TicketForm initial={demo && free ? { ...demo, code: free } : undefined} />
+          <TicketForm initial={demo && free ? { ...demo, code: free } : undefined} codes={brand.codes} sample={brand.sample} />
         </Screen>
       );
     }
@@ -55,7 +57,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
       );
     }
     return (
-      <Screen step={1} title="Găsește-ți squad-ul" back="/app/index.html#home"
+      <Screen step={1} title="Găsește-ți squad-ul" back={brand.home}
         action={<Link href={`/crews?pas=reguli${q}`} className="btn">Continuă<Icon name="arrow" className="size-4" /></Link>}>
         <h2 className="section-title mt-0">Cum funcționează</h2>
         <ol className="space-y-3">
@@ -69,14 +71,15 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
             </li>
           ))}
         </ol>
-        <div className="mt-6"><BuyTicket {...(cont === "fara-bilet" && { text: "Contul tău NIBIRU nu are bilet la festival. Cumpără unul din aplicație sau intră cu codul de pe bilet." })} /></div>
+        {/* Standalone, tickets come from each event's organizer: nothing to buy here. */}
+        {brand.hosted && <div className="mt-6"><BuyTicket {...(cont === "fara-bilet" && { text: "Contul tău NIBIRU nu are bilet la festival. Cumpără unul din aplicație sau intră cu codul de pe bilet." })} /></div>}
       </Screen>
     );
   }
 
   if (!me.adult) {
     return (
-      <Screen step={1} title="Squad-urile sunt doar pentru 18+" back="/app/index.html#home"
+      <Screen step={1} title="Squad-urile sunt doar pentru 18+" back={brand.home}
         action={<Link href="/crews/lineup" className="btn">Vezi lineup-ul</Link>}>
         <p className="msg-bad">Biletul tău arată că ai sub 18 ani. Poți vedea lineup-ul, dar nu poți intra într-un squad.</p>
       </Screen>
@@ -88,14 +91,15 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
   if (step < 5) redirect(STEP_URL[step]);
 
   // Set up: the hub with every crew and request.
-  const [w, { data: sets }, { data: mps }] = await Promise.all([
+  const [w, sets, { data: mps }] = await Promise.all([
     loadWorld(),
-    supabaseAdmin().from("sets").select("id, stage, day, start_time, end_time, artist_id, artists(name, image_url, event)"),
+    getSets(),
     supabaseAdmin().from("meet_points").select("id, label"),
   ]);
-  const setById = new Map((sets ?? []).map(s => [s.id, { ...s, artist: s.artists as unknown as { name: string; image_url: string | null; event: string | null } }]));
+  const setById = new Map(sets.map(s => [s.id, { ...s, artist: s.artists as unknown as { name: string; image_url: string | null; event: string | null } }]));
   const label = new Map((mps ?? []).map(m => [m.id, m.label]));
-  const crews = w.members.filter(m => m.user_id === me.id).map(m => ({ set: setById.get(m.set_id)!, crew: w.crews.find(c => c.id === m.crew_id)! }))
+  // Only this app's sets: a fan who also used the other app keeps those crews there.
+  const crews = w.members.filter(m => m.user_id === me.id && setById.has(m.set_id)).map(m => ({ set: setById.get(m.set_id)!, crew: w.crews.find(c => c.id === m.crew_id)! }))
     .sort((a, b) => (a.set.day + a.set.start_time).localeCompare(b.set.day + b.set.start_time));
   const placed = new Set(crews.map(c => c.set.id));
   // Crews that stayed together after the festival, and the other NIBIRU events their members hold tickets for.
@@ -139,7 +143,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
   // One page: upcoming crews, then the last 3 past ones (the rest fold), then where your crews go next.
   // A sticky menu jumps to each part. Past = the set has ended (see isPast).
   const past = crews.filter(c => isPast(c.set)).reverse(), upcoming = crews.filter(c => !isPast(c.set));
-  const waiting = w.attendance.filter(a => a.user_id === me.id && !placed.has(a.set_id)).map(a => setById.get(a.set_id)!);
+  const waiting = w.attendance.filter(a => a.user_id === me.id && !placed.has(a.set_id) && setById.has(a.set_id)).map(a => setById.get(a.set_id)!);
   const [hero, ...laterCrews] = upcoming;
   const crewCard = ({ set, crew }: (typeof crews)[number]) => {
     const after = isPast(set);
@@ -176,7 +180,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
     );
   };
   // Other NIBIRU events for your taste: last in Următoare, after the reunions.
-  const forYouSection = forYou.length > 0 && (
+  const forYouSection = brand.hosted && forYou.length > 0 && (
     <section>
       <h2 className="section-title">Pentru gustul tău</h2>
       <ul className="stagger space-y-3">
@@ -208,7 +212,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
       <SwipeTabs tabs={["Următoare", "Trecute"]}>
       <section id="urmatoare">
         {hero && <Hero {...hero} place={label.get(hero.crew.meet_point_id) ?? ""} mates={w.crewMembers(hero.crew.id).filter(uid => uid !== me.id).map(uid => ({ id: uid, name: w.userById.get(uid)!.first_name }))} />}
-        {/* Nothing coming up but reunions: one line, so "După festival" shows right away. */}
+        {/* Nothing coming up but reunions: one line, so "După festival" (brand.after) shows right away. */}
         {!hero && !waiting.length && reunions && (
           <div className="flex items-center justify-between gap-3 rounded-2xl bg-card p-4">
             <span className="text-[13px] text-muted">Niciun squad în perioada următoare.</span>
@@ -243,7 +247,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
 
         {/* Reunions: the festivals your kept squads go to next. */}
         {reunions && <>
-          <h2 className="section-title">După festival</h2>
+          <h2 className="section-title">{brand.after}</h2>
           <ul className="stagger space-y-3">
             {going.map(g => (
               <li key={g.event} className="card flex flex-col gap-3">
@@ -256,10 +260,15 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
               </li>
             ))}
             {/* Between festivals: NIBIRU's own small shows keep crews together. */}
-            {kept.length > 0 && <li className="card flex gap-3">
+            {kept.length > 0 && brand.hosted && <li className="card flex gap-3">
               <Icon name="music" className="size-5 shrink-0 text-pink" />
               <span><b className="block text-[15px]">Center Stage și Beer Garden</b><span className="text-[13px] text-muted">Squad-urile care rămân împreună sunt invitate la show-urile mici NIBIRU dintre festivaluri.</span>
                 <a href="/app/index.html#events" className="mt-1 block text-[13px] font-bold text-pink">Vezi show-urile</a></span>
+            </li>}
+            {/* Standalone: no host events to send them to; the kept crew's chat stays open for the next one. */}
+            {kept.length > 0 && !brand.hosted && <li className="card flex gap-3">
+              <Icon name="chat" className="size-5 shrink-0 text-pink" />
+              <span><b className="block text-[15px]">Rămâneți împreună</b><span className="text-[13px] text-muted">Chatul squad-urilor păstrate rămâne deschis: stabiliți acolo următoarea petrecere.</span></span>
             </li>}
           </ul>
         </>}
@@ -271,7 +280,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
             <div className="card mb-4 text-center">
               <Icon name="heart" className="mx-auto size-8 text-pink" />
               <p className="mt-2 font-bold">Niciun squad nu a rămas împreună încă</p>
-              <p className="mt-1 text-[13px] text-muted">Spune la squad-urile de mai jos dacă ai mai merge cu ei. Cele care rămân apar la „După festival”.</p>
+              <p className="mt-1 text-[13px] text-muted">Spune la squad-urile de mai jos dacă ai mai merge cu ei. Cele care rămân apar la „{brand.after}”.</p>
             </div>
           )}
           <h2 className="section-title mt-0">Squad-uri trecute</h2>

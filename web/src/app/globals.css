@@ -39,6 +39,17 @@
 @keyframes eq { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
 @keyframes msg { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
+/* The app's brand (data-brand on <html>, see src/lib/brand.ts). Squads, the standalone app, swaps the pink accent for
+   lime and the NIBIRU logo for its own; every utility reads these variables, so no screen knows which app it is in. */
+:root { --brand-logo: url(/app/assets/logo.png); }
+html[data-brand="squads"] {
+  --brand-logo: url(/squads/logo.svg);
+  --color-pink: #c6f432;
+  --color-pink-deep: #a3d014;
+  --color-muted: #ffffffa6;
+}
+.brand-logo { display: inline-block; flex-shrink: 0; background: var(--brand-logo) center / contain no-repeat; }
+
 body { background: #000; color: #fff; -webkit-font-smoothing: antialiased; }
 /* In the base layer so a field can turn it off with outline-none (unlayered CSS would beat every utility). */
 @layer base { :focus-visible { outline: 2px solid var(--color-pink); outline-offset: 3px; border-radius: 12px; } }

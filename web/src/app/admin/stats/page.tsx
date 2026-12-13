@@ -1,4 +1,4 @@
-import { genresByFan, loadWorld } from "@/lib/crews";
+import { genresByFan, getSets, loadWorld } from "@/lib/crews";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import Charts from "./Charts";
 
@@ -11,7 +11,7 @@ export default async function Stats() {
   const [w, { data: artists }, { data: sets }, { count: reports }, { data: picks }] = await Promise.all([
     loadWorld(),
     db.from("artists").select("id, name, event"),
-    db.from("sets").select("id, day, stage"),
+    getSets().then(data => ({ data })),
     db.from("reports").select("id", { count: "exact", head: true }),
     db.from("user_artists").select("user_id, artist_id"),
   ]);
@@ -30,7 +30,7 @@ export default async function Stats() {
   });
 
   const stageCounts = new Map<string, number>();
-  for (const c of w.crews) { const stage = setById.get(c.set_id)?.stage ?? "?"; stageCounts.set(stage, (stageCounts.get(stage) ?? 0) + 1); }
+  for (const c of w.crews.filter(c => setById.has(c.set_id))) { const stage = setById.get(c.set_id)?.stage ?? "?"; stageCounts.set(stage, (stageCounts.get(stage) ?? 0) + 1); }
   const crewsByStage = [...stageCounts].map(([stage, crews]) => ({ stage, crews }));
 
   // Targeted announcements: per upcoming event, how many solo fans listen to one of its artists (picked or Spotify).

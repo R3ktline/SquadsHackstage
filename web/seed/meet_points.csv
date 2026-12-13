@@ -1,4 +1,8 @@
-stage,label
+stage,label,festival
 Nibiru Arena,"Intrarea Nibiru Arena, lângă info point"
 Promenada Nibiru,"Promenada, lângă punctul de prim ajutor"
 Berăria Nibiru,"Berăria Nibiru, lângă cortul de securitate"
+Sala Acustic,"Foaierul sălii, lângă garderobă",squads
+Rooftop Skyline,"Terasa, lângă lifturi",squads
+Arena Centrală,"Intrarea principală, lângă casele de bilete",squads
+Club Neon,"Garderoba clubului, la intrare",squads

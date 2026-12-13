@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { requireStep } from "@/lib/crews";
+import { getBrand } from "@/lib/brand";
 import { ageRange } from "@/lib/matching";
 import { fromAccount } from "@/lib/nibiru";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { Avatar, ProfileHead, Screen } from "../ui";
+import { Avatar, ProfileHead } from "../ui";
+import { Screen } from "../shell";
 import ProfileEdit from "./ProfileEdit";
 import ProfileForm from "./ProfileForm";
 
@@ -13,7 +15,7 @@ export default async function ProfilePage() {
 
   // Onboarding: one question per screen.
   if (!me.onboarded || !me.party_style || !me.fan_level || !me.gender) return (
-    <Screen step={me.onboarded ? undefined : 3} title="Despre tine" back="/app/index.html#home">
+    <Screen step={me.onboarded ? undefined : 3} title="Despre tine" back={(await getBrand()).home}>
       <ProfileForm needsRules={!me.agreed_conduct} genderFromAccount={genderFromAccount} initial={{ gender: me.gender, women_only: me.women_only, party_style: me.party_style, fan_level: me.fan_level }} />
     </Screen>
   );

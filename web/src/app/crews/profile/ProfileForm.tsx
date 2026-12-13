@@ -17,11 +17,11 @@ function Card({ icon, label, hint, on, onClick }: { icon: IconName; label: strin
   );
 }
 
-// The NIBIRU logo asks the question in a speech bubble.
+// The app's logo (NIBIRU or Squads, see .brand-logo) asks the question in a speech bubble.
 function Ask({ children }: { children: React.ReactNode }) {
   return (
     <div className="mb-5 flex items-end gap-3">
-      <img src="/app/assets/logo.png" alt="" className="size-14 shrink-0 animate-pop" />
+      <span className="brand-logo size-14 animate-pop" aria-hidden />
       <p className="relative rounded-2xl border-2 border-[#333] px-4 py-2.5 text-[16px] font-bold leading-snug">{children}</p>
     </div>
   );

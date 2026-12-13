@@ -1,8 +1,9 @@
 import Toast from "../Toast";
-import { getLineupIds, requireStep } from "@/lib/crews";
+import { getLineupIds, getSets, requireStep } from "@/lib/crews";
+import { getBrand } from "@/lib/brand";
 import { ticketedArtists, ticketedEvents } from "@/lib/nibiru";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { Screen } from "../ui";
+import { Screen } from "../shell";
 import ArtistPicker from "./ArtistPicker";
 
 // Spotify's logo glyph (Simple Icons), in Spotify green.
@@ -22,10 +23,19 @@ export default async function ArtistsPage({ searchParams }: PageProps<"/crews/ar
   const me = await requireStep("artists");
   const { spotify, din } = await searchParams;
   const db = supabaseAdmin();
-  const [{ data: artists }, lineup] = await Promise.all([
+  const [{ data: catalog }, lineup, mine, { data: allSets }, brand] = await Promise.all([
     db.from("artists").select("id, name, genre, image_url, event").order("name"),
     getLineupIds(),
+    getSets(),
+    db.from("sets").select("event"),
+    getBrand(),
   ]);
+  // NIBIRU also lists past festivals' artists (wider taste), minus those who only play the other app's events.
+  // Squads lists its lineup only, grouped by each set's event ("Club Night"), not the artist's NIBIRU past.
+  const eventOf = new Map(mine.map(s => [s.artist_id, s.event]));
+  const elsewhere = new Set((allSets ?? []).map(s => s.event).filter(e => e && !mine.some(m => m.event === e)));
+  const artists = (catalog ?? []).filter(a => brand.hosted ? !elsewhere.has(a.event) : lineup.has(a.id))
+    .map(a => ({ ...a, event: eventOf.get(a.id) ?? a.event }));
   // Suggestions: lineup artists you haven't picked, in the genres of the artists Spotify brought in.
   const picked = new Set(me.picks.map(p => p.artist_id));
   const spotifyGenres = new Set((artists ?? []).filter(a => me.picks.some(p => p.artist_id === a.id && p.source === "spotify")).map(a => a.genre));

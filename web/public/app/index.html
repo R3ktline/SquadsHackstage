@@ -322,7 +322,9 @@ nav::after{content:"";position:absolute;bottom:5px;left:50%;translate:-50%;width
 <script>
 // Opened from inside the Crews phone frame: take over the whole tab, this page draws its own phone.
 if (self !== top) top.location.href = location.href;
-const ic = (n, c = '') => `<svg class="i ${c}"><use href="#${n}"/></svg>`;
+// The host app says which app Crews runs in: from here on, /crews is NIBIRU Squad (see src/lib/brand.ts).
+document.cookie = 'brand=nibiru; path=/; max-age=31536000; samesite=lax';
+const ic =(n, c = '') => `<svg class="i ${c}"><use href="#${n}"/></svg>`;
 const $ = id => document.getElementById(id);
 
 const events = [

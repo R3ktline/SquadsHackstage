@@ -7,7 +7,7 @@ export async function proxy(request: NextRequest) {
   // Organizer screens (the reset action checks the password again, since actions can be called from any path).
   if (request.nextUrl.pathname.startsWith("/admin")) {
     if (isAdmin(request.headers.get("authorization"))) return NextResponse.next();
-    return new NextResponse("Autentificare necesară", { status: 401, headers: { "WWW-Authenticate": 'Basic realm="NIBIRU organizatori"' } });
+    return new NextResponse("Autentificare necesară", { status: 401, headers: { "WWW-Authenticate": 'Basic realm="Squad organizatori"' } });
   }
 
   // Fans: refresh the Supabase session once per navigation so server code sees a valid token.

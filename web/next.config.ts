@@ -13,10 +13,7 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // The NIBIRU app mock (static) is the home screen; its Crews card opens /crews.
-  async redirects() {
-    return [{ source: "/", destination: "/app/index.html", permanent: false }];
-  },
+  // "/" is the start screen (src/app/page.tsx): NIBIRU Squad inside the NIBIRU app mock, or Squads on its own.
 };
 
 export default nextConfig;

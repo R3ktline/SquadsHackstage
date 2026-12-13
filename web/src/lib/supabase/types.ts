@@ -169,14 +169,14 @@ isOneToOne: false
                   ]
                 },"festivals": {
                   Row: {
-                    "end_date": string,"id": string,"name": string,"start_date": string
+                    "brand": string,"end_date": string,"id": string,"name": string,"start_date": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "end_date": string,"id"?: string,"name": string,"start_date": string
+                    "brand"?: string,"end_date": string,"id"?: string,"name": string,"start_date": string
                   }
                   Update: {
-                    "end_date"?: string,"id"?: string,"name"?: string,"start_date"?: string
+                    "brand"?: string,"end_date"?: string,"id"?: string,"name"?: string,"start_date"?: string
                   }
                   Relationships: [
                     
@@ -287,14 +287,14 @@ isOneToOne: false
                   ]
                 },"sets": {
                   Row: {
-                    "artist_id": string,"day": string,"end_time": string,"festival_id": string,"id": string,"stage": string,"start_time": string
+                    "artist_id": string,"day": string,"end_time": string,"event": string | null,"festival_id": string,"id": string,"stage": string,"start_time": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "artist_id": string,"day": string,"end_time": string,"festival_id": string,"id"?: string,"stage": string,"start_time": string
+                    "artist_id": string,"day": string,"end_time": string,"event"?: string | null,"festival_id": string,"id"?: string,"stage": string,"start_time": string
                   }
                   Update: {
-                    "artist_id"?: string,"day"?: string,"end_time"?: string,"festival_id"?: string,"id"?: string,"stage"?: string,"start_time"?: string
+                    "artist_id"?: string,"day"?: string,"end_time"?: string,"event"?: string | null,"festival_id"?: string,"id"?: string,"stage"?: string,"start_time"?: string
                   }
                   Relationships: [
                     {

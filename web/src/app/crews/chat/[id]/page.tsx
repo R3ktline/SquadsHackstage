@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { isMember, requireStep } from "@/lib/crews";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { Screen } from "../../ui";
+import { Screen } from "../../shell";
 import Chat from "./Chat";
 import ReportButton from "./ReportButton";
 
