@@ -107,10 +107,7 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
             <span className="min-w-0 flex-1">
               <span className="meta block text-white/80">Playlist de încălzire</span>
               <b className="block truncate text-xl leading-tight">{artist}</b>
-              <span className="mt-1.5 flex items-center gap-2 text-[13px] text-white/80">
-                {playlist_url && <span className="flex">{members.slice(0, 3).map(uid => <Avatar key={uid} name={w.userById.get(uid)!.first_name} image={userAvatar(uid)} size="size-5" className="-ml-1.5 ring-2 ring-black/40 first:ml-0" />)}</span>}
-                {playlist_url ? "Ascultați-l cu squad-ul" : "Ascultă-l pe Spotify"}
-              </span>
+              {!playlist_url && <span className="mt-1 block text-[13px] text-white/80">Ascultă-l pe Spotify</span>}
             </span>
             <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-black shadow-lg transition group-hover:scale-110">
               <svg viewBox="0 0 24 24" className="ml-0.5 size-5 fill-current" aria-hidden><path d="M7 4.5v15l13-7.5z" /></svg>
