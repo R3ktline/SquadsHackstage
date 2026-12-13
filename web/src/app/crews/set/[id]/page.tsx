@@ -98,13 +98,23 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
         </ol>
 
         {!after && warmUp && (
-          <a href={warmUp} target="_blank" rel="noopener noreferrer" className="lift mt-8 flex items-center gap-3.5 rounded-2xl bg-card p-4 hover:bg-raised">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-pink-deep"><Icon name="headphones" className="size-[18px]" /></span>
-            <span className="min-w-0">
-              <b className="block text-[15px]">Playlist de încălzire · {artist}</b>
-              <span className="text-[13px] text-muted">{playlist_url ? "Ascultați-l cu squad-ul înainte de set" : "Ascultă-l pe Spotify înainte de set"}</span>
+          <a href={warmUp} target="_blank" rel="noopener noreferrer"
+            className="lift group relative mt-8 flex items-center gap-4 overflow-hidden rounded-2xl bg-gradient-to-br from-pink-deep/90 via-lilac/70 to-card p-4">
+            {/* "Cover": equalizer bars bouncing like a track that's playing. */}
+            <span aria-hidden className="flex size-20 shrink-0 items-end justify-center gap-1 rounded-xl bg-black/40 p-3 shadow-lg backdrop-blur">
+              {[0, 200, 400, 100, 300].map(d => <span key={d} className="h-full w-1.5 origin-bottom animate-eq rounded-full bg-pink" style={{ animationDelay: `-${d}ms` }} />)}
             </span>
-            <Icon name="arrow" className="ml-auto size-4 shrink-0 text-muted" />
+            <span className="min-w-0 flex-1">
+              <span className="meta block text-white/80">Playlist de încălzire</span>
+              <b className="block truncate text-xl leading-tight">{artist}</b>
+              <span className="mt-1.5 flex items-center gap-2 text-[13px] text-white/80">
+                {playlist_url && <span className="flex">{members.slice(0, 3).map(uid => <Avatar key={uid} name={w.userById.get(uid)!.first_name} image={userAvatar(uid)} size="size-5" className="-ml-1.5 ring-2 ring-black/40 first:ml-0" />)}</span>}
+                {playlist_url ? "Ascultați-l cu squad-ul" : "Ascultă-l pe Spotify"}
+              </span>
+            </span>
+            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-black shadow-lg transition group-hover:scale-110">
+              <svg viewBox="0 0 24 24" className="ml-0.5 size-5 fill-current" aria-hidden><path d="M7 4.5v15l13-7.5z" /></svg>
+            </span>
           </a>
         )}
 
