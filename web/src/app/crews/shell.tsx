@@ -83,7 +83,7 @@ export async function BottomNav() {
   const brand = await getBrand();
   const tabs = brand.hosted
     ? ([["ticket", "/app/index.html#events", "Evenimente"], ["pin", "/app/index.html#map", "Hartă"], ["cal", "/app/index.html#calendar", "Program"], ["user", "/app/index.html#profile", "Profil"]] as const)
-    : ([["cal", "/crews/lineup", "Lineup"], ["music", "/crews/artists", "Artiști"], ["user", "/crews/profile", "Profil"]] as const);
+    : ([["cal", "/crews/calendar", "Calendar"], ["search", "/crews/lineup", "Lineup"], ["music", "/crews/artists", "Artiști"], ["user", "/crews/profile", "Profil"]] as const);
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-[#222] bg-black pb-[env(safe-area-inset-bottom)] lg:hidden">
       <div className="mx-auto flex h-16 max-w-[600px] items-center justify-around px-2">

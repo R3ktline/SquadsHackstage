@@ -230,8 +230,9 @@ export const isMember = async (crewId: string, userId: string) =>
 
 // A set is over once its end time has passed (festival time, Bucharest). DEMO_NOW ("2027-08-28 12:00") moves "now"
 // for the demo, so some crews are already past and others still ahead.
-export const isPast = (set: { day: string; end_time: string }) =>
-  `${set.day} ${set.end_time.slice(0, 5)}` < (process.env.DEMO_NOW || new Date().toLocaleString("sv-SE", { timeZone: "Europe/Bucharest" }).slice(0, 16));
+export const isPast = (set: { day: string; end_time: string }) => `${set.day} ${set.end_time.slice(0, 5)}` < now();
+// "2027-08-28 21:30": festival time now (or DEMO_NOW).
+export const now = () => process.env.DEMO_NOW || new Date().toLocaleString("sv-SE", { timeZone: "Europe/Bucharest" }).slice(0, 16);
 
 // Tickets each fan holds for other NIBIRU events: from event_tickets, plus the demo NIBIRU accounts' tickets.
 export async function eventsOf(userIds: string[]) {

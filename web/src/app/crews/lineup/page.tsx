@@ -1,30 +1,16 @@
 import Link from "next/link";
-import { eventsOf, getSets, isPast, loadWorld, requireStep } from "@/lib/crews";
-import { hasTicketFor, ticketedArtists } from "@/lib/nibiru";
-import { MIN_SCORE, score, setMatch } from "@/lib/matching";
+import { requireStep } from "@/lib/crews";
 import { Screen } from "../shell";
+import { lineupRows } from "./rows";
 import SetRow from "../SetRow";
 import WaitForCrew from "../set/[id]/WaitForCrew";
 import SetSearch from "./SetSearch";
 
 export default async function LineupPage() {
   const me = await requireStep("lineup");
-  const [w, sets, events] = await Promise.all([
-    loadWorld(),
-    getSets(),
-    eventsOf([me.id]).then(m => m.get(me.id)!),
-  ]);
-  const meFan = w.fan(me.id);
-  const headliners = ticketedArtists(me.email);
+  const { rows: lineup, events, headliners } = await lineupRows(me);
   // Sets that already ended go last, under "Au cântat deja": their squads live under Trecute on the hub.
-  const all = sets.map(s => {
-    const others = w.attendance.filter(a => a.set_id === s.id && a.user_id !== me.id && w.eligible(a.user_id)).map(a => w.fan(a.user_id, s.id));
-    const status = w.members.some(m => m.set_id === s.id && m.user_id === me.id) ? "crew"
-      : w.attendance.some(a => a.set_id === s.id && a.user_id === me.id) ? "waiting" : "none";
-    const artist = s.artists as unknown as { name: string; image_url: string | null; event: string | null };
-    return { ...s, artist, status, ticket: hasTicketFor(me.email, artist.event, events),
-      match: setMatch(meFan, s.artist_id, others), similar: others.filter(o => score(meFan, o) >= MIN_SCORE).length, past: isPast(s) };
-  }).sort((a, b) => b.match - a.match || a.day.localeCompare(b.day));
+  const all = lineup.sort((a, b) => b.match - a.match || a.day.localeCompare(b.day));
   const rows = all.filter(r => !r.past), ended = all.filter(r => r.past);
   const top = rows.filter(r => r.match > 0 && r.status === "none" && r.ticket).slice(0, 3);
   const rest = rows.filter(r => !top.includes(r));
