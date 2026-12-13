@@ -1,4 +1,4 @@
-# NIBIRU Crews
+# Squads / NIBIRU SQUADS
 
 Fanii care altfel ar merge singuri la festival sunt potriviți în squad-uri mici și sigure (3–5 oameni) pentru un set,
 cu un punct de întâlnire public și un chat de grup.
