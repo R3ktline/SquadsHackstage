@@ -14,10 +14,10 @@ export default async function RecapPage({ params }: { params: Promise<{ id: stri
   const db = supabaseAdmin();
   const [w, { data: crew }, { data: artists }] = await Promise.all([
     loadWorld(),
-    db.from("crews").select("set_id, meet_time, sets(day, stage, artists(name)), meet_points(label)").eq("id", id).single(),
+    db.from("crews").select("set_id, meet_time, sets(day, stage, artists(name, image_url)), meet_points(label)").eq("id", id).single(),
     db.from("artists").select("id, name"),
   ]);
-  const set = crew!.sets as unknown as { day: string; stage: string; artists: { name: string } };
+  const set = crew!.sets as unknown as { day: string; stage: string; artists: { name: string; image_url: string | null } };
   const place = (crew!.meet_points as unknown as { label: string }).label.split(", ")[0];
   const name = new Map((artists ?? []).map(a => [a.id, a.name]));
   const members = w.crewMembers(id);
@@ -32,7 +32,12 @@ export default async function RecapPage({ params }: { params: Promise<{ id: stri
   return (
     <Screen title="Recap-ul squad-ului" back={`/crews/set/${crew!.set_id}`}
       action={<ShareButton text={`Am fost în squad la ${set.artists.name} cu ${members.length - 1} fani pe care nu-i știam. ${pct}% gust comun. #NIBIRUSquad`} />}>
-      <div className="mx-auto aspect-[9/16] max-h-[70dvh] rounded-[24px] bg-[radial-gradient(circle_at_30%_10%,#f2a7d8_0%,#5b2a4f_45%,#000_85%)] p-6 flex flex-col">
+      <div className="relative isolate mx-auto flex aspect-[9/16] max-h-[70dvh] flex-col overflow-hidden rounded-[24px] bg-[radial-gradient(circle_at_30%_10%,#f2a7d8_0%,#5b2a4f_45%,#000_85%)] p-6">
+        {set.artists.image_url && <>
+          <img src={set.artists.image_url} alt="" className="absolute inset-0 -z-10 size-full object-cover" />
+          {/* Photo fades into pink then black, so the stats below stay readable on any photo. */}
+          <span className="absolute inset-0 -z-10 bg-gradient-to-b from-black/30 via-[#5b2a4f]/60 via-45% to-black to-75%" />
+        </>}
         <span className="flex items-center gap-2 text-sm font-bold"><img src="/app/assets/logo.png" alt="" className="size-6" />NIBIRU Squad</span>
         <span className="mt-auto text-[13px] uppercase tracking-wider text-white/70">{fmtDay(set.day)} · {set.stage}</span>
         <b className="text-[34px] leading-tight">{set.artists.name}</b>
