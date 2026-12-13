@@ -17,7 +17,7 @@ export default async function FansPage() {
   return (
     <>
       <h2 className="mb-3 text-lg font-bold">Rating ascuns <span className="text-muted">· {rows.length} fani</span></h2>
-      <p className="mb-3 text-sm text-muted">Doar organizatorii îl văd. Pornește de la 50: „da” de la colegii de squad +5, „nu” −5, fiecare raport confirmat în Securitate pe mesajele lor (sau pe squad-ul lor, dacă nu ei l-au făcut) −15. Tier-uri: 70+ de încredere, 35–69 normal, 15–34 sub observație, sub 15 blocat (nu mai primește squad-uri noi și nu mai poate scrie în chat).</p>
+      <p className="mb-3 text-sm text-muted">Doar organizatorii îl văd. Pornește de la 50: „da” de la colegii de squad +5 („nu” doar se numără, nu scade), fiecare raport confirmat în Securitate pe mesajele lor (sau pe squad-ul lor, dacă nu ei l-au făcut) −15. Tier-uri: 70+ de încredere, 35–69 normal, 15–34 sub observație, sub 15 blocat (nu mai primește squad-uri noi și nu mai poate scrie în chat).</p>
       <table className="w-full text-sm">
         <thead className="text-left text-muted">
           <tr><th className="py-1">Fan</th><th>Rating</th><th>Tier</th><th>Da</th><th>Nu</th><th>Rapoarte confirmate</th></tr>
