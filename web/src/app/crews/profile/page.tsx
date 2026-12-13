@@ -8,6 +8,8 @@ import { Avatar, ProfileHead } from "../ui";
 import { Screen } from "../shell";
 import ProfileEdit from "./ProfileEdit";
 import ProfileForm from "./ProfileForm";
+import ShareStats from "./ShareStats";
+import { myStats } from "./stats";
 
 export default async function ProfilePage() {
   const me = await requireStep("profile");
@@ -22,10 +24,20 @@ export default async function ProfilePage() {
 
   // After onboarding: a real profile. Who you are on top, your answers as dropdowns, your artists below.
   const ids = me.picks.map(p => p.artist_id);
-  const { data: artists } = ids.length ? await supabaseAdmin().from("artists").select("id, name, image_url").in("id", ids) : { data: [] };
+  const [{ data: artists }, stats] = await Promise.all([
+    ids.length ? supabaseAdmin().from("artists").select("id, name, image_url").in("id", ids) : { data: [] },
+    myStats(me.id),
+  ]);
   return (
     <Screen title="Profilul tău" back="/crews">
       <ProfileHead id={me.id} name={me.first_name} age={ageRange(me.age)} party={me.party_style} fanLevel={me.fan_level} />
+
+      <dl className="mt-6 grid grid-cols-3 gap-2 text-center">
+        {stats.map(([n, l]) => (
+          <div key={l} className="rounded-2xl bg-card px-2 py-3"><dd className="text-2xl font-black text-pink">{n}</dd><dt className="text-[12px] text-muted">{l}</dt></div>
+        ))}
+      </dl>
+      <ShareStats />
 
       <h2 className="section-title">Setări</h2>
       <ProfileEdit genderFromAccount={genderFromAccount}

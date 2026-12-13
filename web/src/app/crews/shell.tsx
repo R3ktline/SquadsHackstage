@@ -1,8 +1,8 @@
 // The app around the Crews screens: what changes between NIBIRU Squad (inside the NIBIRU app) and Squads (on its own).
 // Server only (reads the brand cookie); the screens themselves and everything in ui.tsx are the same for both.
-import Link from "next/link";
 import { getBrand } from "@/lib/brand";
 import BackButton from "./BackButton";
+import NavTabs from "./NavTabs";
 import { ActionBar, Icon, STEPS } from "./ui";
 
 function ProgressBar({ step }: { step: number }) {
@@ -88,14 +88,7 @@ export async function BottomNav() {
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-[#222] bg-black pb-[env(safe-area-inset-bottom)] lg:hidden">
       <div className="mx-auto flex h-16 max-w-[600px] items-center justify-around px-2">
         {brand.hosted && <a href={brand.home} className="grid size-11 place-items-center transition hover:-translate-y-0.5 hover:text-pink active:scale-90" aria-label="Acasă"><Icon name="home" /></a>}
-        <Link href="/crews" className="flex h-10 items-center gap-2.5 rounded-full bg-pink px-5 text-black transition hover:scale-105 active:scale-95" aria-current="page">
-          <Icon name="users" /> <span className="text-xs font-bold">SQUAD</span>
-        </Link>
-        {tabs.map(([icon, href, label]) => (
-          <a key={href} href={href} className="grid size-11 place-items-center transition hover:-translate-y-0.5 hover:text-pink active:scale-90" aria-label={label}>
-            <Icon name={icon} />
-          </a>
-        ))}
+        <NavTabs tabs={[["users", "/crews", "Squad"], ...tabs]} />
       </div>
     </nav>
   );

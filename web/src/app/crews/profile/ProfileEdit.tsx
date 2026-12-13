@@ -37,6 +37,9 @@ export default function ProfileEdit({ initial, genderFromAccount }: { initial: I
         {genderFromAccount
           ? <input type="hidden" name="gender" value={v.gender} />
           : <Row label="Gen" name="gender" value={v.gender} onChange={set("gender")} options={[["f", "Femeie"], ["m", "Bărbat"], ["x", "Altul"]]} />}
+        {v.gender === "f" && initial.gender !== "f" && (
+          <p className="px-4 py-3 text-[13px] text-muted">Pentru „Femeie” e nevoie de verificare (selfie video + act). <b className="text-white">Demo: simulată.</b></p>
+        )}
         {v.gender === "f" && <Row label="Squad-uri" name="women_only" value={v.women_only} onChange={set("women_only")} options={[["on", "Doar cu fete"], ["", "Mixt"]]} />}
         <Row label="Petrecăreț" name="party_style" value={v.party_style} onChange={set("party_style")} options={[["chill", "Chill"], ["activ", "Activ"]]} />
         <Row label="Cât de fan" name="fan_level" value={String(v.fan_level)} onChange={set("fan_level")} options={FAN_LEVELS.map(([, l], i) => [String(i + 1), l] as const)} />

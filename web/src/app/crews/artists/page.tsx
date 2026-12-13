@@ -1,5 +1,5 @@
 import Toast from "../Toast";
-import { getLineupIds, getSets, requireStep } from "@/lib/crews";
+import { getLineupIds, getMe, getSets, requireStep } from "@/lib/crews";
 import { getBrand } from "@/lib/brand";
 import { ticketedArtists, ticketedEvents } from "@/lib/nibiru";
 import { supabaseAdmin } from "@/lib/supabase/server";
@@ -20,7 +20,10 @@ const SPOTIFY_NOTES: Record<string, string> = {
 };
 
 export default async function ArtistsPage({ searchParams }: PageProps<"/crews/artists">) {
-  const me = await requireStep("artists");
+  // Open without a ticket too: then `me` is the local account (ensureGuest) or nobody yet, and `fan` is null.
+  const me = (await getMe())?.verified ? await requireStep("artists") : await getMe();
+  const fan = me?.verified ? me : null;
+  const myPicks = me?.picks ?? [];
   const { spotify, din } = await searchParams;
   const db = supabaseAdmin();
   const [{ data: catalog }, lineup, mine, { data: allSets }, brand] = await Promise.all([
@@ -37,17 +40,17 @@ export default async function ArtistsPage({ searchParams }: PageProps<"/crews/ar
   const artists = (catalog ?? []).filter(a => brand.hosted ? !elsewhere.has(a.event) : lineup.has(a.id))
     .map(a => ({ ...a, event: eventOf.get(a.id) ?? a.event }));
   // Suggestions: lineup artists you haven't picked, in the genres of the artists Spotify brought in.
-  const picked = new Set(me.picks.map(p => p.artist_id));
-  const spotifyGenres = new Set((artists ?? []).filter(a => me.picks.some(p => p.artist_id === a.id && p.source === "spotify")).map(a => a.genre));
+  const picked = new Set(myPicks.map(p => p.artist_id));
+  const spotifyGenres = new Set((artists ?? []).filter(a => myPicks.some(p => p.artist_id === a.id && p.source === "spotify")).map(a => a.genre));
   const suggested = (artists ?? []).filter(a => lineup.has(a.id) && !picked.has(a.id) && spotifyGenres.has(a.genre)).map(a => a.id);
   // Artists you already have a ticket for at other NIBIRU events: marked, and pre-selected until you save picks.
-  const events = ticketedEvents(me.email), favs = ticketedArtists(me.email);
+  const events = ticketedEvents(fan?.email ?? null), favs = ticketedArtists(fan?.email ?? null);
   const tickets = Object.fromEntries((artists ?? []).filter(a => a.event && events.has(a.event)).map(a => [a.id, a.event!]));
   const fav = (artists ?? []).filter(a => favs.has(a.name)).map(a => a.id);
-  const preselect = !me.picks.length && fav.length > 0;
+  const preselect = !myPicks.length && fav.length > 0;
   const note = typeof spotify === "string" ? SPOTIFY_NOTES[spotify] ?? `Am bifat ${spotify} artiști din Spotify.` : null;
   return (
-    <Screen step={me.onboarded ? undefined : 4} title="Ce asculți?" back="/crews/profile">
+    <Screen step={!fan || fan.onboarded ? undefined : 4} title="Ce asculți?" back={fan ? "/crews/profile" : "/crews/calendar"}>
       {/* target=_top: on desktop the page runs in the phone iframe, where the return from Spotify (cross-site) gets no Lax cookies, so no session. */}
       {note && <Toast><SpotifyLogo />{note}</Toast>}
       {/* Once Spotify brought artists in, the import button goes away. */}
@@ -56,8 +59,8 @@ export default async function ArtistsPage({ searchParams }: PageProps<"/crews/ar
       ) : (
         <button type="button" disabled title="Spotify nu e configurat pe acest server" className="btn-outline mb-3 cursor-not-allowed opacity-50"><SpotifyLogo />Importă din Spotify (indisponibil)</button>
       )}
-      <ArtistPicker artists={artists ?? []} lineup={[...lineup]} suggested={suggested} tickets={tickets} headliners={fav} picked={preselect ? fav : me.picks.map(p => p.artist_id)}
-        fromProfile={me.onboarded && din === "profil"} />
+      <ArtistPicker artists={artists ?? []} lineup={[...lineup]} suggested={suggested} tickets={tickets} headliners={fav} picked={preselect ? fav : myPicks.map(p => p.artist_id)}
+        fromProfile={!!fan?.onboarded && din === "profil"} />
     </Screen>
   );
 }

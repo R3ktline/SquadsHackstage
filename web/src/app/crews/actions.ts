@@ -4,7 +4,7 @@
 import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { assignmentRound, eventOfSet, eventsOf, getSets, holdsTicket, isPast, claimTicketFor, getLineupIds, getMe, isMember, loadWorld, requireStep, runAssignment } from "@/lib/crews";
+import { assignmentRound, eventOfSet, eventsOf, getSets, holdsTicket, isPast, claimTicketFor, ensureGuest, getLineupIds, getMe, isMember, loadWorld, requireStep, runAssignment } from "@/lib/crews";
 import { getBrand } from "@/lib/brand";
 import { stays, validCrew } from "@/lib/matching";
 
@@ -84,17 +84,22 @@ export async function saveProfile(_: FormState, form: FormData): Promise<FormSta
 }
 
 export async function saveArtists(_: FormState, form: FormData): Promise<FormState> {
-  const me = await requireStep("artists");
+  // No ticket needed: without one the picks go on a local account (ensureGuest) that the ticket later verifies.
+  const me = (await getMe())?.verified ? await requireStep("artists") : await getMe();
   const ids = [...new Set(form.getAll("artist").map(String))];
   const db = supabaseAdmin();
   const [{ data: known }, lineup] = await Promise.all([db.from("artists").select("id").in("id", ids), getLineupIds()]);
   if ((known?.length ?? 0) !== ids.length) return { error: "Unul dintre artiști nu mai există. Reîncarcă pagina." };
   if (ids.filter(id => lineup.has(id)).length < 3) return { error: "Alege cel puțin 3 artiști din lineup-ul de anul acesta." };
-  const fromSpotify = new Set(me.picks.filter(p => p.source === "spotify").map(p => p.artist_id));
-  await db.from("user_artists").delete().eq("user_id", me.id);
-  await db.from("user_artists").insert(ids.map(artist_id => ({ user_id: me.id, artist_id, source: fromSpotify.has(artist_id) ? "spotify" : "picked" })));
+  const userId = await ensureGuest();
+  if (!userId) return { error: "Nu am putut porni sesiunea. Încearcă din nou." };
+  const fromSpotify = new Set(me?.picks.filter(p => p.source === "spotify").map(p => p.artist_id));
+  await db.from("user_artists").delete().eq("user_id", userId);
+  await db.from("user_artists").insert(ids.map(artist_id => ({ user_id: userId, artist_id, source: fromSpotify.has(artist_id) ? "spotify" : "picked" })));
+  revalidatePath("/crews", "layout");
+  if (!me?.verified) redirect("/crews/calendar");
   // Opened from the profile: back there with the new artists; otherwise (onboarding, the lineup's link) on to the lineup.
-  if (me.onboarded && form.get("din") === "profil") { revalidatePath("/crews", "layout"); redirect("/crews/profile"); }
+  if (me.onboarded && form.get("din") === "profil") redirect("/crews/profile");
   redirect("/crews/lineup");
 }
 

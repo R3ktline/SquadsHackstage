@@ -60,6 +60,23 @@ export const getMe = cache(async () => {
 });
 export type Me = NonNullable<Awaited<ReturnType<typeof getMe>>>;
 
+// A local account for someone without a ticket: an anonymous session and an unverified users row, so artists,
+// the Spotify import and its history are kept. claimTicketFor upgrades this same row (same id) when a ticket comes.
+// shortcut: placeholder birth date (the column is not null); the ticket's date replaces it, and nothing reads the age
+// of an unverified fan. Make birth_date nullable if unverified fans ever get age-based features.
+export async function ensureGuest(): Promise<string | null> {
+  const me = await getMe();
+  if (me) return me.id;
+  let id = await getAuthUserId();
+  if (!id) {
+    const { data, error } = await (await supabaseServer()).auth.signInAnonymously();
+    if (error || !data.user) return null;
+    id = data.user.id;
+  }
+  const { error } = await supabaseAdmin().from("users").upsert({ id, first_name: "", birth_date: "2000-01-01", verified: false }, { ignoreDuplicates: true });
+  return error ? null : id;
+}
+
 const profileDone = (u: { gender: string | null; party_style: string | null; fan_level: number | null }) =>
   Boolean(u.gender && u.party_style && u.fan_level);
 

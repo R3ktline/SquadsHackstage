@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 // Hidden rating per fan, never shown to fans: crew-mates' "Aș mai merge cu ei" votes and confirmed reports on their messages.
 export default async function FansPage() {
   const [{ data: users }, ratingOf] = await Promise.all([
-    supabaseAdmin().from("users").select("id, first_name, is_seed"),
+    supabaseAdmin().from("users").select("id, first_name, is_seed").eq("verified", true), // not local accounts without a ticket
     fanRatings(),
   ]);
   const rows = (users ?? [])

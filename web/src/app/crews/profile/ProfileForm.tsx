@@ -36,7 +36,7 @@ export default function ProfileForm({ initial, needsRules, genderFromAccount }: 
   const [womenOnly, setWomenOnly] = useState(initial.women_only);
   const [party, setParty] = useState(initial.party_style);
   const [fan, setFan] = useState(initial.fan_level);
-  const steps = [needsRules && "rules", !genderFromAccount && "gender", gender === "f" && "women", "party", "fan"].filter(Boolean) as string[];
+  const steps = [needsRules && "rules", !genderFromAccount && "gender", gender === "f" && "verify", gender === "f" && "women", "party", "fan"].filter(Boolean) as string[];
   const [i, setI] = useState(0);
   const step = steps[Math.min(i, steps.length - 1)];
   const last = i >= steps.length - 1;
@@ -48,7 +48,7 @@ export default function ProfileForm({ initial, needsRules, genderFromAccount }: 
     back?.addEventListener("click", prev);
     return () => back?.removeEventListener("click", prev);
   }, [i]);
-  const answered = { rules: true, gender: !!gender, women: true, party: !!party, fan: !!fan }[step];
+  const answered = { rules: true, gender: !!gender, verify: true, women: true, party: !!party, fan: !!fan }[step];
 
   return (
     <form action={action}>
@@ -73,6 +73,15 @@ export default function ProfileForm({ initial, needsRules, genderFromAccount }: 
               {([["f", "woman", "Femeie"], ["m", "man", "Bărbat"], ["x", "user", "Altul / prefer să nu spun"]] as const).map(([v, e, l]) => (
                 <Card key={v} icon={e} label={l} on={gender === v} onClick={() => setGender(v)} />
               ))}
+            </div>
+          </>
+        )}
+        {step === "verify" && (
+          <>
+            <Ask>Ca squad-urile doar cu fete să rămână sigure, verificăm că ești femeie.</Ask>
+            <div className="flex items-start gap-3 rounded-2xl bg-card p-4 text-[14px] text-muted">
+              <Icon name="shield" className="size-5 shrink-0 text-pink" />
+              <p>Un selfie video scurt, comparat cu actul de identitate. Nu păstrăm pozele.<br /><b className="text-white">Demo: verificarea e simulată, treci mai departe.</b></p>
             </div>
           </>
         )}
@@ -111,7 +120,8 @@ export default function ProfileForm({ initial, needsRules, genderFromAccount }: 
         ) : (
           <button type="button" className="btn" disabled={!answered}
             onClick={() => { if (step === "rules") setAgree(true); setI(i + 1); }}>
-            {step === "rules" ? <><Icon name="check" className="size-4" />Accept regulile</> : "Continuă"}
+            {step === "rules" ? <><Icon name="check" className="size-4" />Accept regulile</>
+              : step === "verify" ? <><Icon name="shield" className="size-4" />Verifică-mă</> : "Continuă"}
           </button>
         )}
       </ActionBar>

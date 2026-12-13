@@ -40,11 +40,11 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
     const demo = ({ "fara-bilet": { first_name: "Andrei", email: "andrei@example.com" }, cod: { first_name: "Alex", email: "alex@example.com" } } as Record<string, { first_name: string; email: string }>)[cont as string];
     const q = demo ? `&cont=${cont}` : "";
     if (pas === "bilet") {
-      // shortcut: demo only, fills in the first free typed code (NIB-1001 up); drop with the real ticketing system.
-      const free = demo && (await supabaseAdmin().from("tickets").select("code").like("code", "NIB-10%").is("used_by", null).order("code").limit(1).maybeSingle()).data?.code;
+      // shortcut: demo only, always fills in the app's first free typed code (NIB-1001 / SQD-1001 up) so nobody types; drop with the real ticketing system.
+      const free = (await supabaseAdmin().from("tickets").select("code").like("code", `${brand.sample.slice(0, 6)}%`).is("used_by", null).order("code").limit(1).maybeSingle()).data?.code;
       return (
         <Screen step={2} title="Conectează-te cu biletul" back={`/crews?pas=reguli${q}`}>
-          <TicketForm initial={demo && free ? { ...demo, code: free } : undefined} codes={brand.codes} sample={brand.sample} />
+          <TicketForm initial={free ? { ...(demo ?? { first_name: "Andrei", email: "andrei@example.com" }), code: free } : undefined} codes={brand.codes} sample={brand.sample} />
         </Screen>
       );
     }

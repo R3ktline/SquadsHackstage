@@ -1,10 +1,11 @@
+import { getBrand } from "@/lib/brand";
 import { BottomNav } from "./shell";
 import OfflineSupport from "./OfflineSupport";
 import PhoneFrame from "./PhoneFrame";
 
-export default function CrewsLayout({ children }: LayoutProps<"/crews">) {
+export default async function CrewsLayout({ children }: LayoutProps<"/crews">) {
   return (
-    <PhoneFrame>
+    <PhoneFrame brand={(await getBrand()).key}>
       {/* Runs before paint: a desktop window (not the phone iframe itself) hides the page until the phone frame takes over. */}
       <script
         dangerouslySetInnerHTML={{

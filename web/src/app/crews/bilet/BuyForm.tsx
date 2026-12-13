@@ -7,7 +7,8 @@ import SubmitButton from "../SubmitButton";
 // Signed in: one button. Not yet: the ticket also opens the account, so it asks for a name and an email.
 export default function BuyForm({ event, signedIn }: { event: string; signedIn: boolean }) {
   const [state, action] = useActionState(buyTicket, undefined);
-  const v = state?.values;
+  // shortcut: demo, pre-filled so nobody types; drop with real checkout.
+  const v = state?.values ?? { first_name: "Andrei", email: "andrei@example.com" };
   return (
     <form action={action} key={JSON.stringify(v)}>
       <input type="hidden" name="event" value={event} />

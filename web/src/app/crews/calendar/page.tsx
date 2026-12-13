@@ -15,9 +15,11 @@ const WEEKDAYS = ["L", "M", "M", "J", "V", "S", "D"];
 // One day at a time: tapping a date (?zi=) swaps only the panel under the grid; sets that already played sit at the
 // very bottom, whatever the date.
 export default async function CalendarPage({ searchParams }: PageProps<"/crews/calendar">) {
-  const [me, { zi }] = await Promise.all([getMe().then(m => (m?.verified ? m : null)), searchParams]);
+  const [account, { zi }] = await Promise.all([getMe(), searchParams]);
+  const me = account?.verified ? account : null;
   const { rows, events, headliners } = await lineupRows(me);
-  const followed = new Set(me?.picks.map(p => p.artist_id));
+  // Without a ticket, the artists picked on the local account still count as followed.
+  const followed = new Set(account?.picks.map(p => p.artist_id));
   const mine = (r: (typeof rows)[number]) => followed.has(r.artist_id);
   const all = rows.sort((a, b) => (a.day + a.start_time).localeCompare(b.day + b.start_time));
   const upcoming = all.filter(r => !r.past), played = all.filter(r => r.past).reverse();
