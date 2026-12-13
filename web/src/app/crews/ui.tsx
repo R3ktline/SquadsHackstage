@@ -233,6 +233,26 @@ export function untilMeet(day: string, time: string) {
   return min >= 60 ? `în ${Math.floor(min / 60)}h ${min % 60}m` : `în ${min} min`;
 }
 
+// Top of a profile (yours or a squad mate's): mascot, name, age range and "type" (party style + fan level).
+export function ProfileHead({ id, name, age, party, fanLevel }: { id: string; name: string; age: string; party: string; fanLevel: number }) {
+  const [fanIcon, fanLabel] = FAN_LEVELS[fanLevel - 1] ?? FAN_LEVELS[2];
+  return (
+    <div className="flex flex-col items-center text-center">
+      <Avatar name={name} image={userAvatar(id)} size="size-24" className="ring-4 ring-pink shadow-[0_0_50px_-8px_#ff93d9aa]" />
+      <b className="mt-4 text-[26px] leading-none">{name}</b>
+      <span className="meta mt-2">{age} ani</span>
+      <span className="mt-3 flex flex-wrap justify-center gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-pink px-3 py-1 text-[13px] font-bold text-black">
+          <Icon name={party === "activ" ? "bolt" : "sofa"} className="size-4" />{party === "activ" ? "Activ" : "Chill"}
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-[13px] font-bold">
+          <Icon name={fanIcon} className="size-4 text-pink" />{fanLabel}
+        </span>
+      </span>
+    </div>
+  );
+}
+
 // Venue photos from the NIBIRU app's "Locațiile Nibiru", by stage name.
 export const STAGE_PHOTO: Record<string, string> = {
   "Nibiru Arena": "/app/assets/arena.jpg", "Promenada Nibiru": "/app/assets/promenada.jpg", "Berăria Nibiru": "/app/assets/beraria.jpg",

@@ -28,8 +28,8 @@ const HeadlinerStar = ({ className = "" }: { className?: string }) => (
 
 // lineup: artists with a set this year (only these count towards the 3). The others played at past Beach, Please!
 // and NIBIRU events: they count as wider taste. suggested: lineup artists in the genres of your Spotify artists.
-export default function ArtistPicker({ artists, picked, tickets, headliners, lineup, suggested }: {
-  artists: Artist[]; picked: string[]; tickets: Record<string, string>; headliners: string[]; lineup: string[]; suggested: string[];
+export default function ArtistPicker({ artists, picked, tickets, headliners, lineup, suggested, fromProfile = false }: {
+  artists: Artist[]; picked: string[]; tickets: Record<string, string>; headliners: string[]; lineup: string[]; suggested: string[]; fromProfile?: boolean;
 }) {
   const [state, action] = useActionState(saveArtists, undefined);
   const [chosen, setChosen] = useState(new Set(picked));
@@ -155,7 +155,8 @@ export default function ArtistPicker({ artists, picked, tickets, headliners, lin
           <span>{n < 3 ? `${n} din 3` : `${n} aleși`}</span>
         </span>
       }>
-        <SubmitButton pendingLabel="Salvăm…" disabled={n < 3}>{n < 3 ? `Mai alege ${3 - n}` : "Continuă la lineup"}</SubmitButton>
+        {fromProfile && <input type="hidden" name="din" value="profil" />}
+        <SubmitButton pendingLabel="Salvăm…" disabled={n < 3}>{n < 3 ? `Mai alege ${3 - n}` : fromProfile ? "Salvează" : "Continuă la lineup"}</SubmitButton>
       </ActionBar>
     </form>
   );

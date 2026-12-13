@@ -126,14 +126,17 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
               .sort((a, b) => crewHas(a) - crewHas(b)).slice(0, 3).map(a => artistName.get(a)).filter(Boolean);
             const been = [...w.beenOf.get(uid) ?? []];
             return (
-              <li key={uid} className="flex items-center gap-3 py-3">
+              <li key={uid}>
+                <Link href={`/crews/fan/${uid}`} className="group flex items-center gap-3 py-3">
                 <Avatar name={u.first_name} image={userAvatar(uid)} size="size-11" className="ring-2 ring-white" />
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <b className="block text-[15px]">{u.first_name}</b><small className="meta block">{ageRange(f.age)} ani · {f.party} · {FAN_LEVELS[f.fanLevel - 1]?.[1]}</small>
                   {shared.length > 0 && <div className="mt-1 flex flex-wrap gap-1">{shared.map(a => <span key={a} className="chip">{a}</span>)}</div>}
                   {/* Festival passport: festivals they've been to with a verified ticket. */}
                   {been.length > 0 && <p className="mt-1 flex items-center gap-1 text-[12px] text-muted"><Icon name="ticket" className="size-3.5 shrink-0 text-pink" />A mai fost la {been.join(", ")}</p>}
                 </div>
+                <Icon name="arrow" className="size-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-pink" />
+                </Link>
               </li>
             );
           })}

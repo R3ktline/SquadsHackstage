@@ -20,7 +20,7 @@ const SPOTIFY_NOTES: Record<string, string> = {
 
 export default async function ArtistsPage({ searchParams }: PageProps<"/crews/artists">) {
   const me = await requireStep("artists");
-  const { spotify } = await searchParams;
+  const { spotify, din } = await searchParams;
   const db = supabaseAdmin();
   const [{ data: artists }, lineup] = await Promise.all([
     db.from("artists").select("id, name, genre, image_url, event").order("name"),
@@ -46,7 +46,8 @@ export default async function ArtistsPage({ searchParams }: PageProps<"/crews/ar
       ) : (
         <button type="button" disabled title="Spotify nu e configurat pe acest server" className="btn-outline mb-3 cursor-not-allowed opacity-50"><SpotifyLogo />Importă din Spotify (indisponibil)</button>
       )}
-      <ArtistPicker artists={artists ?? []} lineup={[...lineup]} suggested={suggested} tickets={tickets} headliners={fav} picked={preselect ? fav : me.picks.map(p => p.artist_id)} />
+      <ArtistPicker artists={artists ?? []} lineup={[...lineup]} suggested={suggested} tickets={tickets} headliners={fav} picked={preselect ? fav : me.picks.map(p => p.artist_id)}
+        fromProfile={me.onboarded && din === "profil"} />
     </Screen>
   );
 }

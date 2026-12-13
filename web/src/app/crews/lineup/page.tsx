@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { eventsOf, isPast, loadWorld, requireStep } from "@/lib/crews";
 import { hasTicketFor, ticketedArtists } from "@/lib/nibiru";
 import { MIN_SCORE, score, setMatch } from "@/lib/matching";
@@ -39,7 +40,10 @@ export default async function LineupPage() {
       {!me.adult && <p className="msg-bad mb-4">Ai sub 18 ani: poți vedea lineup-ul, dar nu poți intra într-un squad.</p>}
       {me.adult && top.length > 0 && (
         <>
-          <h2 data-hide-on-search className="section-title mt-0">Recomandate pentru tine</h2>
+          {/* The picks come from your artists: change them right where you see what they bring. */}
+          <h2 data-hide-on-search className="section-title mt-0 flex items-baseline justify-between">Recomandate pentru tine
+            {me.onboarded && <Link href="/crews/artists" className="text-[13px] font-medium text-pink hover:underline">Schimbă artiștii</Link>}
+          </h2>
           <ul className="stagger space-y-2.5">{top.map(s => row(s, true))}</ul>
           <h2 data-hide-on-search className="section-title">Tot lineup-ul</h2>
         </>

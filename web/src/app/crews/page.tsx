@@ -197,6 +197,12 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
 
   return (
     <Screen title="Squad-urile tale"
+      // Your mascot, top right: your profile (and from there, your artists), like the avatar in most apps.
+      headerExtra={
+        <Link href="/crews/profile" aria-label="Profilul tău" className="shrink-0 rounded-full transition hover:scale-105 active:scale-95">
+          <Avatar name={me.first_name} image={userAvatar(me.id)} size="size-10" className="ring-2 ring-pink" />
+        </Link>
+      }
       action={(hero || waiting.length > 0) && <Link href="/crews/lineup" className="btn"><Icon name="plus" className="size-4" />Caută alt squad</Link>}>
       <LeftOnboarding userId={me.id} />
       <SwipeTabs tabs={["Următoare", "Trecute"]}>
@@ -278,13 +284,6 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
           )}
         </section>}
       </SwipeTabs>
-      <nav className="mt-6 grid grid-cols-2 gap-3">
-        {([["/crews/artists", "music", "Schimbă artiștii"], ["/crews/profile", "user", "Schimbă profilul"]] as const).map(([href, icon, text]) => (
-          <Link key={href} href={href} className="flex min-h-12 items-center justify-center gap-2.5 lift rounded-xl bg-card px-4 text-[15px] font-medium hover:bg-raised">
-            <Icon name={icon} className="size-5 shrink-0 text-pink" />{text}
-          </Link>
-        ))}
-      </nav>
     </Screen>
   );
 }

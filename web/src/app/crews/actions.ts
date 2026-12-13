@@ -38,6 +38,8 @@ export async function saveProfile(_: FormState, form: FormData): Promise<FormSta
   if (womenOnly && gender !== "f") return { error: "Squad-urile doar cu femei sunt disponibile doar pentru femei." };
   if (!me.agreed_conduct && form.get("agree") !== "on") return { error: "Bifează că accepți regulile squad-urilor." };
   await supabaseAdmin().from("users").update({ gender, party_style: party, fan_level: fanLevel, women_only: womenOnly, agreed_conduct: true }).eq("id", me.id);
+  // Editing from the profile page stays there (it shows the new answers); onboarding goes on to the next step.
+  if (me.onboarded && me.lineupPicks >= 3) { revalidatePath("/crews", "layout"); redirect("/crews/profile"); }
   redirect(me.lineupPicks >= 3 ? "/crews/lineup" : "/crews/artists");
 }
 
@@ -51,6 +53,8 @@ export async function saveArtists(_: FormState, form: FormData): Promise<FormSta
   const fromSpotify = new Set(me.picks.filter(p => p.source === "spotify").map(p => p.artist_id));
   await db.from("user_artists").delete().eq("user_id", me.id);
   await db.from("user_artists").insert(ids.map(artist_id => ({ user_id: me.id, artist_id, source: fromSpotify.has(artist_id) ? "spotify" : "picked" })));
+  // Opened from the profile: back there with the new artists; otherwise (onboarding, the lineup's link) on to the lineup.
+  if (me.onboarded && form.get("din") === "profil") { revalidatePath("/crews", "layout"); redirect("/crews/profile"); }
   redirect("/crews/lineup");
 }
 
