@@ -12,3 +12,11 @@ export async function resetDemo() {
   if (error) throw error;
   revalidatePath("/", "layout");
 }
+
+// Confirming a report (or taking the confirmation back) is what moves the author's hidden rating.
+export async function confirmReport(id: string, confirmed: boolean) {
+  if (!isAdmin((await headers()).get("authorization"))) throw new Error("Unauthorized");
+  const { error } = await supabaseAdmin().from("reports").update({ status: confirmed ? "confirmed" : "new" }).eq("id", id);
+  if (error) throw error;
+  revalidatePath("/admin", "layout");
+}
