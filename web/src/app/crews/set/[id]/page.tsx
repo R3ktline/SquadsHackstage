@@ -154,7 +154,7 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
     const others = w.attendance.filter(a => a.set_id === id && a.user_id !== me.id && w.eligible(a.user_id)).map(a => w.fan(a.user_id, id));
     const closest = closestMatches(meFan, others).filter(c => c.score > 0);
     return (
-      <Screen step={me.onboarded ? undefined : 6} title="Îți căutăm squad-ul" back="/crews"
+      <Screen step={me.onboarded ? undefined : 6} title="Îți căutăm squad-ul" back="/crews" backFixed
         action={<form action={cancelRequest.bind(null, id)}><SubmitButton pendingLabel="Anulăm…" className="btn-outline border-bad/60 text-bad hover:border-bad">Nu mai vreau squad</SubmitButton></form>}>
         <MatchRadar
           near={closest.slice(0, 3).map(c => ({ id: c.fan.id, name: w.userById.get(c.fan.id)!.first_name, pct: Math.round(100 * jaccard(meFan.artists, c.fan.artists)) }))}

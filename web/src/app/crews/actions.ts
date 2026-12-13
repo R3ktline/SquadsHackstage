@@ -1,7 +1,7 @@
 "use server";
 // Every write a fan can make. Inputs are validated here; trust decisions (ticket, age, conduct, crews) never
 // come from the browser.
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { assignmentRound, eventsOf, isPast, claimTicketFor, getLineupIds, getMe, isMember, loadWorld, requireStep, runAssignment } from "@/lib/crews";
@@ -63,7 +63,8 @@ export async function requestCrew(setId: string) {
   if (!set || !hasTicketFor(me.email, (set.artists as unknown as { event: string | null }).event, events.get(me.id)!)) redirect("/crews/lineup");
   await db.from("set_attendance").upsert({ user_id: me.id, set_id: setId }, { onConflict: "user_id,set_id", ignoreDuplicates: true });
   revalidatePath("/crews", "layout");
-  redirect(`/crews/set/${setId}`);
+  // replace: the set screen takes the lineup's place in history, so the phone's back from a found squad doesn't land on the lineup.
+  redirect(`/crews/set/${setId}`, RedirectType.replace);
 }
 
 // Called every few seconds by the waiting screen.
