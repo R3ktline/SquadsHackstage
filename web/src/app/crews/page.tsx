@@ -116,6 +116,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
     g.fans.add(uid); g.from.add(set.artist.name);
   }
   const going = [...byEvent].map(([event, g]) => ({ event, n: g.fans.size, from: [...g.from].join(", "), have: mine.has(event) })).sort((a, b) => b.n - a.n);
+  const reunions = going.length > 0 || kept.length > 0;
   // Announcements by taste: other NIBIRU events this year with artists in genres you listen to, and how many fans with
   // your taste already hold a ticket. Anonymous counts only. Events you hold a ticket for are left out.
   const [genres, { data: catalog }, { data: holders }, myTickets] = await Promise.all([
@@ -174,7 +175,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
       </li>
     );
   };
-  // Other NIBIRU events for your taste: in the Reîntâlniri panel when there is one, else under the upcoming crews.
+  // Other NIBIRU events for your taste: last in Următoare, after the reunions.
   const forYouSection = forYou.length > 0 && (
     <section>
       <h2 className="section-title">Pentru gustul tău</h2>
@@ -198,11 +199,18 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
     <Screen title="Squad-urile tale" back="/app/index.html#home"
       action={(hero || waiting.length > 0) && <Link href="/crews/lineup" className="btn"><Icon name="plus" className="size-4" />Caută alt squad</Link>}>
       <LeftOnboarding userId={me.id} />
-      <SwipeTabs tabs={["Următoare", "Trecute", "Reîntâlniri"]}>
+      <SwipeTabs tabs={["Următoare", "Trecute"]}>
       <section id="urmatoare">
         {hero && <Hero {...hero} place={label.get(hero.crew.meet_point_id) ?? ""} mates={w.crewMembers(hero.crew.id).filter(uid => uid !== me.id).map(uid => ({ id: uid, name: w.userById.get(uid)!.first_name }))} />}
+        {/* Nothing coming up but reunions: one line, so "După festival" shows right away. */}
+        {!hero && !waiting.length && reunions && (
+          <div className="flex items-center justify-between gap-3 rounded-2xl bg-card p-4">
+            <span className="text-[13px] text-muted">Niciun squad în perioada următoare.</span>
+            <Link href="/crews/lineup" className="btn w-auto shrink-0 px-4"><Icon name="plus" className="size-4" />Caută squad</Link>
+          </div>
+        )}
         {/* Nothing coming up: one big way into the lineup (the lineup itself shows what matches you). */}
-        {!hero && !waiting.length && (
+        {!hero && !waiting.length && !reunions && (
           // Centred in the free space; no card or hover lift, so nothing pokes out of the swipe panel's edges.
           <div className="flex min-h-[calc(100dvh-20rem)] flex-col items-center justify-center px-6 text-center">
             <span className="grid size-20 place-items-center rounded-full bg-pink/15 text-pink shadow-[0_0_60px_-10px_#ff93d9aa]"><Icon name="users" className="size-9" /></span>
@@ -226,29 +234,10 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
             </li>
           ))}
         </ul>
-      </section>
 
-        {past.length > 0 && <section id="trecute">
-          <h2 className="section-title mt-0">Squad-uri trecute</h2>
-          <ul className="stagger space-y-3">{past.slice(0, 3).map(crewCard)}</ul>
-          {past.length > 3 && (
-            <details className="mt-3">
-              <summary className="btn-quiet cursor-pointer">Vezi toate ({past.length})</summary>
-              <ul className="mt-3 space-y-3">{past.slice(3).map(crewCard)}</ul>
-            </details>
-          )}
-        </section>}
-
-        {past.length > 0 && <section id="unde">
-          <h2 className="section-title mt-0">Reîntâlniri</h2>
-          <p className="-mt-2 mb-3 text-[13px] text-muted">Festivalurile la care merg squad-urile tale.</p>
-          {!kept.length && (
-            <div className="card text-center">
-              <Icon name="heart" className="mx-auto size-8 text-pink" />
-              <p className="mt-2 font-bold">Niciun squad nu a rămas împreună încă</p>
-              <p className="mt-1 text-[13px] text-muted">Spune la squad-urile trecute dacă ai mai merge cu ei. Aici vezi unde mai merg.</p>
-            </div>
-          )}
+        {/* Reunions: the festivals your kept squads go to next. */}
+        {reunions && <>
+          <h2 className="section-title">După festival</h2>
           <ul className="stagger space-y-3">
             {going.map(g => (
               <li key={g.event} className="card flex flex-col gap-3">
@@ -267,10 +256,28 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
                 <a href="/app/index.html#events" className="mt-1 block text-[13px] font-bold text-pink">Vezi show-urile</a></span>
             </li>}
           </ul>
-          {forYouSection}
+        </>}
+        {forYouSection}
+      </section>
+
+        {past.length > 0 && <section id="trecute">
+          {!kept.length && (
+            <div className="card mb-4 text-center">
+              <Icon name="heart" className="mx-auto size-8 text-pink" />
+              <p className="mt-2 font-bold">Niciun squad nu a rămas împreună încă</p>
+              <p className="mt-1 text-[13px] text-muted">Spune la squad-urile de mai jos dacă ai mai merge cu ei. Cele care rămân apar la „După festival”.</p>
+            </div>
+          )}
+          <h2 className="section-title mt-0">Squad-uri trecute</h2>
+          <ul className="stagger space-y-3">{past.slice(0, 3).map(crewCard)}</ul>
+          {past.length > 3 && (
+            <details className="mt-3">
+              <summary className="btn-quiet cursor-pointer">Vezi toate ({past.length})</summary>
+              <ul className="mt-3 space-y-3">{past.slice(3).map(crewCard)}</ul>
+            </details>
+          )}
         </section>}
       </SwipeTabs>
-      {!past.length && forYouSection}
       <nav className="mt-6 grid grid-cols-2 gap-3">
         {([["/crews/artists", "music", "Schimbă artiștii"], ["/crews/profile", "user", "Schimbă profilul"]] as const).map(([href, icon, text]) => (
           <Link key={href} href={href} className="flex min-h-12 items-center justify-center gap-2.5 lift rounded-xl bg-card px-4 text-[15px] font-medium hover:bg-raised">
