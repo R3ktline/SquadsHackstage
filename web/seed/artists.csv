@@ -1,10 +1,10 @@
-key,name,genre,image_url,spotify_id,event
+key,name,genre,image_url,spotify_id,event,playlist_url
 timbaland,Timbaland,US rap,/artists/timbaland.jpg,5Y5TRrQiqgUO4S36tzjIRZ,"RETROGRADE 2027"
 busta,Busta Rhymes,US rap,/artists/busta.jpg,1YfEcTuGvBQ8xSD1f53UnK,"RETROGRADE 2027"
 eve,Eve,US rap,,,"RETROGRADE 2027"
 us_a,Lil Uzi Vert,US rap,/artists/us_a.jpg,4O15NlyKLIASxsJ0PrXPfz,"Beach, Please! 2027"
-us_b,Trippie Redd,US rap,/artists/us_b.jpg,6Xgp2XMz1fhVYe7i6yNAax,"Beach, Please! 2027"
-us_c,Yeat,US rap,/artists/us_c.jpg,3qiHUAX7zY4Qnjx8TNUzVx,"Beach, Please! 2027"
+us_b,Trippie Redd,US rap,/artists/us_b.jpg,6Xgp2XMz1fhVYe7i6yNAax,"Beach, Please! 2027",https://open.spotify.com/playlist/3cg0P5iPsefPLnV9zxjoTY
+us_c,Yeat,US rap,/artists/us_c.jpg,3qiHUAX7zY4Qnjx8TNUzVx,"Beach, Please! 2027",https://open.spotify.com/playlist/2O6o8unMR6hTp6byZhQhUG
 ro_a,Killa Fonic,Romanian rap,/artists/ro_a.jpg,20SBqzpuFoymhieHTNHUgl,"Beach, Please! 2027"
 ro_b,Bvcovia,Romanian rap,/artists/ro_b.jpg,5CqmNRrmp3UP3NGccmlKHR,"Beach, Please! 2027"
 ro_c,NANE,Romanian rap,/artists/ro_c.jpg,1QexdJFYGyxdBlEpDSy0d4,"Beach, Please! 2027"
@@ -13,7 +13,7 @@ ro_e,Ian,Romanian rap,/artists/ro_e.jpg,0GoJXmDr5UBG8ValCZe4om,"Beach, Please! 2
 ro_f,Amuly,Romanian rap,/artists/ro_f.jpg,03eZ4y8baXNaR68hpkkDoq,"Beach, Please! 2027"
 beckyg,Becky G,Latin,/app/assets/becky.jpg,,"STARDUST 2027"
 ozuna,Ozuna,Latin,/app/assets/ozuna.jpg,,"STARDUST 2027"
-lat_a,Anitta,Latin,/artists/lat_a.jpg,7FNnA9vBm6EKceENgCGRMb,"STARDUST 2027"
+lat_a,Anitta,Latin,/artists/lat_a.jpg,7FNnA9vBm6EKceENgCGRMb,"STARDUST 2027",https://open.spotify.com/playlist/1A6gIhdcenLwgDASPgOboq
 lat_b,Feid,Latin,/artists/lat_b.jpg,2LRoIwlKmHjgvigdNGBHNo,"STARDUST 2027"
 lat_c,Rauw Alejandro,Latin,/artists/lat_c.jpg,1mcTU81TzQhprhouKaTkpq,"STARDUST 2027"
 djsnake,DJ Snake,Electronic,/app/assets/djsnake.jpg,,"Galaxia Festival 2027"
@@ -44,9 +44,9 @@ nb_lafamilia,La Familia,Romanian rap,/artists/nb_lafamilia.jpg,0MBEd6qd0GmDdDW8P
 bp_6ix9ine,6ix9ine,US rap,/artists/bp_6ix9ine.jpg,7gZfnEnfiaHzxARJ2LeXrf,"Beach, Please! 2024"
 bp_dababy,DaBaby,US rap,/artists/bp_dababy.jpg,4r63FhuTkUYltbVAg5TQnk,"Beach, Please! 2023"
 bp_nlechoppa,NLE Choppa,US rap,/artists/bp_nlechoppa.jpg,0ErzCpIMyLcjPiwT4elrtZ,"Beach, Please! 2025"
-bp_travisscott,Travis Scott,US rap,/artists/bp_travisscott.jpg,0Y5tJX1MQlPlqiwlOH1tJY,"Beach, Please! 2024"
-bp_wizkhalifa,Wiz Khalifa,US rap,/artists/bp_wizkhalifa.jpg,137W8MRPWKqSmrBGDBFSop,"Beach, Please! 2024"
-bp_dontoliver,Don Toliver,US rap,/artists/bp_dontoliver.jpg,4Gso3d4CscCijv0lmajZWs,"Beach, Please! 2026"
+bp_travisscott,Travis Scott,US rap,/artists/bp_travisscott.jpg,0Y5tJX1MQlPlqiwlOH1tJY,"Beach, Please! 2024",https://open.spotify.com/playlist/4SqLzrucJTUiMNBVX98KOu
+bp_wizkhalifa,Wiz Khalifa,US rap,/artists/bp_wizkhalifa.jpg,137W8MRPWKqSmrBGDBFSop,"Beach, Please! 2024",https://open.spotify.com/playlist/4HxAsvlX4w2Mf4LXEp2w7J
+bp_dontoliver,Don Toliver,US rap,/artists/bp_dontoliver.jpg,4Gso3d4CscCijv0lmajZWs,"Beach, Please! 2026",https://open.spotify.com/playlist/0eWCP6ceaJ0sLasvpRxzSN
 bp_icespice,Ice Spice,US rap,/artists/bp_icespice.jpg,3LZZPxNDGDFVSIPqf4JuEf,"Beach, Please! 2024"
 bp_chiefkeef,Chief Keef,US rap,/artists/bp_chiefkeef.jpg,15iVAtD3s3FsQR4w1v6M0P,"Beach, Please! 2024"
 bp_liltjay,Lil Tjay,US rap,/artists/bp_liltjay.jpg,6jGMq4yGs7aQzuGsMgVgZR,"Beach, Please! 2025"
