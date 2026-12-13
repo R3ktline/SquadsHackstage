@@ -4,6 +4,8 @@ import BackButton from "./BackButton";
 
 const paths = {
   back: "m15 6-6 6 6 6",
+  // A plain door (no arrow, so it doesn't read as a second back button next to the header's back arrow).
+  leave: "M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18M14.5 12.5v-1",
   arrow: "M5 12h14M13 6l6 6-6 6",
   check: "m5 12 5 5 9-10",
   pin: "M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5",
@@ -221,6 +223,20 @@ export const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").to
 // "1 fan", "11 fani"
 export const fans = (n: number, one = "fan", many = "fani") => `${n} ${n === 1 ? one : many}`;
 export const fmtTime = (t: string) => t.slice(0, 5);
+
+// "în 2h 15m" until the meeting, in festival time (DEMO_NOW in the demo, like isPast). Server only (reads env).
+export function untilMeet(day: string, time: string) {
+  const now = process.env.DEMO_NOW || new Date().toLocaleString("sv-SE", { timeZone: "Europe/Bucharest" }).slice(0, 16);
+  const min = Math.round((Date.parse(`${day}T${time.slice(0, 5)}Z`) - Date.parse(`${now.replace(" ", "T")}Z`)) / 60_000);
+  if (min <= 0) return "acum";
+  if (min >= 48 * 60) return `în ${Math.floor(min / 1440)} zile`;
+  return min >= 60 ? `în ${Math.floor(min / 60)}h ${min % 60}m` : `în ${min} min`;
+}
+
+// Venue photos from the NIBIRU app's "Locațiile Nibiru", by stage name.
+export const STAGE_PHOTO: Record<string, string> = {
+  "Nibiru Arena": "/app/assets/arena.jpg", "Promenada Nibiru": "/app/assets/promenada.jpg", "Berăria Nibiru": "/app/assets/beraria.jpg",
+};
 
 export function FormError({ state }: { state?: { error?: string } }) {
   return state?.error ? <p role="alert" className="msg-bad mt-3 animate-rise">{state.error}</p> : null;

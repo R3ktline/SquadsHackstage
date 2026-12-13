@@ -5,7 +5,7 @@ import { beenTo } from "@/lib/matching";
 import SwipeTabs from "./SwipeTabs";
 import LeftOnboarding from "./LeftOnboarding";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { Avatar, Icon, RuleList, Screen, StatusPill, fmtDay, fmtTime, ticketUrl, userAvatar } from "./ui";
+import { Avatar, Icon, RuleList, Screen, StatusPill, fmtDay, fmtTime, ticketUrl, untilMeet, userAvatar } from "./ui";
 import TicketForm from "./TicketForm";
 import WaitForCrew from "./set/[id]/WaitForCrew";
 
@@ -287,15 +287,6 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
       </nav>
     </Screen>
   );
-}
-
-// "în 2h 15m" until the meeting, in festival time (DEMO_NOW in the demo, like isPast).
-function untilMeet(day: string, time: string) {
-  const now = process.env.DEMO_NOW || new Date().toLocaleString("sv-SE", { timeZone: "Europe/Bucharest" }).slice(0, 16);
-  const min = Math.round((Date.parse(`${day}T${time.slice(0, 5)}Z`) - Date.parse(`${now.replace(" ", "T")}Z`)) / 60_000);
-  if (min <= 0) return "acum";
-  if (min >= 48 * 60) return `în ${Math.floor(min / 1440)} zile`;
-  return min >= 60 ? `în ${Math.floor(min / 60)}h ${min % 60}m` : `în ${min} min`;
 }
 
 // The next crew, big: who, when, where, with the artist's photo behind it.

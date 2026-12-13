@@ -5,7 +5,7 @@ import { ageRange, closestMatches, jaccard } from "@/lib/matching";
 import { hasTicketFor } from "@/lib/nibiru";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { cancelRequest, leaveCrew, requestCrew, voteAgain } from "../../actions";
-import { Avatar, FAN_LEVELS, userAvatar, Icon, Screen, fmtTime, ticketUrl } from "../../ui";
+import { Avatar, FAN_LEVELS, STAGE_PHOTO, userAvatar, Icon, Screen, fmtTime, ticketUrl, untilMeet } from "../../ui";
 import SubmitButton from "../../SubmitButton";
 import WaitForCrew from "./WaitForCrew";
 import MatchRadar, { Burst } from "./MatchRadar";
@@ -30,7 +30,7 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
     const crew = w.crews.find(c => c.id === mine.crew_id)!;
     const after = isPast(set);
     const [{ data: mp }, { data: vote }, { data: kept }] = await Promise.all([
-      db.from("meet_points").select("label").eq("id", crew.meet_point_id).single(),
+      db.from("meet_points").select("label, stage").eq("id", crew.meet_point_id).single(),
       db.from("crew_votes").select("again").eq("crew_id", crew.id).eq("user_id", me.id).maybeSingle(),
       db.from("crews").select("permanent").eq("id", crew.id).single(),
     ]);
@@ -39,73 +39,65 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
     const cover: string | null = !after && warmUp ? await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(warmUp)}`, { next: { revalidate: 86400 } })
       .then(r => r.ok ? r.json() : null).then(j => j?.thumbnail_url ?? null).catch(() => null) : null;
     const justFound = Date.now() - Date.parse(mine.joined_at) < 90_000;
-    // Who you go with first, the chat right under them, then the meeting in order.
-    const next = after ? [
-      ["pin", `V-ați văzut la ${fmtTime(crew.meet_time)}`, mp?.label ?? ""],
-      ["music", `${artist} a cântat la ${fmtTime(set.start_time)}`, set.stage],
-    ] as const : [
-      ["pin", `Vă vedeți la ${fmtTime(crew.meet_time)}`, mp?.label ?? ""],
-      ["music", `${artist} începe la ${fmtTime(set.start_time)}`, set.stage],
-    ] as const;
+    // Minutes the squad has together between meeting and the set.
+    const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+    const together = mins(set.start_time) - mins(crew.meet_time);
+    const photo = mp && STAGE_PHOTO[mp.stage];
+    // Artists (besides the set's) everyone in the squad picked: said once above the list, not on every member.
+    const common = new Set([...meFan.artists].filter(a => a !== set.artist_id && members.every(m => w.fan(m).artists.has(a))));
     return (
-      <Screen title={after ? `Squad-ul de la ${artist}` : justFound ? "Ai un squad!" : "Squad-ul tău"} back="/crews" backFixed>
-        <div className="flex items-center">
-          <span className="relative flex">
-          {[...members, me.id].map((uid, i) => (
-            <span key={uid} className={`-ml-3 first:ml-0 ${justFound ? "animate-rise" : ""}`} style={{ animationDelay: `${i * 120}ms` }}>
-              {uid === me.id
-                ? <span className="grid size-14 place-items-center rounded-full bg-pink-deep text-sm font-bold ring-4 ring-black">Tu</span>
-                : <Avatar name={w.userById.get(uid)!.first_name} image={userAvatar(uid)} size="size-14" className="shadow-[0_0_0_5px_#000] ring-2 ring-white" />}
-            </span>
-          ))}
-          {justFound && <Burst />}
+      <Screen title={after ? `Squad-ul de la ${artist}` : justFound ? "Ai un squad!" : "Squad-ul tău"} back="/crews" backFixed
+        headerExtra={
+          // Leaving: a door in the header, out of the way of the chat button; asks before it acts.
+          <form action={leaveCrew.bind(null, crew.id)}>
+            <SubmitButton pendingLabel="" confirm="Sigur ieși din squad? Locul tău se eliberează și nu mai vezi chatul."
+              className="grid size-10 shrink-0 place-items-center rounded-full border-[1.5px] border-bad/50 text-bad transition hover:scale-110 hover:border-bad hover:bg-bad-bg active:scale-90">
+              <Icon name="leave" className="size-5" /><span className="sr-only">Ieși din squad</span>
+            </SubmitButton>
+          </form>
+        }
+        action={<Link href={`/crews/chat/${crew.id}`} className="btn"><Icon name="chat" className="size-4" />Scrie-le în chat</Link>}>
+        {/* Where and when you meet comes first: the venue's photo with the time on it (gray once it's over, like past sets on the hub). */}
+        <div className="relative aspect-[16/9]">
+          {/* Only the photo is clipped to the card, so the squad-found burst on the avatars can spill out. */}
+          <span className="absolute inset-0 overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_30%_10%,#f2a7d8_0%,#5b2a4f_55%,#000_100%)]">
+            {photo && <img src={photo} alt="" className={`absolute inset-0 size-full object-cover ${after ? "grayscale" : ""}`} />}
+            <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/10" />
           </span>
-          <span className="ml-4 text-sm text-muted">{members.length + 1} din {crew.size_limit} locuri</span>
+          <span className={`absolute top-3 left-3 rounded-full px-2.5 py-1 text-xs font-bold ${after ? "bg-black/60 text-white" : "bg-pink text-black"}`}>
+            {after ? "V-ați văzut aici" : untilMeet(set.day, crew.meet_time)}
+          </span>
+          <span className="absolute top-3 right-3 flex">
+            {[...members, me.id].map((uid, i) => (
+              <span key={uid} className={`relative -ml-2.5 first:ml-0 ${justFound ? "animate-rise" : ""}`} style={{ animationDelay: `${i * 120}ms` }}>
+                <Avatar name={w.userById.get(uid)!.first_name} image={userAvatar(uid)} size="size-10" className={uid === me.id ? "ring-2 ring-pink" : "ring-2 ring-black/70"} />
+                {uid === me.id && <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full bg-pink px-1.5 text-[10px] font-bold text-black">Tu</span>}
+                {uid === me.id && justFound && <Burst />}
+              </span>
+            ))}
+          </span>
+          <span className="absolute inset-x-4 bottom-3.5">
+            <b className="block text-[40px] leading-none tabular-nums">{fmtTime(crew.meet_time)}</b>
+            <span className="mt-1.5 flex items-center gap-1.5 text-[14px] text-white/90"><Icon name="pin" className="size-4 shrink-0 text-pink" />{mp?.label}</span>
+          </span>
+        </div>
+        {/* From the meeting to the set: a pink line with the time you have together on it. */}
+        <div className="relative ml-5 flex h-14 items-center border-l-2 border-dashed border-pink/50 pl-4">
+          {together > 0 && <span className="rounded-full bg-raised px-2.5 py-1 text-xs text-muted"><Icon name="clock" className="mr-1 inline size-3.5 text-pink" />{together} min împreună înainte de set</span>}
+        </div>
+        <div className="flex items-center gap-3.5">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-card text-pink ring-2 ring-pink/40"><Icon name="music" className="size-[18px]" /></span>
+          <span><b className="block text-[15px]">{artist} {after ? "a cântat" : "începe"} la {fmtTime(set.start_time)}</b><span className="text-[13px] text-muted">{mp?.stage === set.stage ? "Chiar acolo" : set.stage}</span></span>
         </div>
 
-        <h2 className="section-title">{after ? "Cu cine ai fost" : "Cu cine mergi"}</h2>
-        <ul className="stagger divide-y divide-line">
-          {members.map(uid => {
-            const u = w.userById.get(uid)!, f = w.fan(uid, id);
-            // The set's artist and artists the whole crew shares say nothing about this person: show what you share with them
-            // that's rarest in the crew first, so each member gets different tags.
-            const crewHas = (a: string) => members.filter(m => w.fan(m).artists.has(a)).length;
-            const shared = [...f.artists].filter(a => a !== set.artist_id && meFan.artists.has(a))
-              .sort((a, b) => crewHas(a) - crewHas(b)).slice(0, 3).map(a => artistName.get(a)).filter(Boolean);
-            return (
-              <li key={uid} className="flex items-center gap-3 py-3">
-                <Avatar name={u.first_name} image={userAvatar(uid)} size="size-11" className="ring-2 ring-white" />
-                <div className="min-w-0">
-                  <b className="block text-[15px]">{u.first_name}</b><small className="meta block">{ageRange(f.age)} ani · {f.party} · {FAN_LEVELS[f.fanLevel - 1]?.[1]}</small>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    {shared.map(a => <span key={a} className="chip">{a}</span>)}
-                    {/* Festival passport: festivals they've been to with a verified ticket. */}
-                    {[...w.beenOf.get(uid) ?? []].map(e => <span key={e} className="chip inline-flex items-center gap-1 border-sky/60 text-sky"><Icon name="ticket" className="size-3" />{e}</span>)}
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-        <Link href={`/crews/chat/${crew.id}`} className="btn mt-4"><Icon name="chat" className="size-4" />Scrie-le în chat</Link>
-
-        <h2 className="section-title">{after ? "Cum v-ați întâlnit" : "Cum vă întâlniți"}</h2>
-        <ol className="space-y-0">
-          {next.map(([icon, title, text], i) => (
-            <li key={title} className="relative flex items-center gap-3.5 pb-5 last:pb-0">
-              {/* Runs from this circle's centre into the next one; the circles sit on top, so it joins them with no gap. */}
-              {i < next.length - 1 && <span className="absolute top-1/2 -bottom-1/2 left-[19px] w-0.5 rounded-full bg-gradient-to-b from-pink to-pink/30" />}
-              <span className={`relative grid size-10 shrink-0 place-items-center rounded-full ${i === 0 ? "bg-pink text-black shadow-[0_0_18px_-2px_#ff93d980]" : "bg-card text-pink ring-2 ring-pink/40"}`}><Icon name={icon} className="size-[18px]" /></span>
-              <span><b className="block text-[15px]">{title}</b><span className="text-[13px] text-muted">{text}</span></span>
-            </li>
-          ))}
-        </ol>
-
+        {/* Right under the set step, so it's on the first screen: warm up before you go. */}
         {!after && warmUp && (
           <a href={warmUp} target="_blank" rel="noopener noreferrer"
-            className="lift group relative mt-8 flex items-center gap-4 overflow-hidden rounded-2xl bg-gradient-to-br from-pink-deep/90 via-lilac/70 to-card p-4">
+            className="lift group relative isolate mt-5 flex items-center gap-3.5 overflow-hidden rounded-2xl border border-line bg-card p-3">
+            {/* The cover, blurred and dim, tints the card in the playlist's own colors instead of a fixed gradient. */}
+            {cover && <img src={cover} alt="" aria-hidden className="absolute inset-0 -z-10 size-full scale-150 object-cover opacity-25 blur-2xl" />}
             {/* "Cover": equalizer bars bouncing like a track that's playing. */}
-            <span aria-hidden className={`relative flex size-20 shrink-0 items-end justify-center gap-1 overflow-hidden rounded-xl bg-black/40 shadow-lg backdrop-blur ${cover ? "p-2" : "p-3"}`}>
+            <span aria-hidden className={`relative flex size-16 shrink-0 items-end justify-center gap-1 overflow-hidden rounded-xl bg-black/40 shadow-lg backdrop-blur ${cover ? "p-1.5" : "p-2.5"}`}>
               {cover && <img src={cover} alt="" className="absolute inset-0 size-full object-cover" />}
               {/* Over a cover the bars shrink to a corner badge so the art stays visible. */}
               <span className={`relative flex items-end justify-center gap-1 ${cover ? "h-5 rounded-md bg-black/60 p-1" : "h-full"}`}>
@@ -113,15 +105,39 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
               </span>
             </span>
             <span className="min-w-0 flex-1">
-              <span className="meta block text-white/80">Playlist de încălzire</span>
-              <b className="block truncate text-xl leading-tight">{artist}</b>
-              {!playlist_url && <span className="mt-1 block text-[13px] text-white/80">Ascultă-l pe Spotify</span>}
+              <span className="meta block">Playlist de încălzire</span>
+              <b className="block truncate text-lg leading-tight">{artist}</b>
+              {!playlist_url && <span className="block text-[13px] text-muted">Ascultă-l pe Spotify</span>}
             </span>
-            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-black shadow-lg transition group-hover:scale-110">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-pink text-black transition group-hover:scale-110 group-hover:shadow-[0_8px_24px_-6px_#ff93d9aa]">
               <svg viewBox="0 0 24 24" className="ml-0.5 size-5 fill-current" aria-hidden><path d="M7 4.5v15l13-7.5z" /></svg>
             </span>
           </a>
         )}
+
+        <h2 className="section-title flex items-baseline justify-between">{after ? "Cu cine ai fost" : "Cu cine mergi"}<span className="text-[13px] font-normal text-muted">{members.length + 1} din {crew.size_limit} locuri</span></h2>
+        {common.size > 0 && <p className="mb-1 text-[13px] text-muted">Ascultați toți: <b className="text-white">{[...common].map(a => artistName.get(a)).filter(Boolean).join(" · ")}</b></p>}
+        <ul className="stagger divide-y divide-line">
+          {members.map(uid => {
+            const u = w.userById.get(uid)!, f = w.fan(uid, id);
+            // What you share with this person beyond what the whole squad shares, rarest in the crew first, so each member gets different tags.
+            const crewHas = (a: string) => members.filter(m => w.fan(m).artists.has(a)).length;
+            const shared = [...f.artists].filter(a => a !== set.artist_id && !common.has(a) && meFan.artists.has(a))
+              .sort((a, b) => crewHas(a) - crewHas(b)).slice(0, 3).map(a => artistName.get(a)).filter(Boolean);
+            const been = [...w.beenOf.get(uid) ?? []];
+            return (
+              <li key={uid} className="flex items-center gap-3 py-3">
+                <Avatar name={u.first_name} image={userAvatar(uid)} size="size-11" className="ring-2 ring-white" />
+                <div className="min-w-0">
+                  <b className="block text-[15px]">{u.first_name}</b><small className="meta block">{ageRange(f.age)} ani · {f.party} · {FAN_LEVELS[f.fanLevel - 1]?.[1]}</small>
+                  {shared.length > 0 && <div className="mt-1 flex flex-wrap gap-1">{shared.map(a => <span key={a} className="chip">{a}</span>)}</div>}
+                  {/* Festival passport: festivals they've been to with a verified ticket. */}
+                  {been.length > 0 && <p className="mt-1 flex items-center gap-1 text-[12px] text-muted"><Icon name="ticket" className="size-3.5 shrink-0 text-pink" />A mai fost la {been.join(", ")}</p>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
 
         {after && vote?.again !== false && (
           <section className="card mt-8">
@@ -138,12 +154,6 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
           </section>
         )}
 
-        <form action={leaveCrew.bind(null, crew.id)} className="mt-8 border-t border-line pt-6">
-          <SubmitButton pendingLabel="Ieșim…" className="btn-outline border-bad/60 text-bad hover:border-bad"
-            confirm="Sigur ieși din squad? Locul tău se eliberează și nu mai vezi chatul.">
-            <Icon name="x" className="size-4" />Ieși din squad
-          </SubmitButton>
-        </form>
       </Screen>
     );
   }
