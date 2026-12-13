@@ -93,8 +93,9 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
         <ol className="space-y-0">
           {next.map(([icon, title, text], i) => (
             <li key={title} className="relative flex items-center gap-3.5 pb-5 last:pb-0">
-              {i < next.length - 1 && <span className="absolute top-10 bottom-1 left-[19px] w-px bg-line" />}
-              <span className={`grid size-10 shrink-0 place-items-center rounded-full ${i === 0 ? "bg-sky text-black" : "bg-card text-pink"}`}><Icon name={icon} className="size-[18px]" /></span>
+              {/* Runs from this circle's centre into the next one; the circles sit on top, so it joins them with no gap. */}
+              {i < next.length - 1 && <span className="absolute top-1/2 -bottom-1/2 left-[19px] w-0.5 rounded-full bg-gradient-to-b from-pink to-pink/30" />}
+              <span className={`relative grid size-10 shrink-0 place-items-center rounded-full ${i === 0 ? "bg-pink text-black shadow-[0_0_18px_-2px_#ff93d980]" : "bg-card text-pink ring-2 ring-pink/40"}`}><Icon name={icon} className="size-[18px]" /></span>
               <span><b className="block text-[15px]">{title}</b><span className="text-[13px] text-muted">{text}</span></span>
             </li>
           ))}
