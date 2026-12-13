@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { supabaseAdmin, supabaseServer } from "./supabase/server";
 import { ageOn, assign, atEvent, beenTo, festivalName, meetTime, pickArrivals, type Fan, type Gender } from "./matching";
-import { ticketedEvents } from "./nibiru";
+import { hasTicketFor, ticketedEvents } from "./nibiru";
 import { getBrand } from "./brand";
 
 const must = <R extends { data: unknown; error: unknown }>(r: R): NonNullable<R["data"]> => {
@@ -19,12 +19,20 @@ export const getFestival = cache(async () =>
 
 // This festival's sets with their artist; event: the set's own event (Squads), else the artist's (NIBIRU).
 export const getSets = cache(async () =>
-  must(await supabaseAdmin().from("sets").select("id, stage, day, start_time, end_time, artist_id, event, artists(name, image_url, event)").eq("festival_id", (await getFestival()).id)));
+  must(await supabaseAdmin().from("sets").select("id, stage, day, start_time, end_time, artist_id, event, artists(name, image_url, event, genre)").eq("festival_id", (await getFestival()).id)));
 
 export const getAuthUserId = cache(async () => {
   const { data } = await (await supabaseServer()).auth.getUser();
   return data.user?.id ?? null;
 });
+
+// The event a set belongs to: its own (Squads: "Club Night"), else its artist's (NIBIRU).
+export const eventOfSet = (s: { event: string | null; artists: unknown }) => s.event ?? (s.artists as { event: string | null } | null)?.event ?? null;
+
+// Whether the fan may ask for a squad at a set of this event. NIBIRU: its account rules (nibiru.ts). Squads: a ticket
+// for that very event (event_tickets, bought on /crews/bilet); the SQD code only opens the account and proves the age.
+export const holdsTicket = (hosted: boolean, email: string | null, event: string | null, events: Set<string>) =>
+  hosted ? hasTicketFor(email, event, events) : event !== null && events.has(event);
 
 // Artists with a set this year. The rest of the artists table played at past Beach, Please! and NIBIRU events.
 export const getLineupIds = cache(async () =>

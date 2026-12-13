@@ -4,9 +4,9 @@
 import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { assignmentRound, eventsOf, isPast, claimTicketFor, getLineupIds, getMe, isMember, loadWorld, requireStep, runAssignment } from "@/lib/crews";
+import { assignmentRound, eventOfSet, eventsOf, getSets, holdsTicket, isPast, claimTicketFor, getLineupIds, getMe, isMember, loadWorld, requireStep, runAssignment } from "@/lib/crews";
+import { getBrand } from "@/lib/brand";
 import { stays, validCrew } from "@/lib/matching";
-import { hasTicketFor } from "@/lib/nibiru";
 
 export type FormState = { error?: string; values?: Record<string, string> } | undefined;
 
@@ -24,6 +24,46 @@ export async function claimTicket(_: FormState, form: FormData): Promise<FormSta
   const error = await claimTicketFor(code, firstName, email, { agreed_conduct: true });
   if (error) return fail(error);
   redirect("/crews/profile");
+}
+
+// Squads' ticket page: a ticket for one event. Someone without an account gets one with the ticket (name, email; the
+// age comes from the ticket) and goes on to the rules and "Despre tine"; a signed-in fan goes back to the calendar.
+// shortcut: demo purchase, no payment; it hands out the next free SQD-10xx code (from the top, like the NIBIRU login
+// does with NIB-10xx). With a real ticket vendor the code comes with the purchase.
+export async function buyTicket(_: FormState, form: FormData): Promise<FormState> {
+  const event = String(form.get("event") ?? "");
+  const [brand, sets, me] = await Promise.all([getBrand(), getSets(), getMe()]);
+  if (brand.hosted) redirect("/crews"); // NIBIRU sells its tickets in its own app
+  if (!sets.some(s => eventOfSet(s) === event)) return { error: "Evenimentul nu mai există. Reîncarcă pagina." };
+  const db = supabaseAdmin();
+  let userId = me?.verified ? me.id : null;
+  if (!userId) {
+    const firstName = String(form.get("first_name") ?? "").trim();
+    const email = String(form.get("email") ?? "").trim().toLowerCase();
+    const fail = (error: string) => ({ error, values: { first_name: firstName, email } });
+    if (firstName.length < 1 || firstName.length > 40) return fail("Scrie-ți prenumele (maximum 40 de caractere).");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) return fail("Adresa de email nu pare corectă.");
+    const { data: free } = await db.from("tickets").select("code").like("code", "SQD-10%").is("used_by", null).order("code", { ascending: false }).limit(1).maybeSingle();
+    if (!free) return fail("Nu mai sunt bilete demo. Resetează demo-ul din /admin.");
+    const error = await claimTicketFor(free.code, firstName, email, {});
+    if (error) return fail(error);
+    // The fan is whoever now holds the code (getAuthUserId is cached from before the sign-in).
+    userId = (await db.from("tickets").select("used_by").eq("code", free.code).single()).data?.used_by ?? null;
+    if (!userId) return fail("Nu am putut emite biletul. Încearcă din nou.");
+  }
+  await db.from("event_tickets").upsert({ user_id: userId, event }, { ignoreDuplicates: true });
+  revalidatePath("/crews", "layout");
+  redirect(me?.verified ? "/crews/calendar" : "/crews/profile");
+}
+
+// "Urmărește" in the calendar's discovery: the artist joins your picks (and your calendar).
+export async function followArtist(artistId: string) {
+  const me = await getMe();
+  if (!me?.verified) redirect("/crews");
+  const db = supabaseAdmin();
+  if (!(await db.from("artists").select("id").eq("id", artistId).maybeSingle()).data) return;
+  await db.from("user_artists").upsert({ user_id: me.id, artist_id: artistId, source: "picked" }, { ignoreDuplicates: true });
+  revalidatePath("/crews", "layout");
 }
 
 export async function saveProfile(_: FormState, form: FormData): Promise<FormState> {
@@ -63,8 +103,8 @@ export async function requestCrew(setId: string) {
   const me = await requireStep("crew");
   if (!me.adult) return;
   const db = supabaseAdmin();
-  const [{ data: set }, events] = await Promise.all([db.from("sets").select("artists(event)").eq("id", setId).maybeSingle(), eventsOf([me.id])]);
-  if (!set || !hasTicketFor(me.email, (set.artists as unknown as { event: string | null }).event, events.get(me.id)!)) redirect("/crews/lineup");
+  const [{ data: set }, events, { hosted }] = await Promise.all([db.from("sets").select("event, artists(event)").eq("id", setId).maybeSingle(), eventsOf([me.id]), getBrand()]);
+  if (!set || !holdsTicket(hosted, me.email, eventOfSet(set), events.get(me.id)!)) redirect("/crews/lineup");
   await db.from("set_attendance").upsert({ user_id: me.id, set_id: setId }, { onConflict: "user_id,set_id", ignoreDuplicates: true });
   revalidatePath("/crews", "layout");
   // replace: the set screen takes the lineup's place in history, so the phone's back from a found squad doesn't land on the lineup.

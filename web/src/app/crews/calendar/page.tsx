@@ -1,40 +1,33 @@
 import Link from "next/link";
-import { now, requireStep } from "@/lib/crews";
+import { getMe, now } from "@/lib/crews";
 import { Screen } from "../shell";
 import { Icon, fmtDay } from "../ui";
 import SetRow from "../SetRow";
+import SubmitButton from "../SubmitButton";
 import WaitForCrew from "../set/[id]/WaitForCrew";
+import { followArtist } from "../actions";
 import { lineupRows } from "../lineup/rows";
 
 const WEEKDAYS = ["L", "M", "M", "J", "V", "S", "D"];
 
-// Concerts and events of the artists you follow (your picks), as a month grid with a dot on each day that has one,
-// then day by day with the same rows as the lineup (squad status, match, "Vreau squad").
+// Open to anyone, no setup first. Signed in: the concerts of the artists you follow, plus "Descoperă" (artists you
+// don't follow yet, fans like you first) with "Urmărește" and the ticket. Just looking: every concert, to discover.
 export default async function CalendarPage() {
-  const me = await requireStep("lineup");
+  const me = await getMe().then(m => (m?.verified ? m : null));
   const { rows, events, headliners } = await lineupRows(me);
-  const followed = new Set(me.picks.map(p => p.artist_id));
-  const mine = rows.filter(r => followed.has(r.artist_id)).sort((a, b) => (a.day + a.start_time).localeCompare(b.day + b.start_time));
-  const byDay = Map.groupBy(mine, r => r.day);
+  const followed = new Set(me?.picks.map(p => p.artist_id));
+  const mine = (r: (typeof rows)[number]) => followed.has(r.artist_id);
+  const all = rows.sort((a, b) => (a.day + a.start_time).localeCompare(b.day + b.start_time));
+  const byDay = Map.groupBy(all, r => r.day);
   const today = now().slice(0, 10);
-  const months = [...new Set(mine.map(r => r.day.slice(0, 7)))];
+  const months = [...new Set(all.map(r => r.day.slice(0, 7)))];
+  // Discovery: upcoming, not followed; fans like you waiting first, then your match, then the soonest.
+  const discover = all.filter(r => !mine(r) && !r.past).sort((a, b) => b.similar - a.similar || b.match - a.match).slice(0, 8);
+  const row = (s: (typeof all)[number]) => <SetRow key={s.id} s={s} adult={me?.adult ?? true} tickets={events} headliners={headliners} />;
 
   return (
     <Screen title="Calendar" back="/crews">
-      <p className="-mt-2 mb-4 flex items-baseline justify-between gap-3 text-[13px] text-muted">
-        Concertele artiștilor pe care îi urmărești.
-        <Link href="/crews/artists" className="shrink-0 font-medium text-pink hover:underline">Schimbă artiștii</Link>
-      </p>
-      <WaitForCrew setIds={mine.filter(r => r.status === "waiting").map(r => r.id)} />
-
-      {!mine.length && (
-        <div className="card text-center">
-          <Icon name="cal" className="mx-auto size-8 text-pink" />
-          <p className="mt-2 font-bold">Niciun concert al artiștilor tăi deocamdată</p>
-          <p className="mt-1 text-[13px] text-muted">Urmărește mai mulți artiști sau caută în tot lineup-ul.</p>
-          <Link href="/crews/lineup" className="btn mt-4">Vezi tot lineup-ul</Link>
-        </div>
-      )}
+      {me && <WaitForCrew setIds={all.filter(r => r.status === "waiting").map(r => r.id)} />}
 
       {months.map(month => {
         const [y, m] = month.split("-").map(Number);
@@ -42,7 +35,7 @@ export default async function CalendarPage() {
         const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
         const title = new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("ro-RO", { month: "long", year: "numeric", timeZone: "UTC" });
         return (
-          <section key={month} className="mb-6 rounded-3xl bg-card p-4" aria-label={title}>
+          <section key={month} className="mb-2 rounded-3xl bg-card p-4" aria-label={title}>
             <h2 className="mb-3 text-[17px] font-bold capitalize">{title}</h2>
             <div className="grid grid-cols-7 gap-1 text-center">
               {WEEKDAYS.map((d, i) => <span key={i} className="pb-1 text-[11px] font-semibold text-muted">{d}</span>)}
@@ -50,29 +43,61 @@ export default async function CalendarPage() {
               {Array.from({ length: days }, (_, i) => {
                 const date = `${month}-${String(i + 1).padStart(2, "0")}`, sets = byDay.get(date);
                 const cls = `relative grid aspect-square place-items-center rounded-xl text-[14px] ${date === today ? "ring-1 ring-white" : ""}`;
-                return sets ? (
+                if (!sets) return <span key={date} className={`${cls} text-[#555]`}>{i + 1}</span>;
+                // Solid: one of your artists plays. Outlined: only artists to discover.
+                const yours = sets.some(mine);
+                return (
                   <a key={date} href={`#zi-${date}`} aria-label={`${fmtDay(date)}: ${sets.map(s => s.artist.name).join(", ")}`}
-                    className={`${cls} bg-pink/15 font-bold text-pink transition hover:bg-pink/25 active:scale-95 ${date < today ? "opacity-50" : ""}`}>
+                    className={`${cls} font-bold transition active:scale-95 ${yours ? "bg-pink/15 text-pink hover:bg-pink/25" : "border border-pink/30 hover:border-pink"} ${date < today ? "opacity-50" : ""}`}>
                     {i + 1}
-                    <span className="absolute bottom-1 flex gap-0.5">{sets.slice(0, 3).map(s => <i key={s.id} className="size-1 rounded-full bg-pink" />)}</span>
+                    <span className="absolute bottom-1 flex gap-0.5">{sets.slice(0, 3).map(s => <i key={s.id} className={`size-1 rounded-full ${mine(s) ? "bg-pink" : "bg-white/40"}`} />)}</span>
                   </a>
-                ) : <span key={date} className={`${cls} text-[#555]`}>{i + 1}</span>;
+                );
               })}
             </div>
           </section>
         );
       })}
 
-      {[...byDay].map(([day, sets]) => (
-        <section key={day} id={`zi-${day}`} className={`scroll-mt-4 ${day < today ? "opacity-60" : ""}`}>
-          <h2 className="section-title flex items-baseline justify-between">{fmtDay(day)}
-            <span className="text-[12px] font-medium text-muted">{sets.length === 1 ? "1 concert" : `${sets.length} concerte`}</span>
-          </h2>
-          <ul className="stagger space-y-2.5">
-            {sets.map(s => <SetRow key={s.id} s={s} adult={me.adult} tickets={events} headliners={headliners} />)}
-          </ul>
-        </section>
-      ))}
+      {discover.length > 0 && <>
+        <h2 className="section-title flex items-baseline justify-between">Descoperă
+          {me && <Link href="/crews/artists" className="text-[13px] font-medium text-pink hover:underline">Artiștii tăi</Link>}
+        </h2>
+        <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+          {discover.map(s => (
+            <li key={s.id} className="relative w-40 shrink-0 snap-start overflow-hidden rounded-3xl bg-card">
+              {s.artist.image_url ? <img src={s.artist.image_url} alt="" className="h-40 w-full object-cover" /> : <span className="block h-40 bg-raised" />}
+              <span className="absolute inset-x-0 top-0 h-40 bg-gradient-to-t from-card to-transparent" />
+              {s.similar > 0 && <span className="absolute top-2.5 left-2.5 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-bold text-pink">{s.similar} ca tine</span>}
+              <div className="relative -mt-10 flex flex-col gap-2 p-3 pt-0">
+                <span><b className="block truncate text-[15px]">{s.artist.name}</b>
+                  <span className="block truncate text-[12px] text-muted">{s.event ?? s.artist.genre} · {fmtDay(s.day).split(",")[0]}</span></span>
+                {me && <form action={followArtist.bind(null, s.artist_id)}>
+                  <SubmitButton pendingLabel="" className="flex min-h-9 w-full items-center justify-center gap-1.5 rounded-full bg-pink text-[12px] font-bold text-black transition active:scale-95">
+                    <Icon name="plus" className="size-3.5" />Urmărește
+                  </SubmitButton>
+                </form>}
+                {!s.ticket && s.buy && <a href={s.buy} className="flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-pink/60 text-[12px] font-bold text-pink transition hover:border-pink">
+                  <Icon name="ticket" className="size-3.5" />Bilet
+                </a>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </>}
+
+      {[...byDay].map(([day, sets]) => {
+        const yours = sets.filter(mine), others = sets.filter(s => !mine(s));
+        return (
+          <section key={day} id={`zi-${day}`} className={`scroll-mt-4 ${day < today ? "opacity-60" : ""}`}>
+            <h2 className="section-title">{fmtDay(day)}</h2>
+            <ul className="stagger space-y-2.5">{yours.map(row)}</ul>
+            {/* Signed in: the day's other concerts follow yours, under a small "Descoperă". */}
+            {me && others.length > 0 && yours.length > 0 && <p className="mt-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-muted">Descoperă</p>}
+            <ul className="stagger space-y-2.5">{others.map(row)}</ul>
+          </section>
+        );
+      })}
     </Screen>
   );
 }

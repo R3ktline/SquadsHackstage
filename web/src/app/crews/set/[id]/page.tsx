@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { eventsOf, isPast, loadWorld, requireStep } from "@/lib/crews";
+import { eventOfSet, eventsOf, holdsTicket, isPast, loadWorld, requireStep } from "@/lib/crews";
+import { getBrand } from "@/lib/brand";
 import { ageRange, closestMatches, jaccard } from "@/lib/matching";
-import { hasTicketFor } from "@/lib/nibiru";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { cancelRequest, leaveCrew, requestCrew, voteAgain } from "../../actions";
-import { Avatar, FAN_LEVELS, STAGE_PHOTO, userAvatar, Icon, fmtTime, ticketUrl, untilMeet } from "../../ui";
+import { Avatar, FAN_LEVELS, STAGE_PHOTO, userAvatar, Icon, buyUrl, fmtTime, untilMeet } from "../../ui";
 import { Screen } from "../../shell";
 import SubmitButton from "../../SubmitButton";
 import WaitForCrew from "./WaitForCrew";
@@ -16,11 +16,12 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
   const { id } = await params;
   const me = await requireStep("crew");
   const db = supabaseAdmin();
-  const { data: set } = await db.from("sets").select("id, stage, day, start_time, end_time, artist_id, artists(name, event, spotify_id, playlist_url)").eq("id", id).maybeSingle();
+  const { data: set } = await db.from("sets").select("id, stage, day, start_time, end_time, artist_id, event, artists(name, event, spotify_id, playlist_url)").eq("id", id).maybeSingle();
   if (!set) notFound();
   const w = await loadWorld();
   const artistName = new Map(((await db.from("artists").select("id, name")).data ?? []).map(a => [a.id, a.name]));
-  const { name: artist, event, spotify_id, playlist_url } = set.artists as unknown as { name: string; event: string | null; spotify_id: string | null; playlist_url: string | null };
+  const { name: artist, spotify_id, playlist_url } = set.artists as unknown as { name: string; spotify_id: string | null; playlist_url: string | null };
+  const event = eventOfSet(set);
   // Curated playlist when organizers set one, else the artist's Spotify page.
   const warmUp = playlist_url ?? (spotify_id && `https://open.spotify.com/artist/${spotify_id}`);
   const mine = w.members.find(m => m.set_id === id && m.user_id === me.id);
@@ -204,9 +205,10 @@ export default async function SetPage({ params }: PageProps<"/crews/set/[id]">) 
     );
   }
 
-  if (!hasTicketFor(me.email, event, (await eventsOf([me.id])).get(me.id)!)) return (
+  const { hosted } = await getBrand();
+  if (!holdsTicket(hosted, me.email, event, (await eventsOf([me.id])).get(me.id)!)) return (
     <Screen title={artist} back="/crews/lineup"
-      action={event && <a href={ticketUrl(event)} className="btn"><Icon name="ticket" className="size-4" />Ia bilet la {event}</a>}>
+      action={event && <a href={buyUrl(hosted, event)} className="btn"><Icon name="ticket" className="size-4" />Ia bilet la {event}</a>}>
       <p className="text-[15px] text-[#fff2fb]/80">Ai nevoie de bilet la {event ?? "acest eveniment"} ca să ceri squad la acest set.</p>
     </Screen>
   );

@@ -8,11 +8,12 @@ import SetSearch from "./SetSearch";
 
 export default async function LineupPage() {
   const me = await requireStep("lineup");
-  const { rows: lineup, events, headliners } = await lineupRows(me);
+  const { rows: lineup, events, headliners, hosted } = await lineupRows(me);
   // Sets that already ended go last, under "Au cântat deja": their squads live under Trecute on the hub.
   const all = lineup.sort((a, b) => b.match - a.match || a.day.localeCompare(b.day));
   const rows = all.filter(r => !r.past), ended = all.filter(r => r.past);
-  const top = rows.filter(r => r.match > 0 && r.status === "none" && r.ticket).slice(0, 3);
+  // Squads sells tickets per event, so a recommendation may come with "Ia bilet" instead of "Vreau squad".
+  const top = rows.filter(r => r.match > 0 && r.status === "none" && (r.ticket || !hosted)).slice(0, 3);
   const rest = rows.filter(r => !top.includes(r));
 
   const row = (s: (typeof all)[number], featured = false) =>

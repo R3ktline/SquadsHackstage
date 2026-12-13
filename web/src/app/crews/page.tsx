@@ -6,7 +6,7 @@ import { beenTo } from "@/lib/matching";
 import SwipeTabs from "./SwipeTabs";
 import LeftOnboarding from "./LeftOnboarding";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { Avatar, Icon, RuleList, StatusPill, fmtDay, fmtTime, ticketUrl, untilMeet, userAvatar } from "./ui";
+import { Avatar, Icon, RuleList, StatusPill, buyUrl, fmtDay, fmtTime, ticketUrl, untilMeet, userAvatar } from "./ui";
 import { Screen } from "./shell";
 import TicketForm from "./TicketForm";
 import WaitForCrew from "./set/[id]/WaitForCrew";
@@ -256,7 +256,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
                 </span>
                 {g.have
                   ? <span className="text-[13px] text-ok">Ai și tu bilet. Ne vedem acolo!</span>
-                  : <a href={ticketUrl(g.event)} className="btn"><Icon name="ticket" className="size-4" />Ia bilet și vino cu ei</a>}
+                  : <a href={buyUrl(brand.hosted, g.event)} className="btn"><Icon name="ticket" className="size-4" />Ia bilet și vino cu ei</a>}
               </li>
             ))}
             {/* Between festivals: NIBIRU's own small shows keep crews together. */}

@@ -33,7 +33,8 @@ Primul `npm run setup` descarcă imaginile Docker pentru Supabase și durează c
   - **NIBIRU Squad**: macheta aplicației NIBIRU. Apasă **„Găsește-ți squad-ul”** ca să intri în Squad ca fan logat.
     Din **Profil > Demo prezentare** poți schimba situația (cont cu bilet, fără cont, 17 ani…).
   - **Squads**: aceeași aplicație, de sine stătătoare, pentru orice petrecere sau eveniment live (concert acustic,
-    rooftop party, concert INNA, club night). Intri cu un cod de bilet: `SQD-1001`…`SQD-1010`, `SQD-17` (sub 18 ani).
+    rooftop party, concert INNA, club night), cu artiști Global Records. Intri cu un cod: `SQD-1001`…`SQD-1010`,
+    `SQD-17` (sub 18 ani), sau cumperi un bilet demo din **Calendar** (deschis oricui; biletele sunt pe eveniment).
     Potrivirea (`src/lib/matching.ts`) e neschimbată. Aplicația e aleasă în `src/lib/brand.ts`, rama ei (nume, logo,
     bara de jos) e în `src/app/crews/shell.tsx`, iar datele sunt filtrate după festivalul aplicației (`festivals.brand`).
     Schimbi aplicația de pe `/`: fanul conectat în cealaltă e deconectat, iar biletul lui se eliberează.

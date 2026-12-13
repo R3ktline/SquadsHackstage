@@ -127,6 +127,8 @@ export const fmtDay = (day: string) => {
 // The NIBIRU app's ticket page for an event ("K-Pop Days 2027" -> #event/k-pop-days); same slug rule as public/app/index.html.
 export const ticketUrl = (event: string) =>
   `/app/index.html#event/${event.toLowerCase().replace(/ 20\d\d$/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+// Where "Ia bilet" goes: the NIBIRU app's event page, or Squads' own ticket page (no host app to buy from).
+export const buyUrl = (hosted: boolean, event: string) => hosted ? ticketUrl(event) : `/crews/bilet?e=${encodeURIComponent(event)}`;
 // Search text: lowercase, no diacritics, so "sambata" finds "Sâmbătă".
 export const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 // "1 fan", "11 fani"

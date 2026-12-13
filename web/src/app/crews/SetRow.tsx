@@ -5,6 +5,7 @@ import SubmitButton from "./SubmitButton";
 
 export type SetRowData = {
   id: string; day: string; start_time: string; stage: string; event?: string | null; status: string; match: number; similar: number; ticket: boolean; past?: boolean;
+  buy?: string | null; // where "Ia bilet" goes (buyUrl)
   artist: { name: string; image_url: string | null; event: string | null };
 };
 
@@ -12,13 +13,14 @@ export type SetRowData = {
 export default function SetRow({ s, featured = false, adult, tickets, headliners }: {
   s: SetRowData; featured?: boolean; adult: boolean; tickets: Set<string>; headliners: Map<string, string>;
 }) {
+  const event = s.event ?? s.artist.event;
   return (
-    <li data-search={plain(`${s.artist.name} ${s.stage} ${fmtDay(s.day)} ${s.event ?? s.artist.event ?? ""}`)} className={`lift flex items-center gap-3 rounded-2xl p-3 ${featured ? "border-[1.5px] border-pink/50 bg-[#1d1219]" : "bg-card"}`}>
+    <li data-search={plain(`${s.artist.name} ${s.stage} ${fmtDay(s.day)} ${event ?? ""}`)} className={`lift flex items-center gap-3 rounded-2xl p-3 ${featured ? "border-[1.5px] border-pink/50 bg-[#1d1219]" : "bg-card"}`}>
       <Avatar name={s.artist.name} image={s.artist.image_url} size={featured ? "size-14" : "size-12"} />
       <div className="min-w-0 flex-1">
         <b className="flex items-center gap-1.5 text-[14px]">
           <span className="truncate">{s.artist.name}</span>
-          {s.artist.event && tickets.has(s.artist.event) && <span title={`Ai bilet la ${s.artist.event}`} className="text-sky"><Icon name="ticket" className="size-3.5" /><span className="sr-only">Ai bilet la {s.artist.event}</span></span>}
+          {event && tickets.has(event) && <span title={`Ai bilet la ${event}`} className="text-sky"><Icon name="ticket" className="size-3.5" /><span className="sr-only">Ai bilet la {event}</span></span>}
           {headliners.has(s.artist.name) && <span title="Headliner" className="text-[#ffd268]"><Icon name="star" className="size-4 fill-current" /><span className="sr-only">Headliner</span></span>}
         </b>
         <small className="meta block">{fmtDay(s.day)}, {fmtTime(s.start_time)}</small>
@@ -35,8 +37,8 @@ export default function SetRow({ s, featured = false, adult, tickets, headliners
       ) : s.past ? (
         <span className="rounded-full bg-line px-4 py-3 text-xs font-bold text-muted">A cântat</span>
       ) : !s.ticket ? (
-        s.artist.event
-          ? <a href={ticketUrl(s.artist.event)} title={`Ia bilet la ${s.artist.event}`} className="flex min-h-11 items-center gap-1.5 rounded-full border border-pink/60 px-4 text-xs font-bold text-pink transition hover:border-pink"><Icon name="ticket" className="size-3.5" />Ia bilet</a>
+        event
+          ? <a href={s.buy ?? ticketUrl(event)} title={`Ia bilet la ${event}`} className="flex min-h-11 items-center gap-1.5 rounded-full border border-pink/60 px-4 text-xs font-bold text-pink transition hover:border-pink"><Icon name="ticket" className="size-3.5" />Ia bilet</a>
           : <span className="rounded-full bg-line px-4 py-3 text-xs font-bold text-muted">Fără bilet</span>
       ) : (
         <form action={requestCrew.bind(null, s.id)}>
