@@ -71,6 +71,17 @@ export async function requireStep(step: "profile" | "artists" | "lineup" | "crew
   return me;
 }
 
+// Demo: this browser's live fan is removed (their ticket is free again) and signed out. Seed fans are never touched.
+// Used by the NIBIRU mock's presets and when switching apps on "/", so each app starts at its own login.
+export async function removeLiveFan() {
+  const id = await getAuthUserId();
+  if (!id) return;
+  const db = supabaseAdmin();
+  await db.from("users").delete().eq("id", id).eq("is_seed", false);
+  await (await supabaseServer()).auth.signOut();
+  await db.auth.admin.deleteUser(id);
+}
+
 // Claims a ticket for the signed-in fan (signing in anonymously if needed). Returns an error message, or null.
 export async function claimTicketFor(code: string, firstName: string, email: string | null, extra: { agreed_conduct?: true; gender?: string }) {
   const db = supabaseAdmin();

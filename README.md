@@ -34,7 +34,9 @@ Primul `npm run setup` descarcă imaginile Docker pentru Supabase și durează c
     Din **Profil > Demo prezentare** poți schimba situația (cont cu bilet, fără cont, 17 ani…).
   - **Squads**: aceeași aplicație, de sine stătătoare, pentru orice petrecere sau eveniment live (concert acustic,
     rooftop party, concert INNA, club night). Intri cu un cod de bilet: `SQD-1001`…`SQD-1010`, `SQD-17` (sub 18 ani).
-    Diferă doar ce e în `src/lib/brand.ts` și `src/app/crews/shell.tsx`, plus festivalul din baza de date.
+    Potrivirea (`src/lib/matching.ts`) e neschimbată. Aplicația e aleasă în `src/lib/brand.ts`, rama ei (nume, logo,
+    bara de jos) e în `src/app/crews/shell.tsx`, iar datele sunt filtrate după festivalul aplicației (`festivals.brand`).
+    Schimbi aplicația de pe `/`: fanul conectat în cealaltă e deconectat, iar biletul lui se eliberează.
 - `/crews`: parcursul fără cont. Coduri de bilet: `NIB-RAP`, `NIB-TRAP`, `NIB-1001`…`NIB-1010`, `NIB-17` (sub 18 ani).
 - `/admin`: ecranele organizatorilor (rapoarte de securitate, statistici). Orice nume de utilizator, parola **`demo`** local.
   Statisticile sunt ale aplicației deschise ultima dată în acel browser.

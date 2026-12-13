@@ -24,6 +24,8 @@ const SHARED: [IconName, string][] = [
 export default function Start() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-5xl flex-col justify-center px-5 py-12">
+      {/* Back from Squads inside the desktop phone frame: take over the whole tab, like the NIBIRU mock does. */}
+      <script dangerouslySetInnerHTML={{ __html: "if(self!==top)top.location.href=location.href" }} />
       <p className="text-[13px] font-semibold uppercase tracking-wider text-[#888]">Demo</p>
       <h1 className="mt-2 text-[34px] leading-tight font-black lg:text-[48px]">Un motor, două aplicații</h1>
       <p className="mt-3 max-w-2xl text-[15px] text-[#bbb]">
