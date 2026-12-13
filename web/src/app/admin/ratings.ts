@@ -9,7 +9,7 @@ export async function fanRatings() {
   const [{ data: members }, { data: votes }, { data: reports }] = await Promise.all([
     db.from("crew_members").select("crew_id, user_id"),
     db.from("crew_votes").select("crew_id, user_id, again"),
-    db.from("reports").select("messages(user_id)").not("message_id", "is", null).eq("status", "confirmed"),
+    db.from("reports").select("crew_id, reporter_id, messages(user_id)").eq("status", "confirmed"),
   ]);
   const tally = new Map<string, Tally>();
   const get = (id: string) => tally.get(id) ?? tally.set(id, { yes: 0, no: 0, reports: 0, rating: 0 }).get(id)!;
@@ -19,6 +19,8 @@ export async function fanRatings() {
   for (const r of reports ?? []) {
     const author = (r.messages as unknown as { user_id: string } | null)?.user_id;
     if (author) get(author).reports++;
+    // A whole-squad report (no message) counts against every member except the reporter.
+    else for (const m of members ?? []) if (m.crew_id === r.crew_id && m.user_id !== r.reporter_id) get(m.user_id).reports++;
   }
   for (const t of tally.values()) t.rating = fanRating(t.yes, t.no, t.reports);
   return (id: string) => tally.get(id) ?? { yes: 0, no: 0, reports: 0, rating: fanRating(0, 0, 0) };
