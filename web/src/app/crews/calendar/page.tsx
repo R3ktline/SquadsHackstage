@@ -12,13 +12,20 @@ const WEEKDAYS = ["L", "M", "M", "J", "V", "S", "D"];
 
 // Open to anyone, no setup first. Signed in: the concerts of the artists you follow, plus "Descoperă" (artists you
 // don't follow yet, fans like you first) with "Urmărește" and the ticket. Just looking: every concert, to discover.
-export default async function CalendarPage() {
-  const me = await getMe().then(m => (m?.verified ? m : null));
+// One day at a time: tapping a date (?zi=) swaps only the panel under the grid; sets that already played sit at the
+// very bottom, whatever the date.
+export default async function CalendarPage({ searchParams }: PageProps<"/crews/calendar">) {
+  const [me, { zi }] = await Promise.all([getMe().then(m => (m?.verified ? m : null)), searchParams]);
   const { rows, events, headliners } = await lineupRows(me);
   const followed = new Set(me?.picks.map(p => p.artist_id));
   const mine = (r: (typeof rows)[number]) => followed.has(r.artist_id);
   const all = rows.sort((a, b) => (a.day + a.start_time).localeCompare(b.day + b.start_time));
-  const byDay = Map.groupBy(all, r => r.day);
+  const upcoming = all.filter(r => !r.past), played = all.filter(r => r.past).reverse();
+  const byDay = Map.groupBy(upcoming, r => r.day);
+  // The chosen day, else the first one with a concert still ahead (one of yours first).
+  const selected = typeof zi === "string" && byDay.has(zi) ? zi : (upcoming.find(mine) ?? upcoming[0])?.day;
+  const daySets = byDay.get(selected ?? "") ?? [];
+  const dayMine = daySets.filter(mine), dayOthers = daySets.filter(s => !mine(s));
   const today = now().slice(0, 10);
   const months = [...new Set(all.map(r => r.day.slice(0, 7)))];
   // Discovery: upcoming, not followed; fans like you waiting first, then your match, then the soonest.
@@ -44,20 +51,31 @@ export default async function CalendarPage() {
                 const date = `${month}-${String(i + 1).padStart(2, "0")}`, sets = byDay.get(date);
                 const cls = `relative grid aspect-square place-items-center rounded-xl text-[14px] ${date === today ? "ring-1 ring-white" : ""}`;
                 if (!sets) return <span key={date} className={`${cls} text-[#555]`}>{i + 1}</span>;
-                // Solid: one of your artists plays. Outlined: only artists to discover.
-                const yours = sets.some(mine);
+                // Selected: filled. Solid tint: one of your artists plays. Outlined: only artists to discover.
+                const on = date === selected, yours = sets.some(mine);
                 return (
-                  <a key={date} href={`#zi-${date}`} aria-label={`${fmtDay(date)}: ${sets.map(s => s.artist.name).join(", ")}`}
-                    className={`${cls} font-bold transition active:scale-95 ${yours ? "bg-pink/15 text-pink hover:bg-pink/25" : "border border-pink/30 hover:border-pink"} ${date < today ? "opacity-50" : ""}`}>
+                  <Link key={date} href={`?zi=${date}`} replace scroll={false} aria-current={on ? "date" : undefined}
+                    aria-label={`${fmtDay(date)}: ${sets.map(s => s.artist.name).join(", ")}`}
+                    className={`${cls} font-bold transition active:scale-95 ${on ? "bg-pink text-black" : yours ? "bg-pink/15 text-pink hover:bg-pink/25" : "border border-pink/30 hover:border-pink"}`}>
                     {i + 1}
-                    <span className="absolute bottom-1 flex gap-0.5">{sets.slice(0, 3).map(s => <i key={s.id} className={`size-1 rounded-full ${mine(s) ? "bg-pink" : "bg-white/40"}`} />)}</span>
-                  </a>
+                    <span className="absolute bottom-1 flex gap-0.5">{sets.slice(0, 3).map(s => <i key={s.id} className={`size-1 rounded-full ${on ? "bg-black" : mine(s) ? "bg-pink" : "bg-white/40"}`} />)}</span>
+                  </Link>
                 );
               })}
             </div>
           </section>
         );
       })}
+
+      {/* The chosen day: the only part that changes when you tap a date. */}
+      {selected && (
+        <section key={selected} className="animate-rise">
+          <h2 className="section-title">{fmtDay(selected)}</h2>
+          <ul className="space-y-2.5">{dayMine.map(row)}</ul>
+          {me && dayMine.length > 0 && dayOthers.length > 0 && <p className="mt-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-muted">Descoperă</p>}
+          <ul className="space-y-2.5">{dayOthers.map(row)}</ul>
+        </section>
+      )}
 
       {discover.length > 0 && <>
         <h2 className="section-title flex items-baseline justify-between">Descoperă
@@ -86,18 +104,11 @@ export default async function CalendarPage() {
         </ul>
       </>}
 
-      {[...byDay].map(([day, sets]) => {
-        const yours = sets.filter(mine), others = sets.filter(s => !mine(s));
-        return (
-          <section key={day} id={`zi-${day}`} className={`scroll-mt-4 ${day < today ? "opacity-60" : ""}`}>
-            <h2 className="section-title">{fmtDay(day)}</h2>
-            <ul className="stagger space-y-2.5">{yours.map(row)}</ul>
-            {/* Signed in: the day's other concerts follow yours, under a small "Descoperă". */}
-            {me && others.length > 0 && yours.length > 0 && <p className="mt-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-muted">Descoperă</p>}
-            <ul className="stagger space-y-2.5">{others.map(row)}</ul>
-          </section>
-        );
-      })}
+      {/* Last, whatever the date: who already played, most recent first. */}
+      {played.length > 0 && <>
+        <h2 className="section-title">Au cântat deja</h2>
+        <ul className="space-y-2.5 opacity-60">{played.map(row)}</ul>
+      </>}
     </Screen>
   );
 }
