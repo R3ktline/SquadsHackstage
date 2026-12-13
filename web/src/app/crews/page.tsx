@@ -196,7 +196,7 @@ export default async function CrewsHome({ searchParams }: PageProps<"/crews">) {
   );
 
   return (
-    <Screen title="Squad-urile tale" back="/app/index.html#home"
+    <Screen title="Squad-urile tale"
       action={(hero || waiting.length > 0) && <Link href="/crews/lineup" className="btn"><Icon name="plus" className="size-4" />Caută alt squad</Link>}>
       <LeftOnboarding userId={me.id} />
       <SwipeTabs tabs={["Următoare", "Trecute"]}>

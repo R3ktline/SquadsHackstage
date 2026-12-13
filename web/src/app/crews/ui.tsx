@@ -131,7 +131,7 @@ function Rail({ step, aside }: { step?: number; aside?: React.ReactNode }) {
 
 // One screen: progress, title, content and one primary action fixed at the bottom.
 export function Screen({ step, title, back, backFixed, action, aside, headerExtra, stickyHeader, children }: {
-  step?: number; title: string; back: string; backFixed?: boolean; stickyHeader?: boolean;
+  step?: number; title: string; back?: string; backFixed?: boolean; stickyHeader?: boolean;
   action?: React.ReactNode; aside?: React.ReactNode; headerExtra?: React.ReactNode; children: React.ReactNode;
 }) {
   return (
@@ -142,9 +142,9 @@ export function Screen({ step, title, back, backFixed, action, aside, headerExtr
         {/* stickyHeader (the chat): back, title and report stay on screen while you scroll through the messages. */}
         <header className={stickyHeader ? "sticky top-0 z-20 -mx-4 bg-black/95 px-4 pt-4 pb-3 backdrop-blur lg:mx-0 lg:px-0 lg:pt-10" : "pt-4 pb-5 lg:pt-10"}>
           <div className="flex min-h-11 items-center gap-3">
-            <BackButton href={back} fixed={backFixed} className="grid size-10 shrink-0 place-items-center rounded-full bg-pink text-black transition hover:-translate-x-0.5 hover:scale-110 active:scale-90">
+            {back && <BackButton href={back} fixed={backFixed} className="grid size-10 shrink-0 place-items-center rounded-full bg-pink text-black transition hover:-translate-x-0.5 hover:scale-110 active:scale-90">
               <Icon name="back" />
-            </BackButton>
+            </BackButton>}
             <h1 className="animate-rise min-w-0 flex-1 text-[22px] leading-tight font-bold lg:text-[28px]">{title}</h1>
             {headerExtra}
           </div>
