@@ -14,24 +14,45 @@ export default async function RecapPage({ params }: { params: Promise<{ id: stri
   const db = supabaseAdmin();
   const [w, { data: crew }, { data: artists }] = await Promise.all([
     loadWorld(),
-    db.from("crews").select("set_id, meet_time, sets(day, stage, artists(name, image_url)), meet_points(label)").eq("id", id).single(),
+    db.from("crews").select("set_id, meet_time, permanent, sets(day, stage, artist_id, artists(name, image_url)), meet_points(label)").eq("id", id).single(),
     db.from("artists").select("id, name"),
   ]);
-  const set = crew!.sets as unknown as { day: string; stage: string; artists: { name: string; image_url: string | null } };
+  const set = crew!.sets as unknown as { day: string; stage: string; artist_id: string; artists: { name: string; image_url: string | null } };
   const place = (crew!.meet_points as unknown as { label: string }).label.split(", ")[0];
   const name = new Map((artists ?? []).map(a => [a.id, a.name]));
   const members = w.crewMembers(id);
-  const meFan = w.fan(me.id, crew!.set_id);
-  const others = members.filter(u => u !== me.id).map(u => w.fan(u, crew!.set_id));
-  const pct = Math.round(100 * others.reduce((sum, f) => sum + jaccard(meFan.artists, f.artists), 0) / Math.max(1, others.length));
-  // Artists two or more of you picked, most shared first.
-  const count = new Map<string, number>();
-  for (const f of [meFan, ...others]) for (const a of f.artists) count.set(a, (count.get(a) ?? 0) + 1);
-  const shared = [...count].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([a]) => name.get(a)).filter(Boolean) as string[];
+  const fans = members.map(u => w.fan(u));
+
+  // 1. Squad type, from party style (chill/activ) and fan level (1–5).
+  const activ = fans.filter(f => f.party === "activ").length / fans.length;
+  const devoted = fans.reduce((s, f) => s + f.fanLevel, 0) / fans.length >= 4;
+  const [type, typeHint] = activ >= 2 / 3 ? (devoted ? ["Primul rând", "În față la scenă, știți toate versurile"] : ["Energie pură", "Ați sărit tot concertul"])
+    : activ <= 1 / 3 ? (devoted ? ["Ascultători fini", "Relaxați, dar le știți toate piesele"] : ["Vibe de pe iarbă", "Mai în spate, fără grabă"])
+    : ["Haos controlat", "Unii în față, alții pe iarbă"];
+
+  // 2. The rarest artist (besides the set's) the most of you share: how few fans in the festival picked it.
+  const picked = new Map<string, number>();
+  const pickers = w.users.filter(u => w.fan(u.id).artists.size > 0);
+  for (const u of pickers) for (const a of w.fan(u.id).artists) picked.set(a, (picked.get(a) ?? 0) + 1);
+  const inSquad = new Map<string, number>();
+  for (const f of fans) for (const a of f.artists) if (a !== set.artist_id && name.has(a)) inSquad.set(a, (inSquad.get(a) ?? 0) + 1);
+  const [rare, rareN] = [...inSquad].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1] || picked.get(a[0])! - picked.get(b[0])!)[0] ?? [];
+  const rarePct = rare && Math.max(1, Math.round(100 * picked.get(rare)! / pickers.length));
+
+  // 3. Rank among every squad of 2+ by average taste overlap between members.
+  const overlap = (ids: string[]) => {
+    let sum = 0, pairs = 0;
+    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { sum += jaccard(w.fan(ids[i]).artists, w.fan(ids[j]).artists); pairs++; }
+    return pairs ? sum / pairs : 0;
+  };
+  const scores = w.crews.map(c => w.crewMembers(c.id)).filter(m => m.length >= 2).map(overlap);
+  const mine = overlap(members);
+  const rank = 1 + scores.filter(s => s > mine).length;
+  const top = Math.max(1, Math.ceil(100 * rank / Math.max(1, scores.length)));
 
   return (
     <Screen title="Recap-ul squad-ului" back={`/crews/set/${crew!.set_id}`}
-      action={<ShareButton text={`Am fost în squad la ${set.artists.name} cu ${members.length - 1} fani pe care nu-i știam. ${pct}% gust comun. #NIBIRUSquad`} />}>
+      action={<ShareButton text={`Squad-ul nostru de la ${set.artists.name}: „${type}”. ${top <= 50 ? `Top ${top}% din festival. ` : ""}#NIBIRUSquad`} />}>
       {/* A festival ticket stub: photo on top, tear line, ticket fields on paper, squad + barcode at the bottom. */}
       <div className="animate-rise mx-auto w-full max-w-[340px] -rotate-1 drop-shadow-[0_20px_40px_#ff93d930]">
         <div className="relative aspect-[4/3] overflow-hidden rounded-t-[20px] bg-[radial-gradient(circle_at_30%_10%,#f2a7d8_0%,#5b2a4f_55%,#000_100%)]">
@@ -41,7 +62,11 @@ export default async function RecapPage({ params }: { params: Promise<{ id: stri
             <span className="flex items-center gap-1.5"><img src="/app/assets/logo.png" alt="" className="size-5" />NIBIRU Squad</span>
             <span className="rounded-full bg-pink px-2 py-0.5 text-black">Admit {members.length}</span>
           </span>
-          <b className="absolute inset-x-4 bottom-3 text-[32px] leading-none">{set.artists.name}</b>
+          <span className="absolute inset-x-4 bottom-3">
+            <span className="block text-[11px] font-bold uppercase tracking-[.12em] text-pink">Squad-ul de la {set.artists.name}</span>
+            <b className="block text-[30px] leading-none">{type}</b>
+            <span className="mt-1 block text-[13px] text-white/80">{typeHint}</span>
+          </span>
         </div>
         {/* Tear line: dashed rule with two half-circle notches cut out of the sides (black = page background). */}
         <div className="relative h-5 bg-[#fff2fb]">
@@ -49,16 +74,24 @@ export default async function RecapPage({ params }: { params: Promise<{ id: stri
           <span className="absolute top-1/2 -left-3 size-6 -translate-y-1/2 rounded-full bg-black" />
           <span className="absolute top-1/2 -right-3 size-6 -translate-y-1/2 rounded-full bg-black" />
         </div>
-        <div className="rounded-b-[20px] bg-[#fff2fb] px-5 pt-4 pb-5 text-black">
-          <dl className="grid grid-cols-3 gap-x-3 gap-y-3 [&_dt]:text-[10px] [&_dt]:font-bold [&_dt]:uppercase [&_dt]:tracking-[.1em] [&_dt]:text-black/45 [&_dd]:font-bold [&_dd]:leading-tight">
-            <div className="col-span-2"><dt>Data</dt><dd>{fmtDay(set.day)}</dd></div>
-            <div><dt>Scena</dt><dd>{set.stage}</dd></div>
-            <div className="col-span-2"><dt>Ne-am văzut</dt><dd>{place}</dd></div>
-            <div><dt>Ora</dt><dd className="tabular-nums">{fmtTime(crew!.meet_time)}</dd></div>
-            <div><dt>Squad</dt><dd className="text-2xl">{members.length}</dd></div>
-            <div className="col-span-2"><dt>Gust comun</dt><dd className="text-2xl text-pink-deep">{pct}%</dd></div>
+        <div className="relative rounded-b-[20px] bg-[#fff2fb] px-5 pt-4 pb-5 text-black">
+          {/* 5. Rubber stamp when the squad voted to stay together. */}
+          {crew!.permanent && <span className="absolute top-2 right-3 rotate-[14deg] rounded-md border-[3px] border-pink-deep px-2 py-0.5 text-center text-[11px] font-black uppercase leading-tight tracking-[.12em] text-pink-deep opacity-85">Squad<br />permanent</span>}
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-4 [&_dt]:text-[10px] [&_dt]:font-bold [&_dt]:uppercase [&_dt]:tracking-[.1em] [&_dt]:text-black/45 [&_dd]:leading-tight">
+            {rare && <div className="col-span-2 pr-20"><dt>Artistul vostru rar</dt>
+              <dd className="text-2xl font-black">{name.get(rare)}</dd>
+              <dd className="mt-0.5 text-[12px] text-black/60">Doar {rarePct}% din festival îl ascultă. {rareN === members.length ? `Voi toți ${members.length}.` : `${rareN} din voi.`}</dd>
+            </div>}
+            <div><dt>Potrivire</dt>
+              <dd className="text-2xl font-black text-pink-deep">{top <= 50 ? `Top ${top}%` : `#${rank}`}</dd>
+              <dd className="mt-0.5 text-[12px] text-black/60">din {scores.length} squad-uri</dd>
+            </div>
+            <div><dt>Squad</dt>
+              <dd className="text-2xl font-black">{members.length} străini</dd>
+              <dd className="mt-0.5 text-[12px] text-black/60">care nu se știau</dd>
+            </div>
           </dl>
-          {shared.length > 0 && <p className="mt-3 text-[12px] leading-snug text-black/60">Ascultăm toți: <b className="text-black">{shared.join(" · ")}</b></p>}
+          <p className="mt-4 text-[11px] leading-snug text-black/50">{fmtDay(set.day)} · {set.stage} · {place}, {fmtTime(crew!.meet_time)}</p>
           <div className="mt-4 flex items-center gap-3 border-t border-black/10 pt-4">
             <span className="flex shrink-0">
               {members.map(uid => <Avatar key={uid} name="" image={userAvatar(uid)} size="size-8" className="-ml-2 first:ml-0 ring-2 ring-[#fff2fb]" />)}
